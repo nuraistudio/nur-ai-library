@@ -635,7 +635,14 @@ var BN = "০১২৩৪৫৬৭৮৯";
             if (!exampleRequests[k]) { exampleRequests[k] = true; changed = true; }
           });
         });
-        if (changed) saveStore("library-example-requests-v1", exampleRequests);
+        if (changed) {
+          saveStore("library-example-requests-v1", exampleRequests);
+          // Restored requests belong in the আপডেট tab too — the
+          // sync gives each one its pending entry (with whatever
+          // built state it already has), same as a request made
+          // in this session.
+          if (window.__syncUpdateEntries) window.__syncUpdateEntries();
+        }
       };
       // Per-card Mini chat history: { itemId: [ { from: "me"|"mini", text } ] }
       var chatStore = loadStore("library-chat-v1");
@@ -866,6 +873,12 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // ---------- Detail sheet ----------
       var overlay = document.getElementById("overlay");
       var currentItem = null;
+      // Return marker for a card opened from the menu's আপডেট
+      // tab (user's rule, 2026-11-30, ported from the Muse
+      // page 2026-12-01): while it is set, closing this sheet
+      // reopens the menu on the আপডেট tab, scrolled back to
+      // where the reader left it (see closeSheet).
+      var sheetReturn = null;
       // The thumbnail area carries no buttons at all (the user's
       // approved design): Mini makes every card's AI thumbnail itself
       // and installs it as the default; the sheet shows just the
@@ -955,6 +968,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         }
         applyRoadmapColors();
         refreshExampleSection();
+        preloadBuiltExamples(it.id);
         setupPromptTools(it);
         renderChat();
         syncChatPreview(it);
@@ -973,6 +987,16 @@ var BN = "০১২৩৪৫৬৭৮৯";
         // closed the sheet can never pair with a tap on the next one.
         if (window.__resetSheetTapState) window.__resetSheetTapState();
         if (wasOpen) unlockScroll();
+        // Return path for a card opened from the আপডেট tab:
+        // every close path funnels through here — the × button,
+        // the double-tap on a non-interactive area, a backdrop
+        // tap and Escape — so the return to the আপডেট tab
+        // behaves identically however the card was closed.
+        if (wasOpen && sheetReturn) {
+          var ret = sheetReturn;
+          sheetReturn = null;
+          reopenMenuAtUpdates(ret.scrollTop);
+        }
       }
       // ---------- Detail-sheet thumbnail gestures ----------
       // Drag pans the image, two-finger pinch and the mouse wheel zoom it —
@@ -1498,7 +1522,14 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // while the prompt is hidden, EYE_SVG (open eye) while it is
       // shown.
       var EYE_OFF_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
-      var VIDEO_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="M15 10.5l7-3.5v10l-7-3.5"/></svg>';
+      // Example-button icons by prompt type (user's rule,
+      // 2026-11-30, ported from the Muse page 2026-12-01): a
+      // video prompt's উদাহরণ button carries a play icon, a
+      // content prompt's carries a note icon; an image prompt
+      // keeps IMG_SVG above. Same 15px outline family as the
+      // other tool icons.
+      var VIDEO_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg>';
+      var CONTENT_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M9 13h6"/><path d="M9 17h6"/></svg>';
       // The উদাহরণ button's icon follows the example's type
       // (user's rule, 2026-11-30): a video example gets the video
       // icon, an image example the image icon. A built example
@@ -1520,26 +1551,167 @@ var BN = "০১২৩৪৫৬৭৮৯";
         var label = span ? span.textContent : btn.textContent;
         btn.innerHTML = svg + "<span>" + esc(label) + "</span>";
       }
-      // The one built example the user named: brand-poster card (id 6), step 3
-      // "মেইন হিরো ছবি বানাও" — the hero image was generated at build time from
-      // that step's exact stored prompt and lives in assets/, hidden until the
-      // step's example icon is clicked.
-      var BUILT_STEP_EXAMPLES = {
-        6: { match: "প্রোডাক্টের ছবি আপলোড", img: "assets/example-card6-step2.webp", alt: "দিনের আলোতে তোলা পরিষ্কার প্রোডাক্টের ছবি — মধুর জার" },
-        58: { match: "অডিট prompt", img: "assets/example-card58-audit.webp", alt: "কন্টেন্ট পারফরম্যান্সের analytics dashboard — কোন পোস্ট ভাইরাল, কোনটা ফ্লপ" },
-        66: { match: "Whisk লাইফস্টাইল", img: "assets/example-card66-lifestyle.webp", alt: "ঢাকার ক্যাফেতে ঘড়ি পরা তরুণ — golden hour-এ তোলা লাইফস্টাইল ছবি" },
-        74: { match: "STAR মেথডে উত্তর সাজানো", img: "assets/example-card74-step7.webp", alt: "STAR মেথডে সাজানো ইন্টারভিউ উত্তরের নমুনা — 'সবচেয়ে বড় দুর্বলতা কী?' প্রশ্নের উত্তর কাগজে ছাপা" }
+      // Prompt types (user's rule, 2026-11-30, ported from the
+      // Muse page 2026-12-01): each step prompt is one of three
+      // types — "image" (its output is an image), "video" (its
+      // output is a video) or "content" (its output is a piece of
+      // content — a script, post, caption, letter, calendar,
+      // story or similar finished writing). Examples exist ONLY
+      // for these three types, and the উদাহরণ button's icon
+      // follows the type (image icon, play icon, note icon). A
+      // prompt whose output is advice / strategy / analysis / a
+      // plan / an audit / an explanation / tutoring interaction,
+      // or a meta-prompt that only writes another prompt, is
+      // "none": it takes NO example button at all — the button
+      // is never created for it. The type is marked in the card
+      // data: a data-ptype attribute on the prompt element wins;
+      // this map classifies every prompt of every card that has
+      // step prompts — one type per step prompt, in order.
+      var PROMPT_TYPES = {
+        6: ["image", "image", "image", "image", "image"],
+        13: ["none", "content", "none"],
+        17: ["none"],
+        19: ["none"],
+        26: ["content", "content", "content", "content"],
+        27: ["video"],
+        32: ["content", "content"],
+        33: ["none"],
+        34: ["none", "none"],
+        35: ["none", "none", "none", "none", "none", "none", "none", "none"],
+        38: ["none", "none", "none", "none", "none", "none", "none"],
+        39: ["image", "image", "image", "image", "image", "image", "image", "none"],
+        42: ["none"],
+        43: ["content", "content"],
+        44: ["none", "none", "none"],
+        48: ["content"],
+        49: ["none", "none", "content", "none", "content", "none", "none"],
+        50: ["none", "none", "content", "content", "content", "content"],
+        52: ["content", "content", "none"],
+        53: ["none", "content"],
+        55: ["content", "content", "content", "content", "content", "none", "content", "content"],
+        58: ["content", "content"],
+        65: ["content", "content", "content", "content", "content", "content"],
+        66: ["image", "content"],
+        70: ["none", "none", "none", "content", "none", "none", "none", "none"],
+        74: ["none", "content", "content", "content", "content", "content", "content", "content"],
+        75: ["content", "none", "none", "content", "none", "none", "none", "none", "none"],
+        77: ["none"],
+        78: ["image", "image", "image", "image", "image", "image", "image", "image", "image"],
+        80: ["none", "none", "none", "none", "none", "none", "none", "none"]
       };
+      // Built examples, keyed by card id — an ARRAY per card
+      // (ported from the Muse page, 2026-12-01), each entry
+      // matched against its step's heading text. All live in
+      // assets/, hidden until the step's example button is
+      // clicked. (Cards 58 and 66 are not on the website yet;
+      // their entries stay ready for when those cards arrive.)
+      var BUILT_STEP_EXAMPLES = {
+        "6": [
+          { match: "প্রোডাক্টের ছবি আপলোড", img: "assets/example-card6-step2.webp", alt: "ধাপ ২-এর উদাহরণ — দিনের আলোতে তোলা মধুর জারের পরিষ্কার প্রোডাক্ট ছবি" },
+          { match: "মেইন হিরো ছবি", img: "assets/hero-example-brand-poster.jpg", alt: "ধাপ ৩-এর প্রম্পট দিয়ে বানানো মেইন হিরো ছবির উদাহরণ" },
+          { match: "কাস্টমার ব্যবহারের সিন", img: "assets/example-card6-step4.webp", alt: "ধাপ ৪-এর উদাহরণ — সকালের নাশতার টেবিলে কাস্টমার টোস্টে মধু ঢালছে" }
+        ],
+        "75": [
+          { match: "বিশেষজ্ঞের ভূমিকা", img: "assets/example-card75-technique1.webp", alt: "টেকনিক ১-এর উদাহরণ — বিশেষজ্ঞ মার্কেটিং স্ট্রাটেজিস্ট কাজ করছে" }
+        ],
+        "66": [
+          { match: "Whisk", img: "assets/example-card66-lifestyle.webp", alt: "ঢাকার ক্যাফেতে ঘড়ি পরা তরুণ — golden hour-এ তোলা লাইফস্টাইল ছবি" }
+        ],
+        "58": [
+          { match: "অডিট prompt", img: "assets/example-card58-audit.webp", alt: "কন্টেন্ট পারফরম্যান্সের analytics dashboard — কোন পোস্ট ভাইরাল, কোনটা ফ্লপ" }
+        ],
+        "74": [
+          { match: "৩ লাইনের প্রফেশনাল সামারি", img: "assets/example-card74-step3.webp", alt: "ধাপ ৩-এর উদাহরণ — সিভির উপরের অংশে নাম, পদের নাম ও ৩ লাইনের প্রফেশনাল সামারি" },
+          { match: "কোল্ড ইমেইল ও কভার লেটার", img: "assets/example-card74-step4.webp", alt: "ধাপ ৪-এর উদাহরণ — ১২০ শব্দের কভার লেটারের নমুনা ডকুমেন্ট" },
+          { match: "STAR মেথডে উত্তর সাজানো", img: "assets/example-card74-step7.webp", alt: "ধাপ ৭-এর উদাহরণ — STAR মেথডে (Situation, Task, Action, Result) সাজানো ইন্টারভিউ উত্তরের নমুনা ডকুমেন্ট" },
+          { match: "স্যালারি নেগোসিয়েশন স্ক্রিপ্ট", img: "assets/example-card74-step8.webp", alt: "ধাপ ৮-এর উদাহরণ — বেতন নিয়ে দরকষাকষির স্ক্রিপ্ট ডকুমেন্ট (ফোন কল ও ইমেইল দুটো ভার্সন)" }
+        ]
+      };
+      // Built examples the reader has undone by deleting their
+      // Updates entry (swipe-to-delete, user's rule 2026-11-30),
+      // keyed "<cardId>|<built match>": an undone example stops
+      // counting as built everywhere — the step's example box
+      // returns to its default, example-less state and its
+      // button reads "উদাহরণ" again.
+      var undoneBuilt = loadStore("library-example-undone-v1");
+      if (!undoneBuilt || typeof undoneBuilt !== "object") undoneBuilt = {};
+      // Background preload (user's request, 2026-11-30): the
+      // moment a card's detail view opens, that card's BUILT
+      // example images start loading in the background, so by
+      // the time "উদাহরণ দেখুন" is tapped the image is usually
+      // already in the browser cache. Each image is preloaded
+      // once per page session.
+      var preloadedExampleImgs = {};
+      function preloadBuiltExamples(cardId) {
+        var list = BUILT_STEP_EXAMPLES[cardId];
+        if (!list) return;
+        (Array.isArray(list) ? list : [list]).forEach(function (b) {
+          if (!b || !b.img || preloadedExampleImgs[b.img]) return;
+          if (undoneBuilt[cardId + "|" + b.match]) return;
+          preloadedExampleImgs[b.img] = true;
+          var im = new Image();
+          im.src = b.img;
+        });
+      }
 
-      function showBuiltExample(slot, built) {
+      // Load countdown (user's design, 2026-11-30, ported from
+      // the Muse page 2026-12-01): while a built example's image
+      // is still loading, the caption line above the image
+      // carries a small countdown at its straight RIGHT end
+      // (.example-load) — the estimated remaining seconds in
+      // Bangla numerals, counting down from ~3 (a normal load).
+      // The moment the image arrives the countdown disappears;
+      // if the load runs past the estimate, the number gives
+      // way to "লোড হচ্ছে…" until the image lands. An image that
+      // is already cached (preloaded) shows no countdown at all.
+      // The optional onReady callback fires at exactly that
+      // arrival moment — and ONLY then: callers use it to flip
+      // the step's button to "উদাহরণ বন্ধ করুন" (the label must
+      // NOT change at the click or while this countdown is
+      // still running).
+      var EXAMPLE_LOAD_SECONDS = 3;
+      function showBuiltExample(slot, built, onReady) {
         if (built.video || built.type === "video") {
-          slot.innerHTML = '<p class="example-cap">উদাহরণ — এই ধাপের প্রম্পট দিয়ে বানানো</p>' +
+          slot.innerHTML = '<p class="example-cap"><span>উদাহরণ — এই ধাপের প্রম্পট দিয়ে বানানো</span></p>' +
             '<video controls preload="metadata" src="' + built.video + '" aria-label="' + esc(built.alt || "") + '"></video>';
-        } else {
-          slot.innerHTML = '<p class="example-cap">উদাহরণ — এই ধাপের প্রম্পট দিয়ে বানানো</p>' +
-            '<img src="' + built.img + '" alt="' + esc(built.alt) + '" loading="lazy">';
+          slot.hidden = false;
+          if (onReady) onReady();
+          return;
         }
+        if (slot._loadTimer) { clearInterval(slot._loadTimer); slot._loadTimer = null; }
+        slot.innerHTML = '<p class="example-cap"><span>উদাহরণ — এই ধাপের প্রম্পট দিয়ে বানানো</span><span class="example-load" hidden></span></p>';
+        var loadEl = slot.querySelector(".example-load");
+        var img = document.createElement("img");
+        img.alt = built.alt;
+        img.setAttribute("loading", "lazy");
+        var done = false;
+        function finishLoad() {
+          if (done) return;
+          done = true;
+          if (slot._loadTimer) { clearInterval(slot._loadTimer); slot._loadTimer = null; }
+          if (loadEl) loadEl.hidden = true;
+          if (onReady) onReady();
+        }
+        img.addEventListener("load", finishLoad);
+        img.addEventListener("error", finishLoad);
+        slot.appendChild(img);
         slot.hidden = false;
+        img.src = built.img;
+        if (img.complete && img.naturalWidth > 0) { finishLoad(); return; }
+        var left = EXAMPLE_LOAD_SECONDS;
+        if (loadEl) { loadEl.hidden = false; loadEl.textContent = bnNum(left) + " সেকেন্ড"; }
+        slot._loadTimer = setInterval(function () {
+          if (!loadEl || !document.contains(loadEl)) {
+            clearInterval(slot._loadTimer); slot._loadTimer = null; return;
+          }
+          left -= 1;
+          if (left <= 0) {
+            loadEl.textContent = "লোড হচ্ছে…";
+            clearInterval(slot._loadTimer); slot._loadTimer = null;
+          } else {
+            loadEl.textContent = bnNum(left) + " সেকেন্ড";
+          }
+        }, 1000);
       }
       // A card-level example Mini added (plain text, from the card's
       // own example field): shown in the same slot, under the buttons.
@@ -1619,12 +1791,20 @@ var BN = "০১২৩৪৫৬৭৮৯";
         ITEMS.forEach(function (x) { if (String(x.id) === cid) it = x; });
         if (!it) return null;
         if (pk === "box") return it.example ? { text: it.example } : null;
-        var bf = BUILT_STEP_EXAMPLES[it.id] || null;
-        if (!bf) return null;
-        var rec = exampleRequests[key];
-        var heading = (rec && typeof rec === "object") ? (rec.heading || "") : "";
-        if (heading && bf.match && heading.indexOf(bf.match) === -1) return null;
-        return bf;
+        var list = BUILT_STEP_EXAMPLES[it.id];
+        if (!list) return null;
+        list = Array.isArray(list) ? list : [list];
+        var meta = stepMetaForKey(key);
+        var heading = (meta && meta.match) || "";
+        if (!heading) {
+          var rec = exampleRequests[key];
+          heading = (rec && typeof rec === "object") ? (rec.heading || "") : "";
+        }
+        for (var i = 0; i < list.length; i++) {
+          if (undoneBuilt[it.id + "|" + list[i].match]) continue;
+          if (heading && heading.indexOf(list[i].match) !== -1) return list[i];
+        }
+        return null;
       }
       function checkExampleRequestsDone() {
         var doneKeys = [];
@@ -1634,6 +1814,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         if (!doneKeys.length) return;
         var cardsTouched = {};
         doneKeys.forEach(function (key) {
+          markUpdateBuilt(key);
           delete exampleRequests[key];
           setExampleRequestDocStatus(key, "done");
           cardsTouched[String(key).split(":")[0]] = true;
@@ -1649,10 +1830,484 @@ var BN = "০১২৩৪৫৬৭৮৯";
         fsDoneRequests = map || {};
         checkExampleRequestsDone();
       };
-      function showRequestNote(slot) {
-        slot.innerHTML = '<p class="example-note">উদাহরণের অনুরোধ হয়েছে — Mini বানিয়ে যোগ করবে।</p>';
+      // ---------- Request countdown (user's FINAL rule,
+      // 2026-11-30, ported from the Muse page 2026-12-01):
+      // there is NO single wait time. Every step that carries
+      // an উদাহরণ button has its OWN estimated time in
+      // STEP_WAIT_MS below, judged from that step's prompt —
+      // the real time it takes Mini to make the step's example
+      // AND place it, so the example lands at about the moment
+      // the countdown ends. The easiest / shortest prompts get
+      // ~3 minutes, medium ones ~5 minutes, and the longest,
+      // most complex ones ~8 minutes. A request's countdown
+      // starts from ITS step's estimate, counted from the
+      // stored request moment; the card's own countdown line
+      // and the Updates tab's pending entry both read
+      // countdownText(key) from that same moment and that same
+      // per-step estimate, so the two places always agree digit
+      // for digit. The remaining time reads in Bangla digits
+      // with minutes AND seconds ("বাকি ২ মিনিট ৩২ সেকেন্ড"),
+      // ticking live every second; once the step's time is up
+      // the line reads "সময় হয়ে গেছে — Mini যোগ করছে" and
+      // turns green. Requests restored from Firestore (stored
+      // as a plain `true`, no moment recorded) read as time-up.
+      var STEP_WAIT_MS = {
+        "6:p0": 180000, "6:p1": 220000, "6:p2": 220000, "6:p3": 220000, "6:p4": 300000,
+        "13:p1": 190000,
+        "16:box": 220000,
+        "26:p0": 375000, "26:p1": 375000, "26:p2": 375000, "26:p3": 430000,
+        "27:p0": 430000,
+        "32:p0": 430000, "32:p1": 300000,
+        "39:p0": 300000, "39:p1": 300000, "39:p2": 220000, "39:p3": 300000, "39:p4": 220000, "39:p5": 220000, "39:p6": 375000,
+        "43:p0": 430000, "43:p1": 325000,
+        "48:p0": 430000,
+        "49:p2": 300000, "49:p4": 190000,
+        "50:p2": 325000, "50:p3": 300000, "50:p4": 300000, "50:p5": 300000,
+        "52:p0": 375000, "52:p1": 300000,
+        "53:p1": 300000,
+        "55:p0": 190000, "55:p1": 220000, "55:p2": 220000, "55:p3": 220000, "55:p4": 185000, "55:p6": 185000, "55:p7": 300000,
+        "58:p0": 480000, "58:p1": 325000,
+        "65:p0": 220000, "65:p1": 220000, "65:p2": 190000, "65:p3": 300000, "65:p4": 190000, "65:p5": 190000,
+        "66:p0": 185000, "66:p1": 430000,
+        "70:p3": 300000,
+        "74:p1": 300000, "74:p2": 190000, "74:p3": 220000, "74:p4": 300000, "74:p5": 300000, "74:p6": 220000, "74:p7": 300000,
+        "75:p0": 325000, "75:p3": 300000,
+        "78:p0": 375000, "78:p1": 325000, "78:p2": 300000, "78:p3": 325000, "78:p4": 300000, "78:p5": 300000, "78:p6": 325000, "78:p7": 300000, "78:p8": 180000
+      };
+      // The step's own estimated wait for a request key. The
+      // fallback only covers a key with no estimate on record.
+      var FALLBACK_WAIT_MS = 300000;
+      function waitMsForKey(key) {
+        var w = STEP_WAIT_MS[key];
+        return (typeof w === "number" && isFinite(w) && w > 0) ? w : FALLBACK_WAIT_MS;
+      }
+      // The stored request moment for a key: a fresh request
+      // stores { heading, ts }; older stores hold a plain
+      // number or `true` (no moment — reads as time-up).
+      function tsOfRequest(key) {
+        var rec = exampleRequests[key];
+        if (typeof rec === "number" && isFinite(rec)) return rec;
+        if (rec && typeof rec === "object" && typeof rec.ts === "number" && isFinite(rec.ts)) return rec.ts;
+        return 0;
+      }
+      function countdownText(key) {
+        var ts = tsOfRequest(key);
+        if (!ts) return "সময় হয়ে গেছে — Mini যোগ করছে";
+        var left = ts + waitMsForKey(key) - Date.now();
+        if (left <= 0) return "সময় হয়ে গেছে — Mini যোগ করছে";
+        var secs = Math.ceil(left / 1000);
+        var mins = Math.floor(secs / 60);
+        var rem = secs % 60;
+        return "বাকি " + (mins > 0 ? bnNum(mins) + " মিনিট " : "") + bnNum(rem) + " সেকেন্ড";
+      }
+      // True once a request's own step estimate is up (or no
+      // request moment was ever recorded): the line then reads
+      // "সময় হয়ে গেছে — Mini যোগ করছে" and turns green via
+      // the .count-done class.
+      function countdownDone(key) {
+        var ts = tsOfRequest(key);
+        if (!ts) return true;
+        return ts + waitMsForKey(key) - Date.now() <= 0;
+      }
+      function refreshCountdowns() {
+        // Both countdown homes tick from this one refresh: the
+        // line inside the card (.example-count) and the
+        // Updates-tab entry's line (.upd-count). Both read
+        // countdownText(key) from the SAME stored request
+        // moment, so the two places always show the same
+        // remaining time.
+        Array.prototype.forEach.call(document.querySelectorAll(".example-count[data-count-key], .upd-count[data-count-key]"), function (el) {
+          var key = el.getAttribute("data-count-key");
+          el.textContent = countdownText(key);
+          el.classList.toggle("count-done", countdownDone(key));
+        });
+      }
+      // Live tick: refresh every visible countdown every second.
+      setInterval(refreshCountdowns, 1000);
+      function showRequestNote(slot, key) {
+        // The note line itself stays exactly as it always read;
+        // the countdown is a SEPARATE line under it, never
+        // merged into or replacing the note text.
+        slot.innerHTML = '<p class="example-note">উদাহরণের অনুরোধ হয়েছে — Mini বানিয়ে যোগ করবে।</p>' +
+          '<p class="example-count' + (countdownDone(key) ? " count-done" : "") + '" data-count-key="' + esc(key) + '">' + esc(countdownText(key)) + '</p>';
         slot.hidden = false;
       }
+      // ---------- Updates tab: SHORT entries — heading + status only ----------
+      // (Ported from the Muse page, 2026-12-01.) The আপডেট tab
+      // is the LIVE list of example requests:
+      //   - The moment a step's উদাহরণ button is clicked to
+      //     REQUEST an example, an entry for that request
+      //     appears at the TOP of the Updates list. Its main line
+      //     is only the card/step heading (short card name +
+      //     step number); its one small line is only the LIVE
+      //     remaining time, minutes AND seconds — the same
+      //     countdownText(key) the card's own countdown line
+      //     shows, so the card and the tab always agree digit
+      //     for digit, ticking every second.
+      //   - When that example is BUILT, the same entry flips:
+      //     the countdown line is replaced by "তৈরি · [built
+      //     moment]" — no checkmark, no green background; only
+      //     that status line turns green.
+      //   - Cancelling a request removes its entry again.
+      //   - Swiping an entry right-to-left reveals Delete:
+      //     deleting removes the entry and undoes that step's
+      //     example, back to its default state.
+      // Entries are UNLIMITED and accumulate, newest first;
+      // they are stored in library-updates-v1 so the list
+      // survives reloads. The hand-written entries in the
+      // markup (cards 74, 75 and card 6 steps 2 and 4 — the
+      // built examples whose cards are on this website) carry
+      // the same short format inline.
+      // Built moments for the examples baked into the page,
+      // keyed "<cardId>|<built match>".
+      var BUILT_EXAMPLE_TIMES = {
+        "6|প্রোডাক্টের ছবি আপলোড": Date.UTC(2026, 10, 30, 11, 39, 28),
+        "6|মেইন হিরো ছবি": Date.UTC(2026, 10, 28, 19, 57, 33),
+        "6|কাস্টমার ব্যবহারের সিন": Date.UTC(2026, 10, 30, 14, 11, 34),
+        "75|বিশেষজ্ঞের ভূমিকা": Date.UTC(2026, 10, 30, 15, 2, 0),
+        "66|Whisk": Date.UTC(2026, 10, 30, 15, 15, 26),
+        "58|অডিট prompt": Date.UTC(2026, 10, 30, 15, 15, 26),
+        "74|৩ লাইনের প্রফেশনাল সামারি": Date.UTC(2026, 10, 30, 16, 18, 46),
+        "74|STAR মেথডে উত্তর সাজানো": Date.UTC(2026, 10, 30, 16, 24, 55),
+        "74|কোল্ড ইমেইল ও কভার লেটার": Date.UTC(2026, 10, 30, 16, 27, 11),
+        "74|স্যালারি নেগোসিয়েশন স্ক্রিপ্ট": Date.UTC(2026, 10, 30, 16, 27, 10)
+      };
+      var BN_MONTHS = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
+      function bnDayPart(h) {
+        if (h >= 4 && h < 12) return "সকাল";
+        if (h >= 12 && h < 15) return "দুপুর";
+        if (h >= 15 && h < 18) return "বিকেল";
+        if (h >= 18 && h < 20) return "সন্ধ্যা";
+        return "রাত";
+      }
+      // "৩০ নভেম্বর ২০২৬ · রাত ৮:১১" — Bangla date + time-of-day.
+      function bnDateTime(ts) {
+        var d = new Date(ts);
+        var h = d.getHours();
+        var h12 = h % 12; if (h12 === 0) h12 = 12;
+        var mm = d.getMinutes(); var ms = (mm < 10 ? "0" : "") + mm;
+        return bnNum(d.getDate()) + " " + BN_MONTHS[d.getMonth()] + " " + bnNum(d.getFullYear()) +
+          " · " + bnDayPart(h) + " " + bnNum(h12) + ":" + bnNum(ms);
+      }
+      var updEntries = loadStore("library-updates-v1");
+      if (!Array.isArray(updEntries)) updEntries = [];
+      function saveUpdEntries() { saveStore("library-updates-v1", updEntries); }
+      function updListEl() { return document.querySelector("#tabPanelUpdates .upd-list"); }
+      function stepLabelOf(htext) {
+        var m = String(htext || "").match(/(?:ধাপ|টেকনিক|প্রম্পট|Prompt)\s*[০-৯0-9]+/);
+        return m ? m[0].replace(/\s+/g, " ") : "";
+      }
+      // Card title / step label / step-heading text for a
+      // request key ("<id>:p<i>" or "<id>:box"), read back from
+      // the item data — used when an entry must be rebuilt.
+      function stepMetaForKey(key) {
+        var parts = String(key).split(":");
+        var cardId = +parts[0];
+        var it = ITEMS.filter(function (x) { return x.id === cardId; })[0];
+        if (!it) return null;
+        if (parts[1] === "box" || !it.boxHTML) return { cardId: cardId, title: it.title, stepLabel: "", match: "" };
+        var idx = parseInt(String(parts[1] || "").slice(1), 10);
+        if (isNaN(idx)) return null;
+        var tmp = document.createElement("div");
+        tmp.innerHTML = it.boxHTML;
+        var pel = tmp.querySelectorAll(".step-prompt")[idx];
+        if (!pel) return null;
+        var sec = pel.closest ? pel.closest(".step-sec") : null;
+        var h = sec ? sec.querySelector("h4") : null;
+        var htext = h ? String(h.textContent || "").trim() : "";
+        return { cardId: cardId, title: it.title, stepLabel: stepLabelOf(htext), match: htext };
+      }
+      // If the step behind a request key now has a BUILT
+      // example, return { match, ts } for it (ts 0 when no
+      // moment is on record); otherwise null.
+      function builtForKey(key) {
+        var cardId = +String(key).split(":")[0];
+        var list = BUILT_STEP_EXAMPLES[cardId];
+        if (!list) return null;
+        list = Array.isArray(list) ? list : [list];
+        var meta = stepMetaForKey(key);
+        if (!meta || !meta.match) return null;
+        for (var i = 0; i < list.length; i++) {
+          if (undoneBuilt[cardId + "|" + list[i].match]) continue;
+          if (meta.match.indexOf(list[i].match) !== -1) {
+            return { match: list[i].match, ts: BUILT_EXAMPLE_TIMES[cardId + "|" + list[i].match] || 0 };
+          }
+        }
+        return null;
+      }
+      // A hand-written (static) entry already covers this built
+      // example — no dynamic twin is created for it.
+      function staticCovers(cardId, builtMatch) {
+        var items = document.querySelectorAll("#tabPanelUpdates .upd-item:not(.dyn)");
+        for (var i = 0; i < items.length; i++) {
+          if (+items[i].getAttribute("data-card-id") === cardId &&
+              items[i].getAttribute("data-step-match") === builtMatch) return true;
+        }
+        return false;
+      }
+      // Short card names for the Updates entries: an entry's
+      // main line is ONLY the card's short name + the step
+      // number — never the card's full title.
+      var SHORT_TITLES = {
+        "6": "ব্র্যান্ড পোস্টার", "75": "আন্দাজে AI", "58": "কন্টেন্ট অডিট", "66": "Mental Imagery",
+        "13": "PDF পড়া", "26": "YouTube স্ক্রিপ্ট", "27": "Natural ভিডিও", "32": "কনটেন্ট ক্যালেন্ডার",
+        "39": "ছবি Restore", "43": "Facebook মার্কেটিং", "48": "Inbox সেলস", "49": "AI টিচার",
+        "50": "Claude Agency", "52": "Pricing ট্রিক", "53": "Selling Price", "55": "ভিডিও স্ক্রিপ্ট",
+        "65": "সারপ্রাইজ প্রম্পট", "70": "ম্যাজিক প্রম্পট", "74": "CV প্রম্পট", "78": "সেলফি প্রম্পট"
+      };
+      var STEP_SHORT_LABELS = {
+        "58|অডিট prompt — ১০ মিনিটের অডিট": "অডিট প্রম্পট",
+        "66|Whisk-এ ফ্রি লাইফস্টাইল ছবি": "Whisk লাইফস্টাইল ছবি"
+      };
+      function shortTitleOf(e) { return SHORT_TITLES[e.cardId] || e.title; }
+      // Swipe wrapper for one entry: the entry button slides
+      // inside this clipped wrapper and reveals the Delete
+      // button parked at its right edge.
+      function updSwipeWrap(btn) {
+        var wrap = document.createElement("div");
+        wrap.className = "upd-swipe";
+        var del = document.createElement("button");
+        del.type = "button";
+        del.className = "upd-del";
+        del.setAttribute("aria-label", "এই এন্ট্রিটি মুছে ফেলুন");
+        del.textContent = "Delete";
+        wrap.appendChild(del);
+        if (btn) wrap.appendChild(btn);
+        return wrap;
+      }
+      function wrapUpdInPlace(btn) {
+        if (!btn || !btn.parentNode) return;
+        if (btn.parentNode.classList && btn.parentNode.classList.contains("upd-swipe")) return;
+        var wrap = updSwipeWrap(null);
+        btn.parentNode.insertBefore(wrap, btn);
+        wrap.appendChild(btn);
+      }
+      function renderUpdateEntries() {
+        var list = updListEl();
+        if (!list) return;
+        Array.prototype.forEach.call(list.querySelectorAll(".upd-item.dyn"), function (el) {
+          var w = el.closest ? el.closest(".upd-swipe") : null;
+          if (w) w.remove(); else el.remove();
+        });
+        var frag = document.createDocumentFragment();
+        updEntries.forEach(function (e) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "upd-item dyn" + (e.builtTs ? " upd-done" : "");
+          b.setAttribute("data-card-id", String(e.cardId));
+          b.setAttribute("data-upd-key", e.key);
+          if (e.match) b.setAttribute("data-step-match", e.match);
+          var stepPart = e.stepLabel || STEP_SHORT_LABELS[e.cardId + "|" + e.match] || stepLabelOf(e.match) || "";
+          var label = shortTitleOf(e) + (stepPart ? " · " + stepPart : "");
+          if (e.builtTs) {
+            b.innerHTML = '<span class="upd-main">' + esc(label) + '</span>' +
+              '<span class="upd-meta">তৈরি · ' + esc(bnDateTime(e.builtTs)) + '</span>';
+          } else {
+            b.innerHTML = '<span class="upd-main">' + esc(label) + '</span>' +
+              '<span class="upd-count' + (countdownDone(e.key) ? " count-done" : "") + '" data-count-key="' + esc(e.key) + '">' + esc(countdownText(e.key)) + '</span>';
+          }
+          frag.appendChild(updSwipeWrap(b));
+        });
+        // Dynamic entries are the newest: they go above the
+        // hand-written ones, newest first among themselves.
+        list.insertBefore(frag, list.firstChild);
+      }
+      // A request was just made (toggleExample): its entry
+      // appears at the top of the Updates list in the same moment.
+      function addUpdateRequest(key, meta, ts) {
+        if (!meta) meta = stepMetaForKey(key);
+        if (!meta) return;
+        updEntries = updEntries.filter(function (e) { return e.key !== key; });
+        updEntries.unshift({ key: key, cardId: meta.cardId, title: meta.title, stepLabel: meta.stepLabel, match: meta.match, reqTs: ts || 0, builtTs: 0 });
+        saveUpdEntries();
+        renderUpdateEntries();
+      }
+      // A request was cancelled: its (still pending) entry goes.
+      function removeUpdateRequest(key) {
+        var before = updEntries.length;
+        updEntries = updEntries.filter(function (e) { return e.key !== key || e.builtTs; });
+        if (updEntries.length !== before) { saveUpdEntries(); renderUpdateEntries(); }
+      }
+      // The example behind a pending entry has been built: the
+      // entry flips in place to the তৈরি + built-time form and
+      // moves to the top. If a hand-written entry already covers
+      // that built example, the dynamic one simply goes away.
+      function markUpdateBuilt(key) {
+        var idx = -1;
+        updEntries.forEach(function (e, i) { if (e.key === key) idx = i; });
+        if (idx === -1) return;
+        var e = updEntries[idx];
+        if (e.builtTs) return;
+        var b = builtForKey(key);
+        updEntries.splice(idx, 1);
+        if (!(b && staticCovers(e.cardId, b.match))) {
+          e.builtTs = (b && b.ts) ? b.ts : Date.now();
+          updEntries.unshift(e);
+        }
+        saveUpdEntries();
+        renderUpdateEntries();
+      }
+      // Startup reconciliation: flip entries whose example has
+      // been built since, drop entries whose request was
+      // cancelled while the page was away, and give every
+      // stored request that has no entry yet one of its own.
+      function syncUpdateEntries() {
+        var changed = false;
+        updEntries.forEach(function (e) {
+          if (!e.builtTs) {
+            var b = builtForKey(e.key);
+            if (b) {
+              e.builtTs = b.ts || Date.now();
+              var meta = stepMetaForKey(e.key);
+              if (meta) { e.title = meta.title; e.stepLabel = meta.stepLabel; e.match = meta.match; }
+              changed = true;
+            }
+          }
+        });
+        updEntries = updEntries.filter(function (e) {
+          var b = builtForKey(e.key);
+          if (b && staticCovers(e.cardId, b.match)) { changed = true; return false; }
+          return true;
+        });
+        updEntries = updEntries.filter(function (e) {
+          if (e.builtTs || exampleRequests[e.key]) return true;
+          changed = true;
+          return false;
+        });
+        Object.keys(exampleRequests).forEach(function (key) {
+          if (updEntries.some(function (e) { return e.key === key; })) return;
+          var meta = stepMetaForKey(key);
+          if (!meta) return;
+          var b = builtForKey(key);
+          if (b && staticCovers(meta.cardId, b.match)) return;
+          updEntries.push({
+            key: key, cardId: meta.cardId, title: meta.title, stepLabel: meta.stepLabel, match: meta.match,
+            reqTs: tsOfRequest(key) || 0,
+            builtTs: b ? (b.ts || Date.now()) : 0
+          });
+          changed = true;
+        });
+        updEntries.sort(function (a, b2) { return (b2.builtTs || b2.reqTs || 0) - (a.builtTs || a.reqTs || 0); });
+        if (changed) saveUpdEntries();
+        renderUpdateEntries();
+      }
+      window.__syncUpdateEntries = syncUpdateEntries;
+      // Startup sweep for swipe-deleted hand-written entries:
+      // a static entry whose built example the reader undid is
+      // removed before the first reconciliation, so it stays
+      // deleted across reloads.
+      Array.prototype.forEach.call(document.querySelectorAll("#tabPanelUpdates .upd-item:not(.dyn)"), function (el) {
+        var cid = el.getAttribute("data-card-id");
+        var m = el.getAttribute("data-step-match") || "";
+        if (cid && m && undoneBuilt[cid + "|" + m]) el.remove();
+      });
+      syncUpdateEntries();
+
+      // ---------- Updates entries: swipe right-to-left to delete ----------
+      var updSuppressClick = false;
+      // The request key ("<cardId>:p<index>") behind an entry,
+      // found by matching its step text against the card's steps.
+      function findStepKeyForMatch(cardId, match) {
+        if (!match) return "";
+        var it = ITEMS.filter(function (x) { return x.id === cardId; })[0];
+        if (!it || !it.boxHTML) return "";
+        for (var i = 0; i < 40; i++) {
+          var meta = stepMetaForKey(cardId + ":p" + i);
+          if (!meta) break;
+          if (meta.match && meta.match.indexOf(match) !== -1) return cardId + ":p" + i;
+        }
+        return "";
+      }
+      function deleteUpdateEntry(itemEl) {
+        var cardId = +itemEl.getAttribute("data-card-id");
+        var match = itemEl.getAttribute("data-step-match") || "";
+        var key = itemEl.getAttribute("data-upd-key") || "";
+        if (!key) key = findStepKeyForMatch(cardId, match);
+        var before = updEntries.length;
+        updEntries = updEntries.filter(function (e) {
+          if (key && e.key === key) return false;
+          if (e.cardId === cardId && match && e.match === match) return false;
+          return true;
+        });
+        if (updEntries.length !== before) saveUpdEntries();
+        // Any stored request / shown state for that step goes
+        // too, so the card reopens in its default state — and a
+        // pending Firestore request document is cancelled, the
+        // same way a button-cancel behaves.
+        if (key) {
+          if (exampleRequests[key]) {
+            delete exampleRequests[key];
+            saveStore("library-example-requests-v1", exampleRequests);
+            syncExampleRequestToState(key);
+            setExampleRequestDocStatus(key, "cancelled");
+          }
+          if (exampleShown[key]) { delete exampleShown[key]; saveStore("library-example-shown-v1", exampleShown); }
+        }
+        // A built example behind the entry is undone: from now
+        // on the step behaves as if no example had been built.
+        var heading = match;
+        if (key) { var meta = stepMetaForKey(key); if (meta && meta.match) heading = meta.match; }
+        var blist = BUILT_STEP_EXAMPLES[cardId];
+        if (blist && heading) {
+          (Array.isArray(blist) ? blist : [blist]).forEach(function (b) {
+            if (b && heading.indexOf(b.match) !== -1) undoneBuilt[cardId + "|" + b.match] = 1;
+          });
+          saveStore("library-example-undone-v1", undoneBuilt);
+        }
+        if (itemEl.classList.contains("dyn")) renderUpdateEntries();
+        else {
+          var w = itemEl.closest ? itemEl.closest(".upd-swipe") : null;
+          if (w) w.remove(); else itemEl.remove();
+        }
+      }
+      function setupUpdSwipe() {
+        var list = updListEl();
+        if (!list) return;
+        Array.prototype.forEach.call(list.querySelectorAll(".upd-item:not(.dyn)"), function (b) { wrapUpdInPlace(b); });
+        var drag = null;
+        list.addEventListener("pointerdown", function (ev) {
+          var item = ev.target && ev.target.closest ? ev.target.closest(".upd-item") : null;
+          if (!item || !list.contains(item)) return;
+          if (ev.target.closest && ev.target.closest(".upd-del")) return;
+          if (typeof ev.button === "number" && ev.button !== 0) return;
+          Array.prototype.forEach.call(list.querySelectorAll(".upd-swipe.open"), function (w) {
+            if (!w.contains(item)) w.classList.remove("open");
+          });
+          var wrap = item.closest ? item.closest(".upd-swipe") : null;
+          if (!wrap) return;
+          drag = { item: item, wrap: wrap, x0: ev.clientX, y0: ev.clientY, dx: 0, active: false, wasOpen: wrap.classList.contains("open") };
+        });
+        window.addEventListener("pointermove", function (ev) {
+          if (!drag) return;
+          var dx = ev.clientX - drag.x0;
+          var dy = ev.clientY - drag.y0;
+          if (!drag.active) {
+            if (Math.abs(dx) < 8 || Math.abs(dx) <= Math.abs(dy)) return;
+            drag.active = true;
+            drag.item.classList.add("swiping");
+          }
+          drag.dx = dx;
+          var x = (drag.wasOpen ? -92 : 0) + dx;
+          if (x > 0) x = 0;
+          if (x < -92) x = -92;
+          drag.item.style.transform = "translateX(" + x + "px)";
+        }, { passive: true });
+        function endDrag() {
+          if (!drag) return;
+          var d = drag; drag = null;
+          d.item.classList.remove("swiping");
+          d.item.style.transform = "";
+          if (d.active) {
+            var finalX = (d.wasOpen ? -92 : 0) + d.dx;
+            d.wrap.classList.toggle("open", finalX < -40);
+            updSuppressClick = true;
+            setTimeout(function () { updSuppressClick = false; }, 80);
+          }
+        }
+        window.addEventListener("pointerup", endDrag);
+        window.addEventListener("pointercancel", endDrag);
+      }
+      setupUpdSwipe();
       function markRequested(btn) {
         btn.classList.add("requested");
         var s = btn.querySelector("span");
@@ -1674,17 +2329,28 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // removed, note hidden, button back to its plain state).
       // Where a built example exists it keeps its show/hide
       // behaviour.
-      function toggleExample(key, slot, btn, built, canToggle, headingText) {
+      // meta (ported from the Muse page, 2026-12-01) carries
+      // the step's Updates-tab identity — { cardId, title,
+      // stepLabel, match } — so a request made here appears as
+      // its own entry in the আপডেট tab the moment it is made.
+      // headingText still travels to Firestore with the request
+      // so Mini knows which prompt it belongs to.
+      function toggleExample(key, slot, btn, built, canToggle, meta, headingText) {
         if (built) {
+          var bs = btn.querySelector("span");
           if (exampleShown[key]) {
             delete exampleShown[key];
             slot.hidden = true;
             slot.innerHTML = "";
             btn.setAttribute("aria-pressed", "false");
+            if (bs) bs.textContent = "উদাহরণ দেখুন";
           } else {
             exampleShown[key] = true;
-            showBuiltExample(slot, built);
-            btn.setAttribute("aria-pressed", "true");
+            showBuiltExample(slot, built, function () {
+              if (!exampleShown[key]) return;
+              btn.setAttribute("aria-pressed", "true");
+              if (bs) bs.textContent = "উদাহরণ বন্ধ করুন";
+            });
           }
           saveStore("library-example-shown-v1", exampleShown);
         } else if (exampleRequests[key] && canToggle) {
@@ -1692,21 +2358,30 @@ var BN = "০১২৩৪৫৬৭৮৯";
           saveStore("library-example-requests-v1", exampleRequests);
           syncExampleRequestToState(key);
           setExampleRequestDocStatus(key, "cancelled");
+          removeUpdateRequest(key);
           unmarkRequested(btn);
           slot.hidden = true;
           slot.innerHTML = "";
         } else {
           if (!exampleRequests[key]) {
-            // The heading travels with the request so Mini knows
-            // which prompt it belongs to (and the completion
-            // check can match a built example to it later).
-            exampleRequests[key] = { heading: headingText || "" };
+            // The request moment is stored with the request —
+            // the countdown in the card and the countdown in
+            // the Updates tab both read this one moment. The
+            // heading travels with the request (locally and to
+            // Firestore) so Mini knows which prompt it belongs
+            // to (and the completion check can match a built
+            // example to it later).
+            var nowTs = Date.now();
+            exampleRequests[key] = { heading: headingText || (meta && meta.match) || "", ts: nowTs };
             saveStore("library-example-requests-v1", exampleRequests);
             syncExampleRequestToState(key);
             markRequested(btn);
-            sendExampleRequest(key, headingText);
+            // The request's Updates-tab entry is born in this
+            // same moment, with the same timestamp.
+            addUpdateRequest(key, meta, nowTs);
+            sendExampleRequest(key, headingText || (meta && meta.match) || "");
           }
-          showRequestNote(slot);
+          showRequestNote(slot, key);
         }
       }
 
@@ -1811,6 +2486,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
           var sp = document.getElementById("sheetPrompt");
           var builtForItem = BUILT_STEP_EXAMPLES[it.id] || null;
           var prompts = sp.querySelectorAll(".step-prompt");
+          var lastTools = null;
           Array.prototype.forEach.call(prompts, function (pel, i) {
             var raw = pel.textContent || "";
             var m = raw.match(/"([\s\S]+)"/);
@@ -1827,16 +2503,37 @@ var BN = "০১২৩৪৫৬৭৮৯";
             // heading and the buttons.
             if (sec) sec.classList.add("prompt-divided");
             var built = null;
-            if (builtForItem && h && headingText.indexOf(builtForItem.match) !== -1) built = builtForItem;
+            if (builtForItem && h) {
+              var builtList = Array.isArray(builtForItem) ? builtForItem : [builtForItem];
+              for (var bi = 0; bi < builtList.length; bi++) {
+                if (undoneBuilt[it.id + "|" + builtList[bi].match]) continue;
+                if (headingText.indexOf(builtList[bi].match) !== -1) { built = builtList[bi]; break; }
+              }
+            }
             var tools = document.createElement("div");
-            tools.className = "prompt-tools prompt-divided";
+            tools.className = "prompt-tools";
+            lastTools = tools;
             var slot = document.createElement("div");
             slot.className = "example-slot";
             slot.hidden = true;
             var cb = makeToolBtn(COPY_SVG, "কপি", "এই প্রম্পটটি কপি করুন");
             cb.addEventListener("click", function () { copyTextToClipboard(ptext, cb); });
-            var eb = makeToolBtn(exampleIconFor(built, headingText, ptext), "উদাহরণ", "এই ধাপের উদাহরণ");
-            eb.addEventListener("click", function () { toggleExample(key, slot, eb, built, preview, headingText); });
+            // The example button exists only for the three
+            // prompt types, and its icon follows the type (see
+            // PROMPT_TYPES above); a "none" prompt gets no
+            // button at all — eb stays null and every use below
+            // is guarded.
+            var ptype = pel.getAttribute("data-ptype") || (PROMPT_TYPES[it.id] && PROMPT_TYPES[it.id][i]) || "content";
+            var eb = null;
+            if (ptype === "image" || ptype === "video" || ptype === "content") {
+              eb = makeToolBtn(ptype === "image" ? IMG_SVG : (ptype === "video" ? VIDEO_SVG : CONTENT_SVG), "উদাহরণ", "এই ধাপের উদাহরণ");
+            }
+            // Updates-tab identity for this step (card, title,
+            // step label, heading text) — handed to toggleExample
+            // so a request made here can appear as its own entry
+            // in the আপডেট tab the moment it is made.
+            var ebMeta = { cardId: it.id, title: it.title, stepLabel: stepLabelOf(String(headingText || "").trim()), match: String(headingText || "").trim() };
+            if (eb) eb.addEventListener("click", function () { toggleExample(key, slot, eb, built, preview, ebMeta, headingText); });
             if (preview) {
               // Preview cards (user's decision, 2026-11-29 — the
               // full-width Option-4 bar is reverted to the earlier
@@ -1866,28 +2563,70 @@ var BN = "০১২৩৪৫৬৭৮৯";
               });
               tools.appendChild(pb);
               tools.appendChild(cb);
-              tools.appendChild(eb);
+              if (eb) tools.appendChild(eb);
               pel.parentNode.insertBefore(tools, pel);
               pel.parentNode.insertBefore(slot, pel.nextSibling);
             } else {
               tools.appendChild(cb);
-              tools.appendChild(eb);
+              if (eb) tools.appendChild(eb);
               pel.parentNode.insertBefore(tools, pel.nextSibling);
               tools.parentNode.insertBefore(slot, tools.nextSibling);
             }
-            if (built) {
-              // An example exists for this prompt: the button reads
-              // "উদাহরণ দেখুন" and toggles that example (user's
-              // rule, 2026-11-30) instead of offering a request.
-              var builtSpan = eb.querySelector("span");
-              if (builtSpan) builtSpan.textContent = "উদাহরণ দেখুন";
-              eb.setAttribute("aria-pressed", exampleShown[key] ? "true" : "false");
-              if (exampleShown[key]) showBuiltExample(slot, built);
-            } else if (exampleRequests[key]) {
+            if (built && eb) {
+              // An example exists for this prompt: the button is
+              // a show/hide TOGGLE — "উদাহরণ দেখুন" (GREEN, the
+              // .has-example class) while the example is hidden,
+              // "উদাহরণ বন্ধ করুন" (DEEP TEAL-GREEN) once it is
+              // shown. The label/colour flip happens ONLY when
+              // showBuiltExample's onReady fires — the load
+              // countdown over, the example arrived and open —
+              // never at the tap itself (user's rules,
+              // 2026-11-30, ported from the Muse page).
+              // A built example supersedes any stored request
+              // for this step: drop it, so no "অনুরোধ হয়েছে"
+              // state or request note can linger for the step.
+              if (exampleRequests[key]) {
+                delete exampleRequests[key];
+                saveStore("library-example-requests-v1", exampleRequests);
+                syncExampleRequestToState(key);
+                setExampleRequestDocStatus(key, "done");
+                // The built example supersedes the request: its
+                // Updates-tab entry flips from countdown to the
+                // তৈরি + built-time form in this same moment.
+                markUpdateBuilt(key);
+              }
+              eb.classList.add("has-example");
+              var ebs = eb.querySelector("span");
+              if (ebs) ebs.textContent = "উদাহরণ দেখুন";
+              eb.setAttribute("aria-pressed", "false");
+              if (exampleShown[key]) {
+                showBuiltExample(slot, built, function () {
+                  if (!exampleShown[key]) return;
+                  eb.setAttribute("aria-pressed", "true");
+                  if (ebs) ebs.textContent = "উদাহরণ বন্ধ করুন";
+                });
+              }
+            } else if (eb && exampleRequests[key]) {
               markRequested(eb);
-              showRequestNote(slot);
+              showRequestNote(slot, key);
             }
           });
+          // Under-buttons line for the LAST prompt block only
+          // (user's FINAL divider rule, 2026-11-30, ported from
+          // the Muse page): intermediate blocks rely on the
+          // next section's top line, so no junction ever shows
+          // two lines. Skipped when a .steps-final block follows
+          // the last prompt — its own top border is then the
+          // single line under the buttons.
+          if (lastTools) {
+            var finEl = sp.querySelector(".steps-final");
+            var lastSec = lastTools.closest ? lastTools.closest(".step-sec") : null;
+            var finAfter = false;
+            if (finEl && lastSec && !lastSec.contains(finEl)) {
+              finAfter = !!(lastSec.compareDocumentPosition(finEl) & Node.DOCUMENT_POSITION_FOLLOWING);
+            }
+            if (!finAfter) lastTools.classList.add("prompt-divided");
+          }
         } else {
           // Plain prompt/instruction box: tools sit beside the box label.
           boxTools.hidden = false;
@@ -1956,29 +2695,33 @@ var BN = "০১২৩৪৫৬৭৮৯";
           setBtnIcon(eb2, exampleIconFor(boxBuilt, boxHeading, boxText(it)));
           eb2.onclick = function () {
             if (boxBuilt) {
+              var sbT = eb2.querySelector("span");
               if (exampleShown[key]) {
                 delete exampleShown[key];
                 boxSlot.hidden = true;
                 boxSlot.innerHTML = "";
                 eb2.setAttribute("aria-pressed", "false");
+                if (sbT) sbT.textContent = "উদাহরণ দেখুন";
               } else {
                 exampleShown[key] = true;
                 showTextExample(boxSlot, boxBuilt.text);
                 eb2.setAttribute("aria-pressed", "true");
+                if (sbT) sbT.textContent = "উদাহরণ বন্ধ করুন";
               }
               saveStore("library-example-shown-v1", exampleShown);
             } else {
-              toggleExample(key, boxSlot, eb2, null, preview, boxHeading);
+              toggleExample(key, boxSlot, eb2, null, preview, { cardId: it.id, title: it.title, stepLabel: "", match: "" }, boxHeading);
             }
           };
           if (boxBuilt) {
             eb2.classList.remove("requested");
+            eb2.classList.add("has-example");
             var sb2 = eb2.querySelector("span");
-            if (sb2) sb2.textContent = "উদাহরণ দেখুন";
+            if (sb2) sb2.textContent = exampleShown[key] ? "উদাহরণ বন্ধ করুন" : "উদাহরণ দেখুন";
             eb2.setAttribute("aria-pressed", exampleShown[key] ? "true" : "false");
             if (exampleShown[key]) showTextExample(boxSlot, boxBuilt.text);
           }
-          else if (exampleRequests[key]) { markRequested(eb2); showRequestNote(boxSlot); }
+          else if (exampleRequests[key]) { markRequested(eb2); showRequestNote(boxSlot, key); }
           else {
             eb2.classList.remove("requested");
             var s2 = eb2.querySelector("span");
@@ -2317,21 +3060,42 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // outside click, × or Escape closes ----------
       var masterOverlay = document.getElementById("masterOverlay");
       var masterOpenBtn = document.getElementById("masterOpenBtn");
-      function openMaster() {
+      function openMaster(tab) {
         masterOverlay.classList.add("open");
         lockScroll();
-        // Default tab whenever the menu opens: ফিল্টার (first tab)
-        selectMenuTab(menuTabs[0]);
+        // Default tab whenever the menu opens: ফিল্টার (first tab).
+        // A caller may pass one specific tab instead — the
+        // return-from-a-card path passes the আপডেট tab so the
+        // reader lands back on it (see reopenMenuAtUpdates). The
+        // heading icon's click passes the event object, which is
+        // not a tab entry, so it keeps the default.
+        selectMenuTab((tab && tab.btn && tab.panel) ? tab : menuTabs[0]);
+        // Pin the sheet to the tallest tab's height, so switching
+        // tabs never shrinks or grows the card (see fitMenuSheet).
+        fitMenuSheet();
         document.getElementById("closeMaster").focus();
       }
       function closeMaster() {
         if (!masterOverlay.classList.contains("open")) return;
         masterOverlay.classList.remove("open");
+        // Drop the pinned sheet height; the next open re-measures.
+        miSheet.style.height = "";
         // Forget any half-finished double-tap pair, so the tap that
         // closed the menu can never pair with a tap on the next one.
         if (typeof resetMasterTapState === "function") resetMasterTapState();
         unlockScroll();
         masterOpenBtn.focus();
+      }
+      // Return path for a card opened from the আপডেট tab
+      // (user's rule, 2026-11-30): closeSheet calls this when its
+      // sheetReturn marker is set — the menu reopens on the
+      // আপডেট tab through the same openMaster / fitMenuSheet
+      // path as a normal open and the Updates list is scrolled
+      // back to where the reader left it.
+      function reopenMenuAtUpdates(scrollTop) {
+        openMaster(menuTabs[2]);
+        var panel = document.getElementById("tabPanelUpdates");
+        if (panel) panel.scrollTop = scrollTop || 0;
       }
       masterOpenBtn.addEventListener("click", openMaster);
       document.getElementById("closeMaster").addEventListener("click", closeMaster);
@@ -2349,10 +3113,11 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // backdrop tap and Escape keep working exactly as before.
       var resetMasterTapState = setupDoubleTapToClose(masterOverlay, closeMaster);
 
-      // ---------- Menu popup tabs: ফিল্টার / সোর্স ----------
+      // ---------- Menu popup tabs: ফিল্টার / মূল উৎস / আপডেট ----------
       var menuTabs = [
         { btn: document.getElementById("tabBtnFilter"), panel: document.getElementById("tabPanelFilter") },
-        { btn: document.getElementById("tabBtnIndex"), panel: document.getElementById("tabPanelIndex") }
+        { btn: document.getElementById("tabBtnIndex"), panel: document.getElementById("tabPanelIndex") },
+        { btn: document.getElementById("tabBtnUpdates"), panel: document.getElementById("tabPanelUpdates") }
       ];
       function selectMenuTab(active) {
         menuTabs.forEach(function (t) {
@@ -2363,6 +3128,106 @@ var BN = "০১২৩৪৫৬৭৮৯";
       }
       menuTabs.forEach(function (t) {
         t.btn.addEventListener("click", function () { selectMenuTab(t); });
+      });
+
+      // ---------- Menu sheet: one height for all three tabs ----------
+      // (User's fix, 2026-11-30, ported from the Muse page
+      // 2026-12-01): when the menu opens, every tab is measured
+      // at its natural height and the sheet is pinned to the
+      // tallest one; tab switches then never grow or shrink the
+      // card. The pin is cleared on close (see closeMaster),
+      // re-measured on the next open, and re-measured on any
+      // resize while the menu is open.
+      var miSheet = masterOverlay.querySelector(".mi-sheet");
+      function fitMenuSheet() {
+        if (!masterOverlay.classList.contains("open")) return;
+        var active = menuTabs[0];
+        menuTabs.forEach(function (t) {
+          if (t.btn.getAttribute("aria-selected") === "true") active = t;
+        });
+        miSheet.style.height = "";
+        var max = 0;
+        menuTabs.forEach(function (t) {
+          selectMenuTab(t);
+          if (miSheet.offsetHeight > max) max = miSheet.offsetHeight;
+        });
+        selectMenuTab(active);
+        if (max > 0) miSheet.style.height = max + "px";
+      }
+      window.addEventListener("resize", function () {
+        if (masterOverlay.classList.contains("open")) fitMenuSheet();
+      });
+
+      // ---------- Updates tab entries: click goes to the example ----------
+      // Every entry names its card in data-card-id and its step
+      // in data-step-match. Clicking one closes the menu first,
+      // then opens that card's detail view and scrolls inside
+      // it to that step's example, shown in place (user's final
+      // rule, 2026-11-30 — no lightbox, no separate image view).
+      // The listener is delegated to the list itself, so entries
+      // added live at request time are covered by exactly the
+      // same behaviour, with no rebinding.
+      var updListDelegate = updListEl();
+      if (updListDelegate) updListDelegate.addEventListener("click", function (ev) {
+        // Swipe-to-delete comes first: a click that merely ends
+        // a swipe drag is not a tap; a tap on the revealed
+        // Delete button deletes the entry; a tap on an entry
+        // that sits swiped open just closes it again.
+        if (updSuppressClick) { updSuppressClick = false; return; }
+        var delBtn = ev.target && ev.target.closest ? ev.target.closest(".upd-del") : null;
+        if (delBtn && updListDelegate.contains(delBtn)) {
+          var wrap0 = delBtn.closest ? delBtn.closest(".upd-swipe") : null;
+          var item0 = wrap0 ? wrap0.querySelector(".upd-item") : null;
+          if (item0) deleteUpdateEntry(item0);
+          return;
+        }
+        var el = ev.target && ev.target.closest ? ev.target.closest(".upd-item[data-card-id]") : null;
+        if (!el || !updListDelegate.contains(el)) return;
+        var wrap1 = el.closest ? el.closest(".upd-swipe") : null;
+        if (wrap1 && wrap1.classList.contains("open")) { wrap1.classList.remove("open"); return; }
+        {
+          var id = +el.getAttribute("data-card-id");
+          var match = el.getAttribute("data-step-match") || "";
+          // Mark the return before leaving: closing this card
+          // must land back HERE — menu open, আপডেট tab active,
+          // list scrolled to this same spot — not on the
+          // gallery (see sheetReturn in closeSheet).
+          var updPanel = document.getElementById("tabPanelUpdates");
+          sheetReturn = { scrollTop: updPanel ? updPanel.scrollTop : 0 };
+          closeMaster();
+          openSheet(id);
+          // If the card did not actually open, drop the marker
+          // so the next gallery-opened card is unaffected.
+          if (!overlay.classList.contains("open")) sheetReturn = null;
+          if (!match) return;
+          var sp = document.getElementById("sheetPrompt");
+          if (!sp) return;
+          var secs = sp.querySelectorAll(".step-sec");
+          for (var i = 0; i < secs.length; i++) {
+            var h = secs[i].querySelector("h4");
+            if (!h || h.textContent.indexOf(match) === -1) continue;
+            var slot = secs[i].querySelector(".example-slot");
+            if (!slot) return;
+            // The example must be SHOWN when the reader
+            // arrives: if its slot is still hidden, press that
+            // step's own উদাহরণ button.
+            if (slot.hidden) {
+              var eb = secs[i].querySelector('button[aria-label="এই ধাপের উদাহরণ"]');
+              if (eb) eb.click();
+            }
+            // That programmatic button press lands on the
+            // sheet's double-tap detector as an interactive
+            // press — reset the detector to a clean slate, so a
+            // double-tap on this card closes it exactly like on
+            // a gallery-opened card and returns to this tab.
+            if (window.__resetSheetTapState) window.__resetSheetTapState();
+            var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            window.requestAnimationFrame(function () {
+              slot.scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" });
+            });
+            return;
+          }
+        }
       });
 
       // ---------- Top bar: hide on scroll down, show on scroll up ----------
@@ -2437,6 +3302,9 @@ function syncItemsFromState() {
   // Fresh state may carry a just-added example for a pending
   // request — run the completion check (toast fires once).
   if (window.__checkExampleRequestsDone) window.__checkExampleRequestsDone();
+  // The আপডেট tab mirrors the request store — after the cloud
+  // copy is folded in, re-sync its entries (idempotent).
+  if (window.__syncUpdateEntries) window.__syncUpdateEntries();
 }
 
 // ---------- Firebase (ঐচ্ছিক স্তর — ব্যর্থ হলে static মোড) ----------
