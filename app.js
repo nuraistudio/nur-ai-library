@@ -1525,7 +1525,10 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // that step's exact stored prompt and lives in assets/, hidden until the
       // step's example icon is clicked.
       var BUILT_STEP_EXAMPLES = {
-        6: { match: "প্রোডাক্টের ছবি আপলোড", img: "assets/example-card6-step2.webp", alt: "দিনের আলোতে তোলা পরিষ্কার প্রোডাক্টের ছবি — মধুর জার" }
+        6: { match: "প্রোডাক্টের ছবি আপলোড", img: "assets/example-card6-step2.webp", alt: "দিনের আলোতে তোলা পরিষ্কার প্রোডাক্টের ছবি — মধুর জার" },
+        58: { match: "অডিট prompt", img: "assets/example-card58-audit.webp", alt: "কন্টেন্ট পারফরম্যান্সের analytics dashboard — কোন পোস্ট ভাইরাল, কোনটা ফ্লপ" },
+        66: { match: "Whisk লাইফস্টাইল", img: "assets/example-card66-lifestyle.webp", alt: "ঢাকার ক্যাফেতে ঘড়ি পরা তরুণ — golden hour-এ তোলা লাইফস্টাইল ছবি" },
+        74: { match: "STAR মেথডে উত্তর সাজানো", img: "assets/example-card74-step7.webp", alt: "STAR মেথডে সাজানো ইন্টারভিউ উত্তরের নমুনা — 'সবচেয়ে বড় দুর্বলতা কী?' প্রশ্নের উত্তর কাগজে ছাপা" }
       };
 
       function showBuiltExample(slot, built) {
