@@ -166,26 +166,27 @@
             <p class="src-rule"><span class="k">নিয়ম:</span> যে পোস্ট একবার নেওয়া হয়েছে তা আর নেওয়া হবে না।</p>
           </div>
           <div class="mi-panel" id="tabPanelFilter" role="tabpanel" aria-labelledby="tabBtnFilter">
-            <div class="controls">
-              <div class="controls-left">
-                <div class="seg" role="group" aria-label="ভিউ বদলান">
-                  <button type="button" id="viewGallery" aria-pressed="true">গ্যালারি</button>
-                  <button type="button" id="viewBoard" aria-pressed="false">বোর্ড</button>
-                </div>
-                <button type="button" id="favFilterBtn" class="fav-filter" aria-pressed="false" aria-label="শুধু পছন্দের কার্ডগুলো দেখুন" title="পছন্দ"><span class="st" aria-hidden="true">★</span></button>
+            <div class="filter-top-row">
+              <div class="seg" role="group" aria-label="ভিউ বদলান">
+                <button type="button" id="viewGallery" aria-pressed="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>গ্যালারি</button>
+                <button type="button" id="viewBoard" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>বোর্ড</button>
               </div>
-              <div class="controls-right">
-                <select id="statusSelect" aria-label="অবস্থা অনুযায়ী ফিল্টার">
-                  <option value="all">সব</option>
-                  <option value="নতুন" selected>নতুন</option>
-                  <option value="পরে দেখব">পরে দেখব</option>
-                  <option value="দেখা শেষ">দেখা শেষ</option>
-                </select>
+              <button type="button" id="favFilterBtn" class="fav-filter fav-labelled" aria-pressed="false" aria-label="শুধু পছন্দের কার্ডগুলো দেখুন" title="পছন্দ"><span class="st" aria-hidden="true">★</span><span>প্রিয়</span></button>
+            </div>
+            <div class="filter-sep" aria-hidden="true"></div>
+            <div class="filter-status">
+              <div class="seg seg-fill" id="statusSeg" role="group" aria-label="অবস্থা অনুযায়ী ফিল্টার">
+                <button type="button" data-status="নতুন" aria-pressed="true">নতুন</button>
+                <button type="button" data-status="পরে দেখব" aria-pressed="false">পরে দেখব</button>
+                <button type="button" data-status="দেখা শেষ" aria-pressed="false">দেখা শেষ</button>
               </div>
             </div>
             <div class="filter-cat">
               <p class="filter-cat-label">ক্যাটাগরি</p>
               <div class="chips" id="chips" role="group" aria-label="ক্যাটাগরি ফিল্টার"></div>
+            </div>
+            <div class="filter-reset-row">
+              <button type="button" class="filter-reset-btn" id="filterResetBtn">রিসেট</button>
             </div>
           </div>
         </div>

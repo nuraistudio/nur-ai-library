@@ -1498,6 +1498,28 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // while the prompt is hidden, EYE_SVG (open eye) while it is
       // shown.
       var EYE_OFF_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+      var VIDEO_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="13" height="12" rx="2"/><path d="M15 10.5l7-3.5v10l-7-3.5"/></svg>';
+      // The উদাহরণ button's icon follows the example's type
+      // (user's rule, 2026-11-30): a video example gets the video
+      // icon, an image example the image icon. A built example
+      // that declares its type wins; otherwise the type is
+      // inferred from the step heading + prompt text (video
+      // keywords → video); the default is image.
+      function exampleTypeFor(built, headingText, promptText) {
+        if (built && built.type) return built.type === "video" ? "video" : "image";
+        var t = ((headingText || "") + " " + (promptText || "")).toLowerCase();
+        if (/ভিডিও|রিল|শর্টস|ইউটিউব|video|reel|shorts|youtube/.test(t)) return "video";
+        return "image";
+      }
+      function exampleIconFor(built, headingText, promptText) {
+        return exampleTypeFor(built, headingText, promptText) === "video" ? VIDEO_SVG : IMG_SVG;
+      }
+      // Swap a tool button's icon, keeping its current label text.
+      function setBtnIcon(btn, svg) {
+        var span = btn.querySelector("span");
+        var label = span ? span.textContent : btn.textContent;
+        btn.innerHTML = svg + "<span>" + esc(label) + "</span>";
+      }
       // The one built example the user named: brand-poster card (id 6), step 3
       // "মেইন হিরো ছবি বানাও" — the hero image was generated at build time from
       // that step's exact stored prompt and lives in assets/, hidden until the
@@ -1505,8 +1527,13 @@ var BN = "০১২৩৪৫৬৭৮৯";
       var BUILT_STEP_EXAMPLES = {};
 
       function showBuiltExample(slot, built) {
-        slot.innerHTML = '<p class="example-cap">উদাহরণ — এই ধাপের প্রম্পট দিয়ে বানানো</p>' +
-          '<img src="' + built.img + '" alt="' + esc(built.alt) + '" loading="lazy">';
+        if (built.video || built.type === "video") {
+          slot.innerHTML = '<p class="example-cap">উদাহরণ — এই ধাপের প্রম্পট দিয়ে বানানো</p>' +
+            '<video controls preload="metadata" src="' + built.video + '" aria-label="' + esc(built.alt || "") + '"></video>';
+        } else {
+          slot.innerHTML = '<p class="example-cap">উদাহরণ — এই ধাপের প্রম্পট দিয়ে বানানো</p>' +
+            '<img src="' + built.img + '" alt="' + esc(built.alt) + '" loading="lazy">';
+        }
         slot.hidden = false;
       }
       // A card-level example Mini added (plain text, from the card's
@@ -1527,6 +1554,96 @@ var BN = "০১২৩৪৫৬৭৮৯";
         });
         persistState(cardId, { exampleRequestKeys: keys });
       }
+      // ---------- Example requests → Firestore (user's rule,
+      // 2026-11-30): besides the local store + userState mirror
+      // above, a request is ALSO written as a document in the
+      // Firestore collection `exampleRequests` (cardId, promptKey,
+      // heading, requestedAt, status "pending"), so Mini can pick
+      // it up without the user sending a chat message. The write
+      // is attempted only when the owner is signed in; ANY failure
+      // (Firebase absent, signed out, or the collection's security
+      // rule not published yet) leaves the existing local behaviour
+      // exactly as it was. Cancelling a request marks its document
+      // "cancelled"; a fulfilled one is marked "done" by the
+      // completion check below. ----------
+      var exampleRequestDocs = loadStore("library-example-request-docs-v1");
+      function setExampleRequestDocStatus(key, status) {
+        var docId = exampleRequestDocs[key];
+        if (!docId) return;
+        delete exampleRequestDocs[key];
+        saveStore("library-example-request-docs-v1", exampleRequestDocs);
+        if (!fb || !fb.isOwner || !fb.fns.updateDoc) return;
+        var f = fb.fns;
+        f.updateDoc(f.doc(fb.db, "exampleRequests", docId), { status: status })
+          .catch(function (e) { console.warn("exampleRequests status বদলায়নি:", e); });
+      }
+      function sendExampleRequest(key, headingText) {
+        if (!fb || !fb.isOwner) return; // local behaviour only, as before
+        if (exampleRequestDocs[key]) { showToast("অনুরোধ পাঠানো হয়েছে"); return; }
+        var parts = String(key).split(":");
+        var f = fb.fns;
+        f.addDoc(f.collection(fb.db, "exampleRequests"), {
+          cardId: parts[0],
+          promptKey: parts.slice(1).join(":"),
+          heading: headingText || "",
+          requestedAt: f.serverTimestamp(),
+          status: "pending"
+        }).then(function (ref) {
+          exampleRequestDocs[key] = ref.id;
+          saveStore("library-example-request-docs-v1", exampleRequestDocs);
+          showToast("অনুরোধ পাঠানো হয়েছে");
+        }).catch(function (e) {
+          console.warn("exampleRequests লেখা যায়নি:", e);
+          showToast("অনুরোধ পাঠানো যায়নি — এই ডিভাইসে রাখা হয়েছে");
+        });
+      }
+      // ---------- Example-request completion (user's rule,
+      // 2026-11-30): when a requested example now EXISTS — a built
+      // step example matching the requested heading, a card-level
+      // example for a ":box" request, or a Firestore request
+      // document Mini marked "done" — the request is cleared and
+      // the user is told ONCE with the toast
+      // "উদাহরণ তৈরি হয়ে গেছে". Runs at load, after the
+      // Firestore userState sync, and when Mini's "done" documents
+      // arrive. ----------
+      var fsDoneRequests = {};
+      function builtForRequestKey(key) {
+        var parts = String(key).split(":");
+        var cid = parts[0], pk = parts.slice(1).join(":");
+        var it = null;
+        ITEMS.forEach(function (x) { if (String(x.id) === cid) it = x; });
+        if (!it) return null;
+        if (pk === "box") return it.example ? { text: it.example } : null;
+        var bf = BUILT_STEP_EXAMPLES[it.id] || null;
+        if (!bf) return null;
+        var rec = exampleRequests[key];
+        var heading = (rec && typeof rec === "object") ? (rec.heading || "") : "";
+        if (heading && bf.match && heading.indexOf(bf.match) === -1) return null;
+        return bf;
+      }
+      function checkExampleRequestsDone() {
+        var doneKeys = [];
+        Object.keys(exampleRequests).forEach(function (key) {
+          if (builtForRequestKey(key) || fsDoneRequests[key]) doneKeys.push(key);
+        });
+        if (!doneKeys.length) return;
+        var cardsTouched = {};
+        doneKeys.forEach(function (key) {
+          delete exampleRequests[key];
+          setExampleRequestDocStatus(key, "done");
+          cardsTouched[String(key).split(":")[0]] = true;
+        });
+        saveStore("library-example-requests-v1", exampleRequests);
+        Object.keys(cardsTouched).forEach(function (cid) {
+          syncExampleRequestToState(cid + ":sync");
+        });
+        showToast("উদাহরণ তৈরি হয়ে গেছে");
+      }
+      window.__checkExampleRequestsDone = checkExampleRequestsDone;
+      window.__setFsDoneRequests = function (map) {
+        fsDoneRequests = map || {};
+        checkExampleRequestsDone();
+      };
       function showRequestNote(slot) {
         slot.innerHTML = '<p class="example-note">উদাহরণের অনুরোধ হয়েছে — Mini বানিয়ে যোগ করবে।</p>';
         slot.hidden = false;
@@ -1552,7 +1669,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // removed, note hidden, button back to its plain state).
       // Where a built example exists it keeps its show/hide
       // behaviour.
-      function toggleExample(key, slot, btn, built, canToggle) {
+      function toggleExample(key, slot, btn, built, canToggle, headingText) {
         if (built) {
           if (exampleShown[key]) {
             delete exampleShown[key];
@@ -1569,15 +1686,20 @@ var BN = "০১২৩৪৫৬৭৮৯";
           delete exampleRequests[key];
           saveStore("library-example-requests-v1", exampleRequests);
           syncExampleRequestToState(key);
+          setExampleRequestDocStatus(key, "cancelled");
           unmarkRequested(btn);
           slot.hidden = true;
           slot.innerHTML = "";
         } else {
           if (!exampleRequests[key]) {
-            exampleRequests[key] = true;
+            // The heading travels with the request so Mini knows
+            // which prompt it belongs to (and the completion
+            // check can match a built example to it later).
+            exampleRequests[key] = { heading: headingText || "" };
             saveStore("library-example-requests-v1", exampleRequests);
             syncExampleRequestToState(key);
             markRequested(btn);
+            sendExampleRequest(key, headingText);
           }
           showRequestNote(slot);
         }
@@ -1689,12 +1811,18 @@ var BN = "০১২৩৪৫৬৭৮৯";
             var m = raw.match(/"([\s\S]+)"/);
             var ptext = m ? m[1] : raw.replace(/^প্রম্পট\s*[:：]\s*/, "").trim();
             var key = it.id + ":p" + i;
+            var sec = pel.closest ? pel.closest(".step-sec") : null;
+            var h = sec ? sec.querySelector("h4") : null;
+            var headingText = h ? h.textContent : "";
+            // Prompt divider lines (user's FINAL rule, 2026-11-30):
+            // the step section carries the line ABOVE its heading
+            // (.step-sec.prompt-divided in the CSS) and the buttons
+            // row below carries the line UNDER the buttons
+            // (.prompt-tools.prompt-divided) — no line between the
+            // heading and the buttons.
+            if (sec) sec.classList.add("prompt-divided");
             var built = null;
-            if (builtForItem) {
-              var sec = pel.closest ? pel.closest(".step-sec") : null;
-              var h = sec ? sec.querySelector("h4") : null;
-              if (h && h.textContent.indexOf(builtForItem.match) !== -1) built = builtForItem;
-            }
+            if (builtForItem && h && headingText.indexOf(builtForItem.match) !== -1) built = builtForItem;
             var tools = document.createElement("div");
             tools.className = "prompt-tools prompt-divided";
             var slot = document.createElement("div");
@@ -1702,8 +1830,8 @@ var BN = "০১২৩৪৫৬৭৮৯";
             slot.hidden = true;
             var cb = makeToolBtn(COPY_SVG, "কপি", "এই প্রম্পটটি কপি করুন");
             cb.addEventListener("click", function () { copyTextToClipboard(ptext, cb); });
-            var eb = makeToolBtn(IMG_SVG, "উদাহরণ", "এই ধাপের উদাহরণ");
-            eb.addEventListener("click", function () { toggleExample(key, slot, eb, built, preview); });
+            var eb = makeToolBtn(exampleIconFor(built, headingText, ptext), "উদাহরণ", "এই ধাপের উদাহরণ");
+            eb.addEventListener("click", function () { toggleExample(key, slot, eb, built, preview, headingText); });
             if (preview) {
               // Preview cards (user's decision, 2026-11-29 — the
               // full-width Option-4 bar is reverted to the earlier
@@ -1815,6 +1943,12 @@ var BN = "০১২৩৪৫৬৭৮৯";
           // example in the slot under the buttons; with no example
           // it keeps the request toggle (user's rule, 2026-11-30).
           var boxBuilt = it.example ? { text: it.example } : null;
+          // The box button's icon follows the example type too
+          // (user's rule, 2026-11-30), inferred from the box
+          // label + card title + prompt text.
+          var boxLabelEl = document.getElementById("sheetBoxLabel");
+          var boxHeading = (boxLabelEl ? boxLabelEl.textContent : "") + " " + (it.title || "");
+          setBtnIcon(eb2, exampleIconFor(boxBuilt, boxHeading, boxText(it)));
           eb2.onclick = function () {
             if (boxBuilt) {
               if (exampleShown[key]) {
@@ -1829,7 +1963,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
               }
               saveStore("library-example-shown-v1", exampleShown);
             } else {
-              toggleExample(key, boxSlot, eb2, null, preview);
+              toggleExample(key, boxSlot, eb2, null, preview, boxHeading);
             }
           };
           if (boxBuilt) {
@@ -2068,10 +2202,26 @@ var BN = "০১২৩৪৫৬৭৮৯";
       });
 
       // ---------- Controls ----------
-      document.getElementById("statusSelect").addEventListener("change", function () {
-        state.status = this.value;
-        render();
+      // অবস্থা ফিল্টার: the old <select> is now three buttons in
+      // a seg row (user's layout, 2026-11-30) — নতুন / পরে দেখব /
+      // দেখা শেষ, with নতুন the default, exactly the select's
+      // default. The values written into state.status are the
+      // same status strings as before; "সব" is reached through
+      // the রিসেট button (which restores the default নতুন).
+      var statusSegBtns = Array.prototype.slice.call(document.querySelectorAll("#statusSeg button"));
+      function syncStatusSeg() {
+        statusSegBtns.forEach(function (b) {
+          b.setAttribute("aria-pressed", b.getAttribute("data-status") === state.status ? "true" : "false");
+        });
+      }
+      statusSegBtns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          state.status = b.getAttribute("data-status");
+          syncStatusSeg();
+          render();
+        });
       });
+      syncStatusSeg();
       favBtn.addEventListener("click", function () {
         state.favOnly = !state.favOnly;
         render();
@@ -2083,6 +2233,21 @@ var BN = "০১২৩৪৫৬৭৮৯";
           Object.keys(viewBtns).forEach(function (k) { viewBtns[k].setAttribute("aria-pressed", k === v ? "true" : "false"); });
           render();
         });
+      });
+      // রিসেট (user's request, 2026-11-30): every filter back to
+      // its default in one tap — category সব, প্রিয় off, status
+      // নতুন, view গ্যালারি.
+      document.getElementById("filterResetBtn").addEventListener("click", function () {
+        state.cat = "সব";
+        state.status = "নতুন";
+        state.favOnly = false;
+        state.view = "gallery";
+        viewBtns.gallery.setAttribute("aria-pressed", "true");
+        viewBtns.board.setAttribute("aria-pressed", "false");
+        syncStatusSeg();
+        buildChips();
+        render();
+        showToast("ফিল্টার রিসেট হয়েছে");
       });
 
       // ---------- Theme: automatic from the system setting, with a
@@ -2245,6 +2410,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
 
       buildChips();
       render();
+      checkExampleRequestsDone();
 
 // ---------- Sync items from Firestore userState ----------
 function syncItemsFromState() {
@@ -2262,6 +2428,9 @@ function syncItemsFromState() {
     });
     window.__applyExampleRequests(reqMap);
   }
+  // Fresh state may carry a just-added example for a pending
+  // request — run the completion check (toast fires once).
+  if (window.__checkExampleRequestsDone) window.__checkExampleRequestsDone();
 }
 
 // ---------- Firebase (ঐচ্ছিক স্তর — ব্যর্থ হলে static মোড) ----------
@@ -2286,6 +2455,7 @@ function initFirebase() {
         auth: auth, db: db, user: null, isOwner: false,
         fns: {
           doc: fsMod.doc, setDoc: fsMod.setDoc, addDoc: fsMod.addDoc,
+          updateDoc: fsMod.updateDoc,
           collection: fsMod.collection, getDocs: fsMod.getDocs,
           serverTimestamp: fsMod.serverTimestamp
         }
@@ -2313,6 +2483,18 @@ function initFirebase() {
             snap.forEach(function (d) { userState[d.id] = d.data(); });
             done();
           }).catch(function (e) { console.warn('userState পড়া যায়নি:', e); done(); });
+          // Example requests Mini has marked "done" in Firestore:
+          // hand them to the completion check. Fully defensive —
+          // until the exampleRequests rule is published this read
+          // simply fails and nothing changes.
+          fsMod.getDocs(fsMod.collection(db, 'exampleRequests')).then(function (snap) {
+            var doneMap = {};
+            snap.forEach(function (d) {
+              var v = d.data();
+              if (v && v.status === 'done' && v.cardId) doneMap[String(v.cardId) + ':' + (v.promptKey || '')] = true;
+            });
+            if (window.__setFsDoneRequests) window.__setFsDoneRequests(doneMap);
+          }).catch(function () { /* collection rule not published yet — ignore */ });
         } else {
           done();
         }

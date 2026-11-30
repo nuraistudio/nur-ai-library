@@ -27,5 +27,14 @@ service cloud.firestore {
     match /thumbRequests/{reqId} {
       allow read, write: if isOwner();
     }
+
+    // প্রম্পটের উদাহরণের অনুরোধ (2026-11-30 যোগ) — owner সাইট থেকে
+    // জমা দেবেন (status "pending"), Mini পড়ে উদাহরণ বসিয়ে
+    // "done" করবে; বাতিল হলে "cancelled"। এই ব্লক Console-এ
+    // publish না হওয়া পর্যন্ত সাইটের লেখা ব্যর্থ হবে এবং সাইট
+    // আগের local আচরণেই চলবে।
+    match /exampleRequests/{reqId} {
+      allow read, write: if isOwner();
+    }
   }
 }

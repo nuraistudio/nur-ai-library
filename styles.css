@@ -339,9 +339,58 @@
         font-size: 14px; color: var(--muted); line-height: 1.55;
       }
       .src-rule .k { font-weight: 600; color: var(--text); }
-      /* Category chips section inside the Filter tab */
-      .filter-cat { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+      /* Category chips section inside the Filter tab. Its top
+         border is the second separator line of the redesigned
+         panel (user's layout, 2026-11-30): like the first
+         separator it runs the panel's FULL width and joins the
+         panel's side borders — the −16px side margins pull it
+         out over the panel's 16px padding, and the 16px side
+         padding keeps the label and chips aligned as before. */
+      .filter-cat { margin: 16px -16px 0; padding: 14px 16px 0; border-top: 1px solid var(--border); }
       .filter-cat-label { font-weight: 600; font-size: 15px; margin: 0 0 8px !important; }
+      /* Filter tab layout (user's approved layout, 2026-11-30),
+         built entirely from the site's own control styling
+         (.seg / .fav-filter values: 42px height, 8px radius,
+         1px solid var(--border-strong), var(--panel) ground):
+         one full-width top row — the view seg stretching to
+         fill the row, প্রিয় as its own labelled button beside
+         it, no empty space on the right — then a full-width
+         separator line, the three status buttons, the category
+         section (above), and a reset button at the bottom. */
+      .filter-top-row { display: flex; gap: 8px; align-items: stretch; }
+      .filter-top-row .seg { flex: 1 1 auto; }
+      .filter-top-row .seg button {
+        flex: 1 1 0;
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      }
+      .filter-top-row .seg button svg { flex: 0 0 auto; }
+      /* প্রিয় as its own button: the .fav-filter box (42px,
+         8px radius, same border/ground) widened for its label. */
+      .fav-filter.fav-labelled {
+        width: auto; padding: 0 14px; gap: 6px;
+        font-size: 15px; font-weight: 500; color: var(--text);
+      }
+      .fav-filter.fav-labelled .st { font-size: 17px; line-height: 1; }
+      /* Full-width separator line between the filter sections:
+         −16px side margins pull it over the panel padding so it
+         joins the panel's side borders, like .filter-cat's top
+         border. */
+      .filter-sep { border-top: 1px solid var(--border); margin: 14px -16px 0; }
+      .filter-status { padding-top: 14px; }
+      /* A .seg that fills its row, buttons sharing the width —
+         used for the three status buttons. */
+      .seg.seg-fill { display: flex; width: 100%; }
+      .seg.seg-fill button { flex: 1 1 0; }
+      /* Reset: one site-style button at the panel's bottom,
+         right-aligned like the controls it clears. */
+      .filter-reset-row { display: flex; justify-content: flex-end; margin-top: 14px; }
+      .filter-reset-btn {
+        min-height: 42px; padding: 6px 16px;
+        border: 1px solid var(--border-strong); border-radius: 8px;
+        background: var(--panel);
+        font-size: 15px; font-weight: 500; color: var(--text);
+      }
+      .filter-reset-btn:hover { background: var(--bg-hover); }
       h1 {
         font-size: clamp(28px, 5vw, 38px);
         font-weight: 700;
@@ -1062,7 +1111,7 @@
          keeps its own .tool-btn styling, exactly like the
          non-preview cards' separate buttons. */
       .example-slot { margin-top: 8px; }
-      .example-slot img { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border); display: block; }
+      .example-slot img, .example-slot video { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border); display: block; }
       .example-cap { font-size: 13.5px; font-weight: 600; color: var(--muted); margin: 0 0 6px; }
       .example-note {
         background: var(--lesson-bg);
@@ -1237,18 +1286,43 @@
   .auth-name { display: none; }
   .auth-btn { padding: 6px 10px; font-size: 13.5px; }
 }
-/* Prompt divider lines (user's rule, 2026-11-30): wherever a
-   prompt block is shown in a card detail, one light line ABOVE
-   the prompt heading row and one BELOW the buttons row — around
-   prompt blocks only, nowhere else. The per-step buttons row
-   (.prompt-tools) carries both lines; the plain box's heading +
-   buttons row (.prompt-head) is bracketed the same way. */
-.prompt-tools.prompt-divided {
+/* Prompt divider lines (user's FINAL rule, 2026-11-30 — this
+   supersedes the earlier version that put both lines on the
+   buttons row): wherever a prompt block is shown in a card
+   detail, one light line ABOVE the prompt/step heading and one
+   light line BELOW the buttons row — never a line between the
+   heading and the buttons. Both lines run the FULL width and
+   join the prompt box's side borders: inside the rich box the
+   same −14px side-margin technique as the .roadmap /
+   .steps-lesson bands is used (the .prompt-box has 14px side
+   padding), with 14px side padding inside the divided elements
+   so their content stays aligned with the rest of the box.
+   Around prompt blocks only, nowhere else. */
+/* Rich steps: the step section itself carries the top line,
+   above its h4 heading. */
+.step-sec.prompt-divided {
   border-top: 1px solid var(--border);
+  margin-left: -14px;
+  margin-right: -14px;
+  padding-left: 14px;
+  padding-right: 14px;
+  padding-top: 12px;
+}
+/* Rich steps: the buttons row carries only the bottom line,
+   under the buttons — its top edge stays line-free. */
+.prompt-tools.prompt-divided {
   border-bottom: 1px solid var(--border);
-  padding-top: 9px;
+  margin-left: -14px;
+  margin-right: -14px;
+  padding-left: 14px;
+  padding-right: 14px;
   padding-bottom: 9px;
 }
+/* Plain box: the heading + buttons row (.prompt-head) sits in
+   the sheet directly above the prompt box and spans the same
+   full width, so its bracketing lines already meet the box's
+   side edges — line above the heading, line below the buttons,
+   none between them (they share one row). */
 .prompt-head.prompt-divided {
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
