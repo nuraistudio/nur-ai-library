@@ -1524,7 +1524,9 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // "মেইন হিরো ছবি বানাও" — the hero image was generated at build time from
       // that step's exact stored prompt and lives in assets/, hidden until the
       // step's example icon is clicked.
-      var BUILT_STEP_EXAMPLES = {};
+      var BUILT_STEP_EXAMPLES = {
+        6: { match: "প্রোডাক্টের ছবি আপলোড", img: "assets/example-card6-step2.webp", alt: "দিনের আলোতে তোলা পরিষ্কার প্রোডাক্টের ছবি — মধুর জার" }
+      };
 
       function showBuiltExample(slot, built) {
         if (built.video || built.type === "video") {

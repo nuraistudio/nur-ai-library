@@ -600,5 +600,31 @@ export const CARDS = [
   "example": "",
   "hideExample": true,
   "defaultStatus": "নতুন"
+ },
+ {
+  "id": 77,
+  "title": "স্টুডেন্টদের জন্য ১৯৮+ রেডি AI প্রম্পটের ফ্রি ই-বুক",
+  "summary": "১৯৮টির বেশি রেডি AI প্রম্পট এখন একটাই ফ্রি ই-বুকে — SSC, HSC, ভর্তি পরীক্ষা, বিশ্ববিদ্যালয়, IELTS আর রিসার্চের পড়াশোনা AI দিয়ে স্মার্টভাবে করার পুরো সংগ্রহ; বইটা সম্পূর্ণ ফ্রি",
+  "category": "প্রম্পট",
+  "sourceProfile": "Nasir Uddin Shamim",
+  "sourceKey": "nasir",
+  "sourceUrl": "https://www.facebook.com/NasirUShamim/posts/pfbid0Yqe66m1KLxNpEq4oD2XZp9Xfy8WN7TjKDf9fHtYadFS8gawemPrU1SbCwRxYJfjWl",
+  "postDate": "2026-11-30",
+  "postDateLabel": "৩০ নভেম্বর ২০২৬",
+  "collectedTimeLabel": "সন্ধ্যা ~৫:৪০",
+  "cover": "assets/card-77-ai.webp",
+  "aiThumbs": [
+    "assets/card-77-ai.webp"
+  ],
+  "aiThumbsAll": [
+    "card-77-ai.webp"
+  ],
+  "useCases": "",
+  "boxLabel": "তালিকা",
+  "bodyHtml": "<p class='steps-intro'>১৯৮টির বেশি রেডি AI প্রম্পট এখন একটাই ফ্রি ই-বুকে — SSC, HSC, ভর্তি পরীক্ষা, বিশ্ববিদ্যালয়, IELTS আর রিসার্চের পড়াশোনা AI দিয়ে স্মার্টভাবে করার পুরো সংগ্রহ। বইটা সম্পূর্ণ ফ্রি।</p><div class='step-sec'><h4>বইয়ে যা আছে</h4><ul class='step-list'><li class='chk'>SSC-র পড়াশোনা</li><li class='chk'>HSC-র পড়াশোনা</li><li class='chk'>ভর্তি পরীক্ষার প্রস্তুতি</li><li class='chk'>বিশ্ববিদ্যালয়ের পড়াশোনা</li><li class='chk'>IELTS প্রস্তুতি</li><li class='chk'>রিসার্চের কাজ</li></ul></div><div class='step-sec'><h4>কীভাবে পাবেন</h4><ul class='step-list'><li>পোস্টে গিয়ে কমেন্টে শুধু নিচের শব্দটি লিখুন — লেখক ইনবক্সে ই-বুকটি পাঠিয়ে দেবেন।</li></ul><p class='step-prompt'>\"StudentBook\"</p><p class='step-act'><span class='act-check' aria-hidden='true'>✓</span> সতর্কতা: ভুল কিছু লিখে কমেন্ট করলে সঠিক বই যাবে না — ঠিক \"StudentBook\"-ই লিখতে হবে।</p></div><div class='steps-final'><p style='margin:0'>নোট: ১৯৮টি প্রম্পটের তালিকা পোস্টে নেই — সেগুলো ই-বুকের ভেতরে; তাই এই কার্ডে শুধু বইয়ের বিবরণ ও পাওয়ার উপায় আছে।</p></div>",
+  "promptText": "মূল কথা\n১৯৮টির বেশি রেডি AI প্রম্পট এখন একটাই ফ্রি ই-বুকে — SSC, HSC, ভর্তি পরীক্ষা, বিশ্ববিদ্যালয়, IELTS আর রিসার্চের পড়াশোনা AI দিয়ে স্মার্টভাবে করার পুরো সংগ্রহ। বইটা সম্পূর্ণ ফ্রি।\n\nবইয়ে যা আছে\n✓ SSC-র পড়াশোনা\n✓ HSC-র পড়াশোনা\n✓ ভর্তি পরীক্ষার প্রস্তুতি\n✓ বিশ্ববিদ্যালয়ের পড়াশোনা\n✓ IELTS প্রস্তুতি\n✓ রিসার্চের কাজ\n\nকীভাবে পাবেন\nপোস্টে গিয়ে কমেন্টে শুধু \"StudentBook\" লিখুন — লেখক ইনবক্সে ই-বুকটি পাঠিয়ে দেবেন।\nসতর্কতা: ভুল কিছু লিখে কমেন্ট করলে সঠিক বই যাবে না — ঠিক \"StudentBook\"-ই লিখতে হবে।\n\nনোট\n১৯৮টি প্রম্পটের তালিকা পোস্টে নেই — সেগুলো ই-বুকের ভেতরে; এই কার্ডে শুধু বইয়ের বিবরণ ও পাওয়ার উপায় আছে।",
+  "example": "",
+  "hideExample": true,
+  "defaultStatus": "নতুন"
  }
 ];
