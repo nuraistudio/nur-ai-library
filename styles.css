@@ -156,7 +156,7 @@
         width: 100%;
       }
       a { color: var(--link); }
-      .wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px 72px; }
+      .wrap { max-width: calc(550px + 50vw); margin: 0 auto; padding: 0 20px 72px; }
 
       /* ---------- Page head ---------- */
       /* Sticky top bar: heading row only (the category chips now live
