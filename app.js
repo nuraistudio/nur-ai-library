@@ -1625,6 +1625,23 @@ var BN = "০১২৩৪৫৬৭৮৯";
           { match: "কোল্ড ইমেইল ও কভার লেটার", img: "assets/example-card74-step4.webp", alt: "ধাপ ৪-এর উদাহরণ — ১২০ শব্দের কভার লেটারের নমুনা ডকুমেন্ট" },
           { match: "STAR মেথডে উত্তর সাজানো", img: "assets/example-card74-step7.webp", alt: "ধাপ ৭-এর উদাহরণ — STAR মেথডে (Situation, Task, Action, Result) সাজানো ইন্টারভিউ উত্তরের নমুনা ডকুমেন্ট" },
           { match: "স্যালারি নেগোসিয়েশন স্ক্রিপ্ট", img: "assets/example-card74-step8.webp", alt: "ধাপ ৮-এর উদাহরণ — বেতন নিয়ে দরকষাকষির স্ক্রিপ্ট ডকুমেন্ট (ফোন কল ও ইমেইল দুটো ভার্সন)" }
+        ],
+        "78": [
+          { match: "Parallel Universe", img: "assets/example-card78-step1.webp", alt: "ধাপ ১-এর উদাহরণ — লাইব্রেরিতে একই মুখের ৫ রূপ: নভোচারী, উদ্ভাবক, বিলিয়নেয়ার, এজেন্ট, সামুরাই" },
+          { match: "গোপন টিপস", img: "assets/example-card78-bonus.webp", alt: "বোনাস টিপসের উদাহরণ — সরাসরি আলোয় তোলা পরিষ্কার মুখের পোর্ট্রেট" }
+        ],
+        "39": [
+          { match: "ভাঁজ, ছেঁড়া", img: "assets/example-card39-step1.webp", alt: "ধাপ ১-এর উদাহরণ — উঠোনে ১৯৮০-র পরিবারের পরিষ্কার ছবি" },
+          { match: "Lighting", img: "assets/example-card39-step5.webp", alt: "ধাপ ৫-এর উদাহরণ — সুষম প্রাকৃতিক আলোয় তোলা ঘরের ভেতরের পারিবারিক ছবি" },
+          { match: "Print-ready master", img: "assets/example-card39-step7.webp", alt: "ধাপ ৭-এর উদাহরণ — ঘরের ভেতরে ফরমাল পারিবারিক পোর্ট্রেট" }
+        ],
+        "50": [
+          { match: "50 Viral Ideas", img: "assets/example-card50-prompt3.webp", alt: "প্রম্পট ৩-এর উদাহরণ — নোটবুকে ভাইরাল কনটেন্ট আইডিয়ার তালিকা, ফোনে ফেসবুক ফিড" },
+          { match: "Audit & Rewrite", img: "assets/example-card50-prompt5.webp", alt: "প্রম্পট ৫-এর উদাহরণ — ফোন ও ল্যাপটপে পোস্ট অডিট ও নতুন করে লেখা" }
+        ],
+        "26": [
+          { match: "Documentary & Suspense", img: "assets/example-card26-prompt2.webp", alt: "Prompt ২-এর উদাহরণ — কুয়াশা-ভোরে নদীতে নৌকায় জেলে, ডকুমেন্টারি মুড" },
+          { match: "Watch-Time Strategist", img: "assets/example-card26-prompt3.webp", alt: "Prompt ৩-এর উদাহরণ — রিটেনশন গ্রাফ ও এডিট টাইমলাইনসহ ক্রিয়েটরের ডেস্ক" }
         ]
       };
       // Built examples the reader has undone by deleting their
