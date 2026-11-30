@@ -1201,9 +1201,8 @@
    - the header auth area (Google sign-in / owner name / sign-out)
      and its .auth-btn, also used by import.html;
    - --surface-2 for import.html's log box;
-   - the detail sheet's cover-tools row (ম্যাজিক / রিস্টোর), the
-     website's cover-choice controls, styled with the artifact's
-     own .tool-btn so they sit quietly in the design system.
+   - the prompt divider lines and the text-example paragraph
+     (user's rules, 2026-11-30 — see the .prompt-divided rules).
    ============================================================ */
 :root { --surface-2: #f1f1ef; }
 @media (prefers-color-scheme: dark) { :root { --surface-2: #2a2a2a; } }
@@ -1234,12 +1233,27 @@
   max-width: 150px; overflow: hidden;
   text-overflow: ellipsis; white-space: nowrap;
 }
-.cover-tools {
-  display: flex; flex-wrap: wrap; gap: 6px;
-  padding: 10px 22px 0;
-  background: var(--panel);
-}
 @media (max-width: 480px) {
   .auth-name { display: none; }
   .auth-btn { padding: 6px 10px; font-size: 13.5px; }
 }
+/* Prompt divider lines (user's rule, 2026-11-30): wherever a
+   prompt block is shown in a card detail, one light line ABOVE
+   the prompt heading row and one BELOW the buttons row — around
+   prompt blocks only, nowhere else. The per-step buttons row
+   (.prompt-tools) carries both lines; the plain box's heading +
+   buttons row (.prompt-head) is bracketed the same way. */
+.prompt-tools.prompt-divided {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding-top: 9px;
+  padding-bottom: 9px;
+}
+.prompt-head.prompt-divided {
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding-top: 2px;
+  padding-bottom: 10px;
+}
+/* A card-level text example shown in the example slot. */
+.example-text { font-size: 14px; line-height: 1.65; margin: 0; }

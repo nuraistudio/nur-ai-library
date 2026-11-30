@@ -3,9 +3,8 @@
 // হুবহু নেওয়া (header, মেনু প্যানেল, গ্যালারি/বোর্ড, কার্ড, detail sheet)।
 // কনটেন্ট: cards-data.js (static, repo থেকে — ১৮টা launch কার্ড)।
 // userState: Firestore (শুধু মালিকের edit) — status / ★ / myExample /
-// coverChoice / thumbIndex সেভ হয় userState-এ, থাম্বনেইলের অনুরোধ যায়
-// thumbRequests-এ। Firebase না পাওয়া গেলেও সাইট পুরোপুরি চলবে
-// (read-only static মোডে)।
+// coverChoice / thumbIndex সেভ হয় userState-এ। Firebase না পাওয়া
+// গেলেও সাইট পুরোপুরি চলবে (read-only static মোডে)।
 
 import { CARDS } from './cards-data.js';
 
@@ -58,8 +57,7 @@ function stateOf(it) {
     thumbRequest: !!s.thumbRequest
   };
 }
-function hasAiThumb(it) { return !!(it && it.aiThumbs && it.aiThumbs.length); }
-function isAiThumbRequested(it) { return !!(it && stateOf(it).thumbRequest); }
+
 
 // ---------- Edit permission (শুধু মালিক) ----------
 function canEdit() { return !!(fb && fb.isOwner); }
@@ -87,28 +85,6 @@ function persistState(cardId, patch) {
     .catch(function (e) {
       console.warn('userState সেভ হয়নি:', e);
       showToast('সেভ হয়নি — ইন্টারনেট চেক করে আবার চেষ্টা করুন।');
-    });
-}
-
-function requestThumb(it) {
-  var key = String(it.id);
-  var merged = {};
-  var cur = userState[key] || {};
-  for (var k in cur) merged[k] = cur[k];
-  merged.thumbRequest = true;
-  userState[key] = merged;
-  if (!fb || !fb.isOwner) { showToast('অনুরোধ জমা হয়নি — সাইন ইন দরকার।'); return Promise.resolve(); }
-  var f = fb.fns;
-  return f.addDoc(f.collection(fb.db, 'thumbRequests'),
-      { cardId: key, requestedAt: f.serverTimestamp(), done: false })
-    .then(function () {
-      return f.setDoc(f.doc(fb.db, 'userState', key),
-        { thumbRequest: true, updatedAt: f.serverTimestamp() }, { merge: true });
-    })
-    .then(function () { showToast('থাম্বনেইলের অনুরোধ জমা হয়েছে — Mini বানিয়ে বসিয়ে দেবে'); })
-    .catch(function (e) {
-      console.warn('thumbRequest জমা হয়নি:', e);
-      showToast('অনুরোধ জমা হয়নি — আবার চেষ্টা করুন।');
     });
 }
 
@@ -648,6 +624,19 @@ var BN = "০১২৩৪৫৬৭৮৯";
       var exampleRequests = loadStore("library-example-requests-v1");
       // Which built examples are currently shown (toggle state), same key shape
       var exampleShown = loadStore("library-example-shown-v1");
+      // Firestore read-back: when the owner's saved userState loads
+      // (syncItemsFromState), requests stored there merge into the
+      // local request store, so a request made on one device also
+      // shows on the owner's other devices.
+      window.__applyExampleRequests = function (map) {
+        var changed = false;
+        Object.keys(map || {}).forEach(function (cid) {
+          (map[cid] || []).forEach(function (k) {
+            if (!exampleRequests[k]) { exampleRequests[k] = true; changed = true; }
+          });
+        });
+        if (changed) saveStore("library-example-requests-v1", exampleRequests);
+      };
       // Per-card Mini chat history: { itemId: [ { from: "me"|"mini", text } ] }
       var chatStore = loadStore("library-chat-v1");
       // Chat requests the page could not apply itself, kept per card for Mini
@@ -877,26 +866,17 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // ---------- Detail sheet ----------
       var overlay = document.getElementById("overlay");
       var currentItem = null;
-      // No overlay button sits on the detail thumbnail any more: the
-      // magic button is gone (Mini now makes every card's AI thumbnail
-      // itself and installs it as the default), and there is no restore
-      // button either — the thumbnail area carries no buttons at all.
-      // The request note under the thumbnail shows only while a request is
-      // pending for the open card: once an AI thumbnail is installed for
-      // the card, the note never shows for it.
-      function syncAiThumbNote() {
-        var note = document.getElementById("sheetAiNote");
-        if (!note) return;
-        note.hidden = !(currentItem && isAiThumbRequested(currentItem) && !hasAiThumb(currentItem));
-      }
+      // The thumbnail area carries no buttons at all (the user's
+      // approved design): Mini makes every card's AI thumbnail itself
+      // and installs it as the default; the sheet shows just the
+      // thumbnail itself.
       function renderSheetThumb() {
         var host = document.getElementById("sheetThumb");
-        if (!currentItem) { host.innerHTML = ""; syncAiThumbNote(); return; }
+        if (!currentItem) { host.innerHTML = ""; return; }
         // Just the thumbnail itself — no overlay button is added on top
         // of it. The installed AI thumbnail stays the default view.
         host.innerHTML = thumbHTML(currentItem);
         applyAllFrames(host);
-        syncAiThumbNote();
       }
       function openSheet(id) {
         var it = ITEMS.filter(function (x) { return x.id === id; })[0];
@@ -1397,9 +1377,18 @@ var BN = "০১২৩৪৫৬৭৮৯";
         var it = currentItem;
         if (!it) return;
         var ew = document.getElementById("sheetExampleWrap");
-        // Website: the owner's own-example editor (Firestore myExample)
-        // stays available on every card, even when the card's built-in
-        // example lives inside its steps box (hideExample).
+        if (it.hideExample) {
+          // This entry keeps its example inside its steps box — no separate
+          // example box or editor in the detail sheet (the user's approved
+          // artifact design; the website's forced-visible "নিজের উদাহরণ
+          // যুক্ত করুন" editor button is removed — the user's word,
+          // 2026-11-30). Saved myExample data in Firestore is untouched;
+          // it simply has no editor entry point here, as in the artifact.
+          ew.hidden = true;
+          document.getElementById("editExampleBtn").hidden = true;
+          document.getElementById("exampleEditor").hidden = true;
+          return;
+        }
         document.getElementById("editExampleBtn").hidden = false;
         if (it.example) {
           ew.hidden = false;
@@ -1520,6 +1509,24 @@ var BN = "০১২৩৪৫৬৭৮৯";
           '<img src="' + built.img + '" alt="' + esc(built.alt) + '" loading="lazy">';
         slot.hidden = false;
       }
+      // A card-level example Mini added (plain text, from the card's
+      // own example field): shown in the same slot, under the buttons.
+      function showTextExample(slot, text) {
+        slot.innerHTML = '<p class="example-cap">উদাহরণ — Mini যোগ করেছে</p>' +
+          '<p class="example-text">' + esc(text).replace(/\n/g, "<br>") + '</p>';
+        slot.hidden = false;
+      }
+      // Mirror one card's example requests into userState (Firestore
+      // when the owner is signed in) through the existing persistState
+      // adapter — the card's request keys are saved as one array, so
+      // a cancelled request disappears from the saved list too.
+      function syncExampleRequestToState(key) {
+        var cardId = String(key).split(":")[0];
+        var keys = Object.keys(exampleRequests).filter(function (k) {
+          return String(k).split(":")[0] === cardId;
+        });
+        persistState(cardId, { exampleRequestKeys: keys });
+      }
       function showRequestNote(slot) {
         slot.innerHTML = '<p class="example-note">উদাহরণের অনুরোধ হয়েছে — Mini বানিয়ে যোগ করবে।</p>';
         slot.hidden = false;
@@ -1561,6 +1568,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         } else if (exampleRequests[key] && canToggle) {
           delete exampleRequests[key];
           saveStore("library-example-requests-v1", exampleRequests);
+          syncExampleRequestToState(key);
           unmarkRequested(btn);
           slot.hidden = true;
           slot.innerHTML = "";
@@ -1568,6 +1576,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
           if (!exampleRequests[key]) {
             exampleRequests[key] = true;
             saveStore("library-example-requests-v1", exampleRequests);
+            syncExampleRequestToState(key);
             markRequested(btn);
           }
           showRequestNote(slot);
@@ -1659,6 +1668,11 @@ var BN = "০১২৩৪৫৬৭৮৯";
 
       function setupPromptTools(it) {
         var preview = isPreview(it);
+        // Prompt divider lines (user's rule, 2026-11-30): the plain
+        // box's heading + buttons row (.prompt-head) is bracketed by
+        // the lines only when that row is the prompt block in use.
+        var promptHeadEl = document.querySelector(".prompt-head");
+        if (promptHeadEl) promptHeadEl.classList.toggle("prompt-divided", !it.boxHTML);
         var boxTools = document.getElementById("boxTools");
         var boxSlot = document.getElementById("boxExampleSlot");
         boxSlot.hidden = true;
@@ -1682,7 +1696,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
               if (h && h.textContent.indexOf(builtForItem.match) !== -1) built = builtForItem;
             }
             var tools = document.createElement("div");
-            tools.className = "prompt-tools";
+            tools.className = "prompt-tools prompt-divided";
             var slot = document.createElement("div");
             slot.className = "example-slot";
             slot.hidden = true;
@@ -1729,6 +1743,11 @@ var BN = "০১২৩৪৫৬৭৮৯";
               tools.parentNode.insertBefore(slot, tools.nextSibling);
             }
             if (built) {
+              // An example exists for this prompt: the button reads
+              // "উদাহরণ দেখুন" and toggles that example (user's
+              // rule, 2026-11-30) instead of offering a request.
+              var builtSpan = eb.querySelector("span");
+              if (builtSpan) builtSpan.textContent = "উদাহরণ দেখুন";
               eb.setAttribute("aria-pressed", exampleShown[key] ? "true" : "false");
               if (exampleShown[key]) showBuiltExample(slot, built);
             } else if (exampleRequests[key]) {
@@ -1791,8 +1810,36 @@ var BN = "০১২৩৪৫৬৭৮৯";
           var key = it.id + ":box";
           document.getElementById("boxCopyBtn").onclick = function () { copyTextToClipboard(boxText(it), document.getElementById("boxCopyBtn")); };
           var eb2 = document.getElementById("boxExampleBtn");
-          eb2.onclick = function () { toggleExample(key, boxSlot, eb2, null, preview); };
-          if (exampleRequests[key]) { markRequested(eb2); showRequestNote(boxSlot); }
+          // When Mini has added an example to this card (it.example),
+          // the button becomes "উদাহরণ দেখুন" and toggles that
+          // example in the slot under the buttons; with no example
+          // it keeps the request toggle (user's rule, 2026-11-30).
+          var boxBuilt = it.example ? { text: it.example } : null;
+          eb2.onclick = function () {
+            if (boxBuilt) {
+              if (exampleShown[key]) {
+                delete exampleShown[key];
+                boxSlot.hidden = true;
+                boxSlot.innerHTML = "";
+                eb2.setAttribute("aria-pressed", "false");
+              } else {
+                exampleShown[key] = true;
+                showTextExample(boxSlot, boxBuilt.text);
+                eb2.setAttribute("aria-pressed", "true");
+              }
+              saveStore("library-example-shown-v1", exampleShown);
+            } else {
+              toggleExample(key, boxSlot, eb2, null, preview);
+            }
+          };
+          if (boxBuilt) {
+            eb2.classList.remove("requested");
+            var sb2 = eb2.querySelector("span");
+            if (sb2) sb2.textContent = "উদাহরণ দেখুন";
+            eb2.setAttribute("aria-pressed", exampleShown[key] ? "true" : "false");
+            if (exampleShown[key]) showTextExample(boxSlot, boxBuilt.text);
+          }
+          else if (exampleRequests[key]) { markRequested(eb2); showRequestNote(boxSlot); }
           else {
             eb2.classList.remove("requested");
             var s2 = eb2.querySelector("span");
@@ -1942,21 +1989,25 @@ var BN = "০১২৩৪৫৬৭৮৯";
       });
 
       // Voice input: Web Speech API (bn-BD). Spoken text lands in the input,
-      // ready to send. Without support, the mic button says so.
+      // ready to send. Microphone permission is requested first (via
+      // getUserMedia) — without it, recognition dies with
+      // "service-not-allowed" before it can ever listen. Without support,
+      // the mic button says so.
       var recognition = null, listening = false;
       function stopRecognition() {
         if (recognition && listening) { try { recognition.stop(); } catch (e) {} }
         listening = false;
         chatMicBtn.classList.remove("listening");
       }
-      chatMicBtn.addEventListener("click", function () {
+      function requestMicPermission(done) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { done(true); return; }
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+          stream.getTracks().forEach(function (tr) { try { tr.stop(); } catch (e) {} });
+          done(true);
+        }, function () { done(false); });
+      }
+      function startRecognition(isRetry) {
         var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SR) {
-          chatNoteEl.hidden = false;
-          chatNoteEl.textContent = "দুঃখিত — এই ব্রাউজারে ভয়েস ইনপুট সাপোর্ট নেই। কীবোর্ডে টাইপ করে পাঠাও।";
-          return;
-        }
-        if (listening) { stopRecognition(); return; }
         recognition = new SR();
         recognition.lang = "bn-BD";
         recognition.interimResults = false;
@@ -1977,11 +2028,43 @@ var BN = "০১২৩৪৫৬৭৮৯";
         recognition.onerror = function (ev) {
           listening = false;
           chatMicBtn.classList.remove("listening");
+          if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
+            if (!isRetry) {
+              // The permission may not have reached the recognizer yet —
+              // ask once more, then retry a single time before giving up.
+              requestMicPermission(function (ok) {
+                if (ok) { startRecognition(true); return; }
+                chatNoteEl.hidden = false;
+                chatNoteEl.textContent = "দুঃখিত — এই ব্রাউজার/অ্যাপে ভয়েস চালু করা যাচ্ছে না। টাইপ করে পাঠালেই হবে।";
+              });
+              return;
+            }
+            chatNoteEl.hidden = false;
+            chatNoteEl.textContent = "দুঃখিত — এই ব্রাউজার/অ্যাপে ভয়েস চালু করা যাচ্ছে না। টাইপ করে পাঠালেই হবে।";
+            return;
+          }
           chatNoteEl.hidden = false;
           chatNoteEl.textContent = "ভয়েস শোনা যায়নি (" + ev.error + ") — আবার চেষ্টা করো, বা টাইপ করে পাঠাও।";
         };
         try { recognition.start(); }
         catch (e) { listening = false; chatMicBtn.classList.remove("listening"); }
+      }
+      chatMicBtn.addEventListener("click", function () {
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          chatNoteEl.hidden = false;
+          chatNoteEl.textContent = "দুঃখিত — এই ব্রাউজারে ভয়েস ইনপুট সাপোর্ট নেই। কীবোর্ডে টাইপ করে পাঠাও।";
+          return;
+        }
+        if (listening) { stopRecognition(); return; }
+        requestMicPermission(function (ok) {
+          if (!ok) {
+            chatNoteEl.hidden = false;
+            chatNoteEl.textContent = "ভয়েসের জন্য মাইক্রোফোনের অনুমতি লাগবে — অনুমতি দিয়ে আবার চেষ্টা করো, বা টাইপ করে পাঠাও।";
+            return;
+          }
+          startRecognition(false);
+        });
       });
 
       // ---------- Controls ----------
@@ -2163,37 +2246,6 @@ var BN = "০১২৩৪৫৬৭৮৯";
       buildChips();
       render();
 
-// ---------- Cover tools in the detail sheet (website feature) ----------
-// The artifact's sheet carries no thumbnail buttons; the website keeps
-// its two cover actions as one small tool row under the thumbnail:
-// ম্যাজিক cycles the installed AI thumbnails (coverChoice/thumbIndex)
-// or files a thumbnail request, রিস্টোর returns to the post photo.
-var magicBtn = document.getElementById("magicBtn");
-var restoreBtn = document.getElementById("restoreBtn");
-if (magicBtn) magicBtn.addEventListener("click", function () {
-  if (!currentItem || !guardEdit()) return;
-  var it = currentItem;
-  var st = stateOf(it);
-  if (it.aiThumbs && it.aiThumbs.length > 1) {
-    persistState(it.id, { coverChoice: 'ai', thumbIndex: (st.thumbIndex + 1) % it.aiThumbs.length });
-    renderSheetThumb();
-    render();
-  } else if (it.aiThumbs && it.aiThumbs.length === 1 && st.coverChoice === 'original') {
-    persistState(it.id, { coverChoice: 'ai', thumbIndex: 0 });
-    renderSheetThumb();
-    render();
-  } else {
-    requestThumb(it).then(function () { syncAiThumbNote(); });
-  }
-});
-if (restoreBtn) restoreBtn.addEventListener("click", function () {
-  if (!currentItem || !guardEdit()) return;
-  persistState(currentItem.id, { coverChoice: 'original' });
-  renderSheetThumb();
-  render();
-  showToast('আসল ছবি বসানো হয়েছে');
-});
-
 // ---------- Sync items from Firestore userState ----------
 function syncItemsFromState() {
   ITEMS.forEach(function (it) {
@@ -2202,6 +2254,14 @@ function syncItemsFromState() {
     if (st.favourite) favs[it.id] = true; else delete favs[it.id];
     it.example = st.myExample || it.origExample || undefined;
   });
+  if (window.__applyExampleRequests) {
+    var reqMap = {};
+    ITEMS.forEach(function (it) {
+      var s = userState[String(it.id)] || {};
+      if (s.exampleRequestKeys && s.exampleRequestKeys.length) reqMap[it.id] = s.exampleRequestKeys;
+    });
+    window.__applyExampleRequests(reqMap);
+  }
 }
 
 // ---------- Firebase (ঐচ্ছিক স্তর — ব্যর্থ হলে static মোড) ----------
