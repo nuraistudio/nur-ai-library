@@ -3335,8 +3335,15 @@ function initFirebase() {
         }
       };
       signInBtn.addEventListener('click', function () {
-        authMod.signInWithPopup(auth, new authMod.GoogleAuthProvider())
-          .catch(function (e) { console.warn('সাইন ইন হয়নি:', e); showToast('সাইন ইন হয়নি — আবার চেষ্টা করুন।'); });
+        var provider = new authMod.GoogleAuthProvider();
+        authMod.signInWithPopup(auth, provider)
+          .catch(function (e) {
+            // হোম-স্ক্রিন (standalone) মোডে পপআপ ব্লক হয় — তখন পুরো
+            // পেজের redirect সাইন ইনে যাও, যাতে আইকন থেকেও সাইন ইন হয়।
+            console.warn('পপআপ সাইন ইন হয়নি, redirect চেষ্টা:', e);
+            authMod.signInWithRedirect(auth, provider)
+              .catch(function (e2) { console.warn('সাইন ইন হয়নি:', e2); showToast('সাইন ইন হয়নি — আবার চেষ্টা করুন।'); });
+          });
       });
       signOutBtn.addEventListener('click', function () { authMod.signOut(auth); });
       authMod.onAuthStateChanged(auth, function (user) {
