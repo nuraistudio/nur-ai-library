@@ -1,124 +1,204 @@
-<!DOCTYPE html>
-<html lang="bn" data-theme="dark">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI লাইব্রেরি ✨</title>
-<meta name="description" content="Facebook-এর ৩টা প্রোফাইল থেকে সংগ্রহ করা AI পোস্টের সাজানো লাইব্রেরি — প্রম্পট, টুল, টিপস আর করণীয়সহ।">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
-</head>
-<body>
-
-<header class="site-header" id="siteHeader">
-  <div class="header-inner">
-    <button type="button" class="site-title" id="homeBtn" title="হোম">AI লাইব্রেরি ✨</button>
-    <div class="header-actions">
-      <span class="auth-area" id="authArea">
-        <button type="button" class="auth-btn" id="signInBtn">Google দিয়ে সাইন ইন</button>
-        <span class="auth-user" id="authUser" hidden>
-          <span class="auth-name" id="authName"></span>
-          <button type="button" class="auth-btn ghost" id="signOutBtn">সাইন আউট</button>
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Facebook-এর ৩টা প্রোফাইল থেকে সংগ্রহ করা AI পোস্টের সাজানো লাইব্রেরি — প্রম্পট, টুল, টিপস আর করণীয়সহ।" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>" />
+    <title>AI লাইব্রেরি ✨</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>
+      // Theme before first paint: the remembered choice (ai-lib-theme)
+      // wins; otherwise the device's system setting decides.
+      try {
+        var savedTheme = window.localStorage.getItem("ai-lib-theme");
+        if (savedTheme === "dark" || savedTheme === "light") {
+          document.documentElement.setAttribute("data-theme", savedTheme);
+        } else {
+          var systemDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.setAttribute("data-theme", systemDark ? "dark" : "light");
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <main class="wrap">
+      <div class="topbar" id="topbar">
+      <div class="page-head">
+        <h1 id="homeHeading" tabindex="0" role="button" aria-label="হোম — একদম উপরে ফিরুন" title="হোম">AI লাইব্রেরি ✨</h1>
+        <span class="auth-area" id="authArea">
+          <button type="button" class="auth-btn" id="signInBtn">Google দিয়ে সাইন ইন</button>
+          <span class="auth-user" id="authUser" hidden>
+            <span class="auth-name" id="authName"></span>
+            <button type="button" class="auth-btn ghost" id="signOutBtn">সাইন আউট</button>
+          </span>
         </span>
-      </span>
-      <button type="button" class="icon-btn" id="themeBtn" aria-label="ডার্ক/লাইট থিম বদলান">🌙</button>
-      <button type="button" class="icon-btn" id="menuBtn" aria-label="মেনু খুলুন" aria-haspopup="dialog">☰</button>
-    </div>
-  </div>
-  <p class="result-count" id="resultCount" aria-live="polite"></p>
-</header>
+        <button type="button" id="themeToggleBtn" class="mi-icon-btn theme-toggle" aria-label="ডার্ক মোড চালু করুন" title="থিম বদলান"><svg class="ico-sun" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><svg class="ico-moon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+        <button type="button" id="masterOpenBtn" class="mi-icon-btn" aria-label="মেনু খুলুন" aria-haspopup="dialog" title="মেনু"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></button>
+      </div>
+      </div>
 
-<main class="page" id="pageMain">
-  <section id="galleryView" aria-label="গ্যালারি"></section>
-  <section id="boardView" aria-label="বোর্ড" hidden></section>
-  <p class="empty-note" id="emptyNote" hidden>এই ফিল্টারে কোনো কার্ড নেই।</p>
-</main>
+      <section id="galleryView" class="grid" aria-label="গ্যালারি ভিউ"></section>
 
-<!-- Menu sheet: ফিল্টার (প্রথম) + মূল উৎস -->
-<div class="overlay" id="menuOverlay" role="dialog" aria-modal="true" aria-labelledby="menuTitle" hidden>
-  <div class="sheet">
-    <div class="close-row">
-      <h3 id="menuTitle">মেনু</h3>
-      <button type="button" class="close-btn" id="closeMenu" aria-label="বন্ধ করুন">✕</button>
-    </div>
-    <div class="mi-tabs" role="tablist" aria-label="মেনু ট্যাব">
-      <button type="button" class="mi-tab" id="tabBtnFilter" role="tab" aria-selected="true" aria-controls="tabPanelFilter">ফিল্টার</button>
-      <button type="button" class="mi-tab" id="tabBtnIndex" role="tab" aria-selected="false" aria-controls="tabPanelIndex">মূল উৎস</button>
-    </div>
+      <section id="boardView" class="board" hidden aria-label="বোর্ড ভিউ"></section>
 
-    <div class="mi-panel" id="tabPanelFilter" role="tabpanel" aria-labelledby="tabBtnFilter">
-      <div class="controls">
-        <div class="seg" role="group" aria-label="ভিউ বদলান">
-          <button type="button" id="viewGallery" aria-pressed="true">গ্যালারি</button>
-          <button type="button" id="viewBoard" aria-pressed="false">বোর্ড</button>
+      <div id="emptyState" class="empty" hidden>
+        এই ফিল্টারে কোনো আইটেম মেলেনি। ফিল্টার বদলে দেখুন।
+      </div>
+    </main>
+
+    <!-- Detail sheet -->
+    <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="sheet">
+        <div class="thumb" id="sheetThumb"></div>
+        <p class="ai-thumb-note" id="sheetAiNote" hidden>AI থাম্বনেইলের অনুরোধ করা হয়েছে — Mini বানিয়ে যোগ করবে</p>
+        <div class="cover-tools" id="coverTools">
+          <button type="button" class="tool-btn" id="magicBtn">✨ ম্যাজিক — নতুন AI থাম্বনেইল</button>
+          <button type="button" class="tool-btn" id="restoreBtn">↩ রিস্টোর — আসল ছবি</button>
         </div>
-        <button type="button" id="favFilterBtn" class="fav-filter" aria-pressed="false" aria-label="শুধু পছন্দের কার্ডগুলো দেখুন" title="পছন্দ"><span class="st" aria-hidden="true">★</span></button>
-        <select id="statusSelect" aria-label="অবস্থা অনুযায়ী ফিল্টার">
-          <option value="all">সব</option>
-          <option value="নতুন" selected>নতুন</option>
-          <option value="পরে দেখব">পরে দেখব</option>
-          <option value="দেখা শেষ">দেখা শেষ</option>
-        </select>
-      </div>
-      <div class="filter-cat">
-        <p class="filter-cat-label">ক্যাটাগরি</p>
-        <div class="chips" id="chips" role="group" aria-label="ক্যাটাগরি ফিল্টার"></div>
-      </div>
-      <button type="button" class="reset-btn" id="resetFilters">ফিল্টার রিসেট</button>
-    </div>
-
-    <div class="mi-panel" id="tabPanelIndex" role="tabpanel" aria-labelledby="tabBtnIndex" hidden>
-      <div class="src-summary">
-        <span class="src-summary-num">১৮টা এন্ট্রি</span>
-        <span class="src-summary-sub">৩টা প্রোফাইল থেকে সংগ্রহ</span>
-      </div>
-      <div class="src-list">
-        <div class="src-card">
-          <span class="src-avatar src-av-1" aria-hidden="true">N</span>
-          <div class="src-main">
-            <p class="src-name">Nasir Uddin Shamim</p>
-            <p class="src-meta">৫৭টা পোস্ট দেখা (১৯–৩০ নভেম্বর ২০২৬), তা থেকে এই সেটে <strong>৭টা এন্ট্রি</strong></p>
-            <a class="src-link" href="https://www.facebook.com/NasirUShamim" target="_blank" rel="noopener">facebook.com/NasirUShamim</a>
+        <div class="inner">
+          <div class="close-row">
+            <span class="top-tags"><span class="tag" id="sheetCatTag"></span><span class="card-time" id="sheetTime" hidden></span></span>
+            <span class="close-side"><button type="button" class="close-btn" id="closeSheet" aria-label="বন্ধ করুন">✕</button></span>
+          </div>
+          <h3 id="sheetTitle"></h3>
+          <p class="sum" id="sheetSummary"></p>
+          <div class="sheet-meta" id="sheetMeta"></div>
+          <div class="props">
+            <div class="prop"><span class="pk">অবস্থা</span><span class="pv"><span class="status-picker" id="sheetStatusPicker" role="group" aria-label="অবস্থা বদলান">
+              <button type="button" data-status="নতুন">নতুন</button>
+              <button type="button" data-status="পরে দেখব">পরে দেখব</button>
+              <button type="button" data-status="দেখা শেষ">দেখা শেষ</button>
+            </span></span></div>
+          </div>
+          <div class="detail-head"><span class="detail-head-label">বিস্তারিত</span><a class="source-link" id="sheetSourceLink" href="#" target="_blank" rel="noopener">সোর্স</a></div>
+          <div id="sheetPromptWrap" hidden>
+            <div class="prompt-head">
+              <p style="margin:16px 0 0;font-weight:600;" id="sheetBoxLabel">নির্দেশনা</p>
+              <div class="prompt-tools" id="boxTools" hidden>
+                <button type="button" class="tool-btn prompt-main" id="boxPromptBtn" aria-pressed="false" hidden>Prompt</button>
+                <button type="button" class="tool-btn" id="boxCopyBtn" aria-label="প্রম্পট কপি করুন"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>কপি</span></button>
+                <button type="button" class="tool-btn" id="boxExampleBtn" aria-label="এই প্রম্পটের উদাহরণ"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><span>উদাহরণ</span></button>
+              </div>
+            </div>
+            <div class="prompt-box" id="sheetPrompt"></div>
+            <div class="example-slot" id="boxExampleSlot" hidden></div>
+          </div>
+          <div id="sheetExampleWrap" hidden>
+            <p class="example-head">নিজের উদাহরণ</p>
+            <div class="prompt-box" id="sheetExample"></div>
+            <button type="button" class="copy-btn" id="copyExample">উদাহরণ কপি করুন</button>
+          </div>
+          <div>
+            <button type="button" class="copy-btn" id="editExampleBtn">নিজের উদাহরণ যোগ করুন</button>
+            <div class="example-editor" id="exampleEditor" hidden>
+              <textarea id="exampleTextarea" rows="4" placeholder="নিজের উদাহরণ এখানে লিখুন…" aria-label="নিজের উদাহরণ লিখুন"></textarea>
+              <div class="example-actions">
+                <button type="button" class="copy-btn save-btn" id="saveExample">সেভ করুন</button>
+                <button type="button" class="copy-btn" id="cancelExample">বাতিল</button>
+              </div>
+            </div>
+          </div>
+          <div class="chat-box" id="chatBox">
+            <div class="chat-head">
+              <p class="chat-title">Mini-কে বলুন</p>
+              <button type="button" class="chat-plus" id="chatPlus" aria-label="সারাংশ ও কথোপকথন দেখুন" aria-expanded="false" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+            </div>
+            <div id="chatBody">
+              <p class="chat-hint">লিখে বা মাইকে বলে এই কার্ডে বদল আনুন — যেমন: “পরে দেখব”, “পছন্দে যোগ করো”, “উদাহরণ: …”, “টাইটেল বদলে … করো”।</p>
+              <div class="chat-log" id="chatLog" aria-live="polite"></div>
+              <div class="chat-pending" id="chatPending" hidden></div>
+            </div>
+            <div class="chat-row">
+              <input type="text" id="chatInput" placeholder="এখানে লিখুন…" aria-label="Mini-কে বার্তা লিখুন" autocomplete="off" />
+              <button type="button" class="chat-mic" id="chatMic" aria-label="ভয়েসে বলুন"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg></button>
+              <button type="button" class="chat-send" id="chatSend">পাঠান</button>
+            </div>
+            <p class="chat-note" id="chatNote" hidden></p>
           </div>
         </div>
-        <div class="src-card">
-          <span class="src-avatar src-av-2" aria-hidden="true">A</span>
-          <div class="src-main">
-            <p class="src-name">Ashib AI &amp; Web Academy</p>
-            <p class="src-meta">৩৪টা পোস্ট দেখা (২৪–২৯ নভেম্বর ২০২৬), এই সেটে <strong>১১টা এন্ট্রি</strong></p>
-            <a class="src-link" href="https://www.facebook.com/ashib.ai.academy" target="_blank" rel="noopener">facebook.com/ashib.ai.academy</a>
+      </div>
+    </div>
+
+    <!-- Menu popup (opened from the menu icon at the right end of the
+         heading row): two tabs — Filter and Master Index -->
+    <div class="overlay" id="masterOverlay" role="dialog" aria-modal="true" aria-labelledby="masterTitle">
+      <div class="sheet mi-sheet">
+        <div class="inner">
+          <div class="close-row">
+            <h3 id="masterTitle">মেনু</h3>
+            <button type="button" class="close-btn" id="closeMaster" aria-label="বন্ধ করুন">✕</button>
           </div>
-        </div>
-        <div class="src-card">
-          <span class="src-avatar src-av-3" aria-hidden="true">M</span>
-          <div class="src-main">
-            <p class="src-name">Md Asaduzzaman</p>
-            <p class="src-meta">এই শুরুর সেটে এখনো <strong>কোনো এন্ট্রি নেই</strong> — ধাপে ধাপে যোগ হবে (২৪–২৮ নভেম্বর ২০২৬)</p>
-            <a class="src-link" href="https://www.facebook.com/rajmeem" target="_blank" rel="noopener">facebook.com/rajmeem</a>
+          <div class="mi-tabs" role="tablist" aria-label="মেনু ট্যাব">
+            <button type="button" class="mi-tab" id="tabBtnFilter" role="tab" aria-selected="true" aria-controls="tabPanelFilter">ফিল্টার</button>
+            <button type="button" class="mi-tab" id="tabBtnIndex" role="tab" aria-selected="false" aria-controls="tabPanelIndex">মূল উৎস</button>
+          </div>
+          <div class="mi-panel" id="tabPanelIndex" role="tabpanel" aria-labelledby="tabBtnIndex" hidden>
+            <div class="src-summary">
+              <span class="src-summary-num">১৮টা এন্ট্রি</span>
+              <span class="src-summary-sub">৩টা প্রোফাইল থেকে সংগ্রহ</span>
+            </div>
+            <div class="src-list">
+              <div class="src-card">
+                <span class="src-avatar src-av-1" aria-hidden="true">N</span>
+                <div class="src-main">
+                  <p class="src-name">Nasir Uddin Shamim</p>
+                  <p class="src-meta">৫৭টা পোস্ট দেখা (১৯–৩০ নভেম্বর ২০২৬), তা থেকে এই সেটে <strong>৭টা এন্ট্রি</strong></p>
+                  <a class="src-link" href="https://www.facebook.com/NasirUShamim" target="_blank" rel="noopener">facebook.com/NasirUShamim</a>
+                </div>
+              </div>
+              <div class="src-card">
+                <span class="src-avatar src-av-2" aria-hidden="true">A</span>
+                <div class="src-main">
+                  <p class="src-name">Ashib AI &amp; Web Academy</p>
+                  <p class="src-meta">৩৪টা পোস্ট দেখা (২৪–২৯ নভেম্বর ২০২৬), এই সেটে <strong>১১টা এন্ট্রি</strong></p>
+                  <a class="src-link" href="https://www.facebook.com/ashib.ai.academy" target="_blank" rel="noopener">facebook.com/ashib.ai.academy</a>
+                </div>
+              </div>
+              <div class="src-card">
+                <span class="src-avatar src-av-3" aria-hidden="true">M</span>
+                <div class="src-main">
+                  <p class="src-name">Md Asaduzzaman</p>
+                  <p class="src-meta">এই শুরুর সেটে এখনো <strong>কোনো এন্ট্রি নেই</strong> — ধাপে ধাপে যোগ হবে (২৪–২৮ নভেম্বর ২০২৬)</p>
+                  <a class="src-link" href="https://www.facebook.com/rajmeem" target="_blank" rel="noopener">facebook.com/rajmeem</a>
+                </div>
+              </div>
+            </div>
+            <p class="src-rule"><span class="k">নিয়ম:</span> যে পোস্ট একবার নেওয়া হয়েছে তা আর নেওয়া হবে না।</p>
+          </div>
+          <div class="mi-panel" id="tabPanelFilter" role="tabpanel" aria-labelledby="tabBtnFilter">
+            <div class="controls">
+              <div class="controls-left">
+                <div class="seg" role="group" aria-label="ভিউ বদলান">
+                  <button type="button" id="viewGallery" aria-pressed="true">গ্যালারি</button>
+                  <button type="button" id="viewBoard" aria-pressed="false">বোর্ড</button>
+                </div>
+                <button type="button" id="favFilterBtn" class="fav-filter" aria-pressed="false" aria-label="শুধু পছন্দের কার্ডগুলো দেখুন" title="পছন্দ"><span class="st" aria-hidden="true">★</span></button>
+              </div>
+              <div class="controls-right">
+                <select id="statusSelect" aria-label="অবস্থা অনুযায়ী ফিল্টার">
+                  <option value="all">সব</option>
+                  <option value="নতুন" selected>নতুন</option>
+                  <option value="পরে দেখব">পরে দেখব</option>
+                  <option value="দেখা শেষ">দেখা শেষ</option>
+                </select>
+              </div>
+            </div>
+            <div class="filter-cat">
+              <p class="filter-cat-label">ক্যাটাগরি</p>
+              <div class="chips" id="chips" role="group" aria-label="ক্যাটাগরি ফিল্টার"></div>
+            </div>
           </div>
         </div>
       </div>
-      <p class="src-rule"><span class="k">নিয়ম:</span> যে পোস্ট একবার নেওয়া হয়েছে তা আর নেওয়া হবে না।</p>
     </div>
-  </div>
-</div>
 
-<!-- Detail view -->
-<div class="overlay" id="detailOverlay" role="dialog" aria-modal="true" aria-labelledby="detailTitle" hidden>
-  <div class="sheet detail-sheet">
-    <div class="close-row">
-      <h3 id="detailTitle"></h3>
-      <button type="button" class="close-btn" id="closeDetail" aria-label="বন্ধ করুন">✕</button>
-    </div>
-    <div class="detail-scroll" id="detailBody"></div>
-  </div>
-</div>
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden>প্রম্পট কপি হয়েছে</div>
 
-<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-
-<script type="module" src="app.js"></script>
-</body>
+    <script type="module" src="app.js"></script>
+  </body>
 </html>

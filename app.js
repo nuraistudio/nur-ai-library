@@ -1,63 +1,56 @@
 // AI লাইব্রেরি — আসল ওয়েবসাইটের অ্যাপ লজিক
-// কনটেন্ট: cards-data.js (static, repo থেকে) — userState: Firestore (শুধু মালিকের edit)
-// Firebase না পাওয়া গেলেও সাইট পুরোপুরি চলবে (read-only static মোডে)।
+// ডিজাইন ও ইন্টারঅ্যাকশন: ব্যবহারকারীর অনুমোদিত Muse artifact পেজ থেকে
+// হুবহু নেওয়া (header, মেনু প্যানেল, গ্যালারি/বোর্ড, কার্ড, detail sheet)।
+// কনটেন্ট: cards-data.js (static, repo থেকে — ১৮টা launch কার্ড)।
+// userState: Firestore (শুধু মালিকের edit) — status / ★ / myExample /
+// coverChoice / thumbIndex সেভ হয় userState-এ, থাম্বনেইলের অনুরোধ যায়
+// thumbRequests-এ। Firebase না পাওয়া গেলেও সাইট পুরোপুরি চলবে
+// (read-only static মোডে)।
 
 import { CARDS } from './cards-data.js';
 
-const OWNER_EMAIL = 'nurmohammod346@gmail.com';
-const STATUSES = ['নতুন', 'পরে দেখব', 'দেখা শেষ'];
-const STATUS_CLASS = { 'নতুন': 'on-new', 'পরে দেখব': 'on-later', 'দেখা শেষ': 'on-done' };
-const CAT_ORDER = ['টুল', 'প্রম্পট', 'ফ্রি রিসোর্স', 'ব্যবসা', 'কনটেন্ট', 'AI খবর', 'ভিডিও', 'ডিজাইন', 'কোডিং'];
-const CATS = {
-  'টুল':          { tagBg: '#dbeafe', tagFg: '#1e4f9c' },
-  'প্রম্পট':      { tagBg: '#fdebec', tagFg: '#8f2d33' },
-  'ফ্রি রিসোর্স': { tagBg: '#d9ecdd', tagFg: '#1d5c33' },
-  'কনটেন্ট':      { tagBg: '#d7f0ee', tagFg: '#14665f' },
-  'ব্যবসা':       { tagBg: '#fdf0cd', tagFg: '#7a5410' },
-  'AI খবর':       { tagBg: '#fde8d8', tagFg: '#8a4b12' },
-  'ভিডিও':        { tagBg: '#ede9fe', tagFg: '#5b21b6' },
-  'ডিজাইন':       { tagBg: '#fce7f3', tagFg: '#9d174d' },
-  'কোডিং':        { tagBg: '#e2e8f0', tagFg: '#1e293b' }
-};
-const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
-const bn = (n) => String(n).replace(/\d/g, (d) => BN_DIGITS[+d]);
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+var OWNER_EMAIL = 'nurmohammod346@gmail.com';
 
-// ---------- Local UI state (ডিভাইসে মনে থাকে) ----------
-const ui = {
-  view: localStorage.getItem('ai-lib-view') || 'gallery',
-  status: localStorage.getItem('ai-lib-status') || 'নতুন',
-  category: localStorage.getItem('ai-lib-category') || 'সব',
-  favOnly: localStorage.getItem('ai-lib-fav') === '1'
+// ---------- Sources ----------
+var SOURCES = {
+  nasir: { name: "Nasir Uddin Shamim", url: "https://www.facebook.com/NasirUShamim", label: "facebook.com/NasirUShamim" },
+  ashib: { name: "Ashib AI & Web Academy", url: "https://www.facebook.com/ashib.ai.academy", label: "facebook.com/ashib.ai.academy" },
+  asad: { name: "Md Asaduzzaman", url: "https://www.facebook.com/rajmeem", label: "facebook.com/rajmeem" }
 };
-function saveUi() {
-  localStorage.setItem('ai-lib-view', ui.view);
-  localStorage.setItem('ai-lib-status', ui.status);
-  localStorage.setItem('ai-lib-category', ui.category);
-  localStorage.setItem('ai-lib-fav', ui.favOnly ? '1' : '0');
-}
 
-// থিম (persist)
-const root = document.documentElement;
-root.dataset.theme = localStorage.getItem('ai-lib-theme') || 'dark';
-const themeBtn = document.getElementById('themeBtn');
-function paintThemeBtn() { themeBtn.textContent = root.dataset.theme === 'dark' ? '☀️' : '🌙'; }
-paintThemeBtn();
-themeBtn.addEventListener('click', () => {
-  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-  localStorage.setItem('ai-lib-theme', root.dataset.theme);
-  paintThemeBtn();
+// ---------- Items: website cards in the artifact's item shape ----------
+var ITEMS = CARDS.map(function (c) {
+  return {
+    id: c.id,
+    src: c.sourceKey,
+    title: c.title,
+    summary: c.summary,
+    cat: c.category,
+    date: c.postDate,
+    dateLabel: c.postDateLabel,
+    timeLabel: c.collectedTimeLabel || "",
+    status: c.defaultStatus || "নতুন",
+    defaultStatus: c.defaultStatus || "নতুন",
+    thumb: c.cover,
+    aiThumbs: c.aiThumbs || [],
+    postUrl: c.sourceUrl,
+    boxLabel: c.boxLabel,
+    prompt: c.promptText || "",
+    boxHTML: c.bodyHtml || "",
+    example: c.example || "",
+    hideExample: !!c.hideExample,
+    use: c.useCases || ""
+  };
 });
 
 // ---------- userState (Firestore থেকে; না থাকলে default) ----------
-let userState = {};   // { [cardId]: {status, favourite, myExample, coverChoice, thumbRequest} }
-let fb = null;        // { auth, db, user, isOwner, fns } — Firebase তৈরি হলে ভরবে
-let currentDetailId = null;
+var userState = {};   // { [cardId]: {status, favourite, myExample, coverChoice, thumbIndex, thumbRequest} }
+var fb = null;        // { auth, db, user, isOwner, fns } — Firebase তৈরি হলে ভরবে
 
-function stateOf(card) {
-  const s = userState[String(card.id)] || {};
+function stateOf(it) {
+  var s = userState[String(it.id)] || {};
   return {
-    status: s.status || card.defaultStatus || 'নতুন',
+    status: s.status || it.defaultStatus || 'নতুন',
     favourite: !!s.favourite,
     myExample: s.myExample || '',
     coverChoice: s.coverChoice || 'ai',
@@ -65,379 +58,2211 @@ function stateOf(card) {
     thumbRequest: !!s.thumbRequest
   };
 }
-function coverFor(card) {
-  const st = stateOf(card);
-  if (st.coverChoice === 'original') return card.cover;
-  if (card.aiThumbs && card.aiThumbs.length) {
-    return card.aiThumbs[Math.min(st.thumbIndex, card.aiThumbs.length - 1)];
-  }
-  return card.cover;
+function hasAiThumb(it) { return !!(it && it.aiThumbs && it.aiThumbs.length); }
+function isAiThumbRequested(it) { return !!(it && stateOf(it).thumbRequest); }
+
+// ---------- Edit permission (শুধু মালিক) ----------
+function canEdit() { return !!(fb && fb.isOwner); }
+function toastEditBlocked() {
+  showToast(fb && fb.user ? 'শুধু মালিক edit করতে পারবেন।' : 'আগে Google দিয়ে সাইন ইন করুন।');
 }
-
-// ---------- Toast ----------
-const toastEl = document.getElementById('toast');
-let toastTimer = null;
-function toast(msg) {
-  toastEl.textContent = msg;
-  toastEl.hidden = false;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { toastEl.hidden = true; }, 2600);
-}
-
-// ---------- Rendering ----------
-const galleryEl = document.getElementById('galleryView');
-const boardEl = document.getElementById('boardView');
-const emptyEl = document.getElementById('emptyNote');
-const countEl = document.getElementById('resultCount');
-
-function visibleCards() {
-  return CARDS.filter((c) => {
-    const st = stateOf(c);
-    if (ui.status !== 'all' && st.status !== ui.status) return false;
-    if (ui.category !== 'সব' && c.category !== ui.category) return false;
-    if (ui.favOnly && !st.favourite) return false;
-    return true;
-  });
-}
-
-function cardHtml(c) {
-  const st = stateOf(c);
-  const cat = CATS[c.category] || CATS['টুল'];
-  const collected = c.collectedTimeLabel
-    ? `<span class="collected" style="color:${cat.tagFg}">সংগৃহীত ${esc(c.collectedTimeLabel)}</span>` : '';
-  return `
-  <button type="button" class="card" data-open="${c.id}">
-    <span class="card-cover">
-      <img src="${esc(coverFor(c))}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${esc(c.cover)}'">
-      <span class="fav-btn ${st.favourite ? 'on' : ''}" data-fav="${c.id}" role="button" aria-label="পছন্দ" title="পছন্দ">★</span>
-    </span>
-    <span class="card-body">
-      <span class="card-title" style="display:block">${esc(c.title)}</span>
-      <span class="card-summary" style="display:block">${esc(c.summary)}</span>
-      <span class="card-meta">
-        <span class="tag" style="background:${cat.tagBg};color:${cat.tagFg}">${esc(c.category)}</span>
-        ${collected}
-      </span>
-      <span class="card-foot">
-        <span class="src">${esc(c.sourceProfile)}</span>
-        <span>${esc(c.postDateLabel)}</span>
-      </span>
-    </span>
-  </button>`;
-}
-
-function render() {
-  const list = visibleCards();
-  countEl.textContent = list.length
-    ? `${bn(list.length)}টা কার্ড দেখছো (মোট ${bn(CARDS.length)}টা)`
-    : '';
-  emptyEl.hidden = list.length !== 0;
-  if (ui.view === 'board') {
-    galleryEl.hidden = true;
-    boardEl.hidden = false;
-    boardEl.innerHTML = STATUSES.map((s) => {
-      const inCol = list.filter((c) => stateOf(c).status === s);
-      return `<div class="board-col"><h4>${s} <span class="n">(${bn(inCol.length)})</span></h4>` +
-        inCol.map((c) => `
-          <button type="button" class="board-card" data-open="${c.id}">
-            <img src="${esc(coverFor(c))}" alt="" loading="lazy" onerror="this.onerror=null;this.src='${esc(c.cover)}'">
-            <span>${esc(c.title)}</span>
-          </button>`).join('') + `</div>`;
-    }).join('');
-  } else {
-    boardEl.hidden = true;
-    galleryEl.hidden = false;
-    galleryEl.innerHTML = list.map(cardHtml).join('');
-  }
-  document.getElementById('viewGallery').setAttribute('aria-pressed', String(ui.view === 'gallery'));
-  document.getElementById('viewBoard').setAttribute('aria-pressed', String(ui.view === 'board'));
-  document.getElementById('favFilterBtn').setAttribute('aria-pressed', String(ui.favOnly));
-  document.getElementById('statusSelect').value = ui.status;
-  renderChips();
-}
-
-function renderChips() {
-  const chipsEl = document.getElementById('chips');
-  const names = ['সব', ...CAT_ORDER];
-  chipsEl.innerHTML = names.map((name) => {
-    const n = name === 'সব' ? CARDS.length : CARDS.filter((c) => c.category === name).length;
-    return `<button type="button" class="chip" data-cat="${esc(name)}" aria-pressed="${String(ui.category === name)}">${esc(name)} <span class="n">${bn(n)}</span></button>`;
-  }).join('');
-}
-
-// ---------- Detail ----------
-const detailOverlay = document.getElementById('detailOverlay');
-const detailBody = document.getElementById('detailBody');
-
-function openDetail(id) {
-  const card = CARDS.find((c) => c.id === id);
-  if (!card) return;
-  currentDetailId = id;
-  const st = stateOf(card);
-  const cat = CATS[card.category] || CATS['টুল'];
-  document.getElementById('detailTitle').textContent = card.title;
-  const when = card.collectedTimeLabel
-    ? `<span class="when" style="color:${cat.tagFg}">সংগৃহীত ${esc(card.collectedTimeLabel)}</span> · ` : '';
-  const canEdit = !!(fb && fb.isOwner);
-  detailBody.innerHTML = `
-    <div class="detail-cover">
-      <div class="zoom-wrap"><img id="detailImg" src="${esc(coverFor(card))}" alt="" onerror="this.onerror=null;this.src='${esc(card.cover)}'"></div>
-    </div>
-    <div class="cover-tools">
-      <button type="button" class="tool-btn" id="magicBtn">✨ ম্যাজিক — নতুন AI থাম্বনেইল</button>
-      <button type="button" class="tool-btn" id="restoreBtn">↩ রিস্টোর — আসল ছবি</button>
-      <button type="button" class="tool-btn" id="zoomBtn">🔍 জুম</button>
-    </div>
-    <p class="detail-meta">${when}${esc(card.sourceProfile)} · ${esc(card.postDateLabel)}</p>
-    <div class="detail-body">${card.bodyHtml || ''}</div>
-    ${card.promptText ? `
-    <div class="prompt-box">
-      <div class="prompt-head">
-        <h4>প্রম্পট</h4>
-        <button type="button" class="copy-btn" id="copyPromptBtn">কপি করুন</button>
-      </div>
-      <pre id="promptText">${esc(card.promptText)}</pre>
-    </div>` : ''}
-    <div class="status-row" role="group" aria-label="অবস্থা বদলান">
-      ${STATUSES.map((s) => `<button type="button" class="status-btn ${st.status === s ? STATUS_CLASS[s] : ''}" data-status="${s}">${s}</button>`).join('')}
-    </div>
-    ${canEdit ? '' : '<p class="owner-note">অবস্থা, ★ আর নিজের উদাহরণ বদলাতে মালিককে Google দিয়ে সাইন ইন করতে হবে।</p>'}
-    <div class="example-box">
-      <h4>নিজের উদাহরণ</h4>
-      ${card.example ? `<div class="detail-body">${esc(card.example)}</div>` : ''}
-      <textarea id="myExample" rows="3" placeholder="নিজের উদাহরণ এখানে লিখুন…" aria-label="নিজের উদাহরণ" ${canEdit ? '' : 'disabled'}>${esc(st.myExample)}</textarea>
-      ${canEdit ? '<p class="example-saved" id="exampleSaved"></p>' : ''}
-    </div>
-    ${card.useCases ? `<p class="use-line">ব্যবহার: ${esc(card.useCases)}</p>` : ''}
-    ${card.sourceUrl ? `<p class="source-line">সোর্স: <a href="${esc(card.sourceUrl)}" target="_blank" rel="noopener">আসল Facebook পোস্ট</a></p>` : ''}
-  `;
-  detailOverlay.hidden = false;
-  document.body.classList.add('locked');
-  wireDetail(card);
-  setupZoom();
-}
-
-function closeDetail() {
-  detailOverlay.hidden = true;
-  currentDetailId = null;
-  if (menuOverlay.hidden) document.body.classList.remove('locked');
-}
-
-function setupZoom() {
-  const img = document.getElementById('detailImg');
-  const zoomBtn = document.getElementById('zoomBtn');
-  if (!img) return;
-  let scale = 1, tx = 0, ty = 0, dragging = false, sx = 0, sy = 0;
-  const apply = () => { img.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`; img.classList.toggle('zoomed', scale > 1); };
-  const toggle = () => { scale = scale > 1 ? 1 : 2; tx = 0; ty = 0; apply(); };
-  zoomBtn.addEventListener('click', toggle);
-  img.addEventListener('click', () => { if (!dragging) toggle(); });
-  img.addEventListener('pointerdown', (e) => {
-    if (scale <= 1) return;
-    dragging = true; sx = e.clientX - tx; sy = e.clientY - ty;
-    img.setPointerCapture(e.pointerId);
-  });
-  img.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
-    tx = e.clientX - sx; ty = e.clientY - sy; apply();
-  });
-  img.addEventListener('pointerup', () => { setTimeout(() => { dragging = false; }, 0); });
-}
-
-function wireDetail(card) {
-  const canEdit = !!(fb && fb.isOwner);
-  const guard = () => {
-    if (canEdit) return true;
-    toast(fb && fb.user ? 'শুধু মালিক edit করতে পারবেন।' : 'আগে Google দিয়ে সাইন ইন করুন।');
-    return false;
-  };
-  document.getElementById('copyPromptBtn')?.addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(card.promptText); toast('প্রম্পট কপি হয়েছে'); }
-    catch { toast('কপি করা যায়নি — লেখাটা ধরে কপি করুন।'); }
-  });
-  detailBody.querySelectorAll('[data-status]').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      if (!guard()) return;
-      await saveState(card.id, { status: btn.dataset.status });
-      openDetail(card.id);
-    });
-  });
-  const ta = document.getElementById('myExample');
-  if (ta && canEdit) {
-    let t = null;
-    ta.addEventListener('input', () => {
-      clearTimeout(t);
-      t = setTimeout(async () => {
-        await saveState(card.id, { myExample: ta.value });
-        const lbl = document.getElementById('exampleSaved');
-        if (lbl) lbl.textContent = 'সেভ হয়েছে ✓';
-      }, 700);
-    });
-  }
-  document.getElementById('restoreBtn').addEventListener('click', async () => {
-    if (!guard()) return;
-    await saveState(card.id, { coverChoice: 'original' });
-    toast('আসল ছবি বসানো হয়েছে');
-    openDetail(card.id);
-  });
-  document.getElementById('magicBtn').addEventListener('click', async () => {
-    if (!guard()) return;
-    const st = stateOf(card);
-    // লোকাল AI থাম্বনেইল একাধিক থাকলে পরেরটায় cycle; না হলে Mini-র কাছে অনুরোধ জমা
-    if (card.aiThumbs && card.aiThumbs.length > 1) {
-      await saveState(card.id, { coverChoice: 'ai', thumbIndex: (st.thumbIndex + 1) % card.aiThumbs.length });
-      openDetail(card.id);
-      return;
-    }
-    await requestThumb(card);
-    openDetail(card.id);
-  });
+function guardEdit() {
+  if (canEdit()) return true;
+  toastEditBlocked();
+  return false;
 }
 
 // ---------- Firestore writes ----------
-async function saveState(cardId, patch) {
-  const key = String(cardId);
-  userState[key] = { ...(userState[key] || {}), ...patch };
-  render();
+function persistState(cardId, patch) {
+  var key = String(cardId);
+  var merged = {};
+  var cur = userState[key] || {};
+  for (var k in cur) merged[k] = cur[k];
+  for (var p in patch) merged[p] = patch[p];
+  userState[key] = merged;
   if (!fb || !fb.isOwner) return;
-  try {
-    const { doc, setDoc, serverTimestamp } = fb.fns;
-    await setDoc(doc(fb.db, 'userState', key), { ...patch, updatedAt: serverTimestamp() }, { merge: true });
-  } catch (e) {
-    console.warn('userState সেভ হয়নি:', e);
-    toast('সেভ হয়নি — ইন্টারনেট চেক করে আবার চেষ্টা করুন।');
-  }
+  var f = fb.fns;
+  f.setDoc(f.doc(fb.db, 'userState', key),
+    Object.assign({}, patch, { updatedAt: f.serverTimestamp() }), { merge: true })
+    .catch(function (e) {
+      console.warn('userState সেভ হয়নি:', e);
+      showToast('সেভ হয়নি — ইন্টারনেট চেক করে আবার চেষ্টা করুন।');
+    });
 }
 
-async function requestThumb(card) {
-  const key = String(card.id);
-  userState[key] = { ...(userState[key] || {}), thumbRequest: true };
-  if (!fb || !fb.isOwner) { toast('অনুরোধ জমা হয়নি — সাইন ইন দরকার।'); return; }
-  try {
-    const { doc, setDoc, addDoc, collection, serverTimestamp } = fb.fns;
-    await addDoc(collection(fb.db, 'thumbRequests'), { cardId: key, requestedAt: serverTimestamp(), done: false });
-    await setDoc(doc(fb.db, 'userState', key), { thumbRequest: true, updatedAt: serverTimestamp() }, { merge: true });
-    toast('থাম্বনেইলের অনুরোধ জমা হয়েছে — Mini বানিয়ে বসিয়ে দেবে');
-  } catch (e) {
-    console.warn('thumbRequest জমা হয়নি:', e);
-    toast('অনুরোধ জমা হয়নি — আবার চেষ্টা করুন।');
-  }
+function requestThumb(it) {
+  var key = String(it.id);
+  var merged = {};
+  var cur = userState[key] || {};
+  for (var k in cur) merged[k] = cur[k];
+  merged.thumbRequest = true;
+  userState[key] = merged;
+  if (!fb || !fb.isOwner) { showToast('অনুরোধ জমা হয়নি — সাইন ইন দরকার।'); return Promise.resolve(); }
+  var f = fb.fns;
+  return f.addDoc(f.collection(fb.db, 'thumbRequests'),
+      { cardId: key, requestedAt: f.serverTimestamp(), done: false })
+    .then(function () {
+      return f.setDoc(f.doc(fb.db, 'userState', key),
+        { thumbRequest: true, updatedAt: f.serverTimestamp() }, { merge: true });
+    })
+    .then(function () { showToast('থাম্বনেইলের অনুরোধ জমা হয়েছে — Mini বানিয়ে বসিয়ে দেবে'); })
+    .catch(function (e) {
+      console.warn('thumbRequest জমা হয়নি:', e);
+      showToast('অনুরোধ জমা হয়নি — আবার চেষ্টা করুন।');
+    });
 }
 
-// ---------- Events ----------
-document.addEventListener('click', (e) => {
-  const fav = e.target.closest('[data-fav]');
-  if (fav) {
-    e.stopPropagation();
-    const id = Number(fav.dataset.fav);
-    const card = CARDS.find((c) => c.id === id);
-    if (!fb || !fb.isOwner) { toast(fb && fb.user ? 'শুধু মালিক ★ দিতে পারবেন।' : '★ দিতে আগে Google দিয়ে সাইন ইন করুন।'); return; }
-    saveState(id, { favourite: !stateOf(card).favourite });
-    return;
+var CAT_ORDER = ["টুল", "প্রম্পট", "ফ্রি রিসোর্স", "ব্যবসা", "কনটেন্ট", "AI খবর", "ভিডিও", "ডিজাইন", "কোডিং"];
+      var CATS = {
+        "টুল":          { tagBg: "#dbeafe", tagFg: "#1e4f9c", cover: "#dbe7f7", accent: "#2f6fd0", icon: "tool" },
+        "প্রম্পট":      { tagBg: "#fdebec", tagFg: "#8f2d33", cover: "#f6dfe3", accent: "#c2434e", icon: "prompt" },
+        "ফ্রি রিসোর্স":   { tagBg: "#d9ecdd", tagFg: "#1d5c33", cover: "#dcecdf", accent: "#3d8b57", icon: "book" },
+        "কনটেন্ট":           { tagBg: "#d7f0ee", tagFg: "#14665f", cover: "#d5edeb", accent: "#1f8a80", icon: "creator" },
+        "ব্যবসা": { tagBg: "#fdf0cd", tagFg: "#7a5410", cover: "#f7ecc9", accent: "#b8860b", icon: "income" },
+        "AI খবর":                 { tagBg: "#fde8d8", tagFg: "#8a4b12", cover: "#f7e3cf", accent: "#c96a1e", icon: "news" },
+        "ভিডিও":                 { tagBg: "#ede9fe", tagFg: "#5b21b6", cover: "#ede9fe", accent: "#7c3aed", icon: "video" },
+        "ডিজাইন":                 { tagBg: "#fce7f3", tagFg: "#9d174d", cover: "#fdf2f8", accent: "#db2777", icon: "design" },
+        "কোডিং":                 { tagBg: "#e2e8f0", tagFg: "#1e293b", cover: "#f1f5f9", accent: "#334155", icon: "code" }
+      };
+
+      var ICONS = {
+        prompt:  '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><path d="M8 10h8M8 13.5h5.5"/>',
+        tool:    '<path d="M12 3l1.9 5.3L19.2 10l-5.3 1.9L12 17.2l-1.9-5.3L4.8 10l5.3-1.7z"/><path d="M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
+        book:    '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M9 8h7"/>',
+        news:    '<path d="M4 22h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0V9"/><rect x="10" y="6" width="6" height="4" rx="0.5"/><path d="M10 14h6M10 17.5h6"/>',
+        phone:   '<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18.5h2"/>',
+        income:  '<polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/>',
+        creator: '<rect x="2.5" y="5" width="19" height="14" rx="3"/><polygon points="10.2 9.2 15.2 12 10.2 14.8" fill="currentColor" stroke="none"/>',
+        video:   '<rect x="2" y="6" width="13" height="12" rx="2"/><path d="M15 10.5l7-3.5v10l-7-3.5"/>',
+        design:  '<path d="M12 3l4.5 7.5L12 21l-4.5-10.5z"/><circle cx="12" cy="12" r="1.6"/><path d="M7.5 10.5H16.5"/>',
+        code:    '<polyline points="8 7 3 12 8 17"/><polyline points="16 7 21 12 16 17"/><line x1="13.5" y1="5" x2="10.5" y2="19"/>',
+        sun:     '<path d="M6.5 17a5.5 5.5 0 0 1 11 0"/><path d="M12 5.5V3M4.9 8.9 3.4 7.4M19.1 8.9l1.5-1.5M2.5 20.5h19M6 20.5v-2M18 20.5v-2"/>',
+        tag:     '<path d="M20.6 13.4 12 4.8A2 2 0 0 0 10.6 4.2H5a1 1 0 0 0-1 1v5.6c0 .5.2 1 .6 1.4l8.6 8.6a2 2 0 0 0 2.8 0l4.6-4.6a2 2 0 0 0 0-2.8z"/><circle cx="8" cy="8" r="1.3"/>'
+      };
+
+      function coverSVG(catName) {
+        var c = CATS[catName] || CATS["টুল"];
+        return '' +
+        '<svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" role="presentation" aria-hidden="true">' +
+          '<rect width="400" height="225" fill="' + c.cover + '"/>' +
+          '<circle cx="352" cy="26" r="58" fill="' + c.accent + '" opacity="0.14"/>' +
+          '<circle cx="24" cy="206" r="44" fill="' + c.accent + '" opacity="0.12"/>' +
+          '<circle cx="52" cy="42" r="5" fill="' + c.accent + '" opacity="0.35"/>' +
+          '<circle cx="338" cy="182" r="4" fill="' + c.accent + '" opacity="0.35"/>' +
+          '<rect x="128" y="56" width="144" height="112" rx="16" fill="#ffffff" opacity="0.92"/>' +
+          '<g transform="translate(176,88) scale(2)" fill="none" stroke="' + c.accent + '" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="color:' + c.accent + '">' +
+            ICONS[c.icon] +
+          '</g>' +
+        '</svg>';
+      }
+function mulberry32(a) {
+        return function () {
+          a |= 0; a = (a + 0x6D2B79F5) | 0;
+          var t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      var MAGIC_PALS = [
+        { bg: ["#062a3a", "#0b5563", "#12836f"], glow: "#5eead4", badge: ["#ffffff", "#dcf7ee"], ink: "#0b6e5d" },
+        { bg: ["#431407", "#9a3412", "#f59e0b"], glow: "#fcd34d", badge: ["#fff7ed", "#ffe4c7"], ink: "#b45309" },
+        { bg: ["#4a044e", "#a21caf", "#f472b6"], glow: "#f9a8d4", badge: ["#ffffff", "#fae8ff"], ink: "#a21caf" },
+        { bg: ["#172554", "#1d4ed8", "#38bdf8"], glow: "#7dd3fc", badge: ["#ffffff", "#e0f2fe"], ink: "#1d4ed8" },
+        { bg: ["#052e16", "#166534", "#84cc16"], glow: "#bef264", badge: ["#ffffff", "#ecfccb"], ink: "#3f6212" },
+        { bg: ["#450a0a", "#b91c1c", "#fb7185"], glow: "#fda4af", badge: ["#ffffff", "#ffe4e6"], ink: "#be123c" },
+        { bg: ["#2e1065", "#6d28d9", "#c084fc"], glow: "#d8b4fe", badge: ["#ffffff", "#f3e8ff"], ink: "#7c3aed" },
+        { bg: ["#0f172a", "#155e75", "#22d3ee"], glow: "#67e8f9", badge: ["#ffffff", "#cffafe"], ink: "#0e7490" },
+        { bg: ["#292524", "#92400e", "#fbbf24"], glow: "#fde68a", badge: ["#fffbeb", "#fef3c7"], ink: "#92400e" },
+        { bg: ["#500724", "#be185d", "#fb923c"], glow: "#fdba74", badge: ["#ffffff", "#ffe4e6"], ink: "#be185d" }
+      ];
+      function sparkPath(r) {
+        var q = Math.round(r * 0.16 * 10) / 10;
+        return "M0 " + (-r) + " Q " + q + " " + (-q) + " " + r + " 0 Q " + q + " " + q + " 0 " + r +
+               " Q " + (-q) + " " + q + " " + (-r) + " 0 Q " + (-q) + " " + (-q) + " 0 " + (-r) + " Z";
+      }
+      function magicSVG(it, seed) {
+        var c = CATS[it.cat] || CATS["টুল"];
+        var rnd = mulberry32(((seed % 1000003) * 2654435761) ^ (it.id * 7919 + 101));
+        function R(n) { return Math.round(n * 10) / 10; }
+        var pal = MAGIC_PALS[Math.floor(rnd() * MAGIC_PALS.length)];
+        var uid = "mg" + it.id + "x" + seed;
+        var ang = [30, 115, 140, 65, 160][Math.floor(rnd() * 5)];
+        var gx = R(200 + (rnd() - 0.5) * 250), gy = R(112 + (rnd() - 0.5) * 110), gr = R(120 + rnd() * 90);
+        var patKind = Math.floor(rnd() * 3);
+        var shape = Math.floor(rnd() * 3);
+        var bcx = R(200 + (rnd() - 0.5) * 44), bcy = R(112 + (rnd() - 0.5) * 20), bs = R(118 + rnd() * 18);
+        var half = bs / 2;
+        var deco = "";
+        deco += '<circle cx="' + R(26 + rnd() * 60) + '" cy="' + R(24 + rnd() * 36) + '" r="' + R(15 + rnd() * 22) + '" fill="none" stroke="#ffffff" stroke-opacity="0.30" stroke-width="2"/>';
+        deco += '<circle cx="' + R(374 - rnd() * 60) + '" cy="' + R(201 - rnd() * 36) + '" r="' + R(12 + rnd() * 18) + '" fill="none" stroke="#ffffff" stroke-opacity="0.24" stroke-width="2"/>';
+        for (var i = 0; i < 3; i++) {
+          deco += '<circle cx="' + R(20 + rnd() * 360) + '" cy="' + R(16 + rnd() * 193) + '" r="' + R(2 + rnd() * 2.4) + '" fill="#ffffff" opacity="' + R(0.25 + rnd() * 0.3) + '"/>';
+        }
+        var sparks = "";
+        for (var j = 0; j < 3; j++) {
+          sparks += '<path d="' + sparkPath(R(7 + rnd() * 9)) + '" transform="translate(' + R(36 + rnd() * 328) + ' ' + R(30 + rnd() * 165) + ')" fill="#ffffff" opacity="' + R(0.45 + rnd() * 0.4) + '"/>';
+        }
+        var badgeShape = shape === 1
+          ? '<rect x="' + R(bcx - half) + '" y="' + R(bcy - half) + '" width="' + bs + '" height="' + bs + '" rx="' + R(bs * 0.28) + '" fill="url(#mbd-' + uid + ')"/>'
+          : '<circle cx="' + bcx + '" cy="' + bcy + '" r="' + half + '" fill="url(#mbd-' + uid + ')"/>';
+        var orbit = shape === 2
+          ? '<circle cx="' + bcx + '" cy="' + bcy + '" r="' + R(half + 13) + '" fill="none" stroke="#ffffff" stroke-opacity="0.4" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round"/><circle cx="' + R(bcx + half + 13) + '" cy="' + bcy + '" r="4.5" fill="#ffffff" opacity="0.85"/>'
+          : "";
+        var patDef = "", patRect = "";
+        if (patKind === 0) {
+          patDef = '<pattern id="mpt-' + uid + '" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.9" fill="#ffffff" opacity="0.13"/></pattern>';
+          patRect = '<rect width="400" height="225" fill="url(#mpt-' + uid + ')"/>';
+        } else if (patKind === 1) {
+          patDef = '<pattern id="mpt-' + uid + '" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M0 0H30M0 0V30" fill="none" stroke="#ffffff" stroke-width="1" opacity="0.07"/></pattern>';
+          patRect = '<rect width="400" height="225" fill="url(#mpt-' + uid + ')"/>';
+        }
+        return '<svg viewBox="0 0 400 225" preserveAspectRatio="xMidYMid slice" role="presentation" aria-hidden="true">' +
+          '<defs>' +
+            '<linearGradient id="mbg-' + uid + '" x1="0" y1="0" x2="0" y2="1" gradientTransform="rotate(' + ang + ' 0.5 0.5)">' +
+              '<stop offset="0" stop-color="' + pal.bg[0] + '"/><stop offset="0.55" stop-color="' + pal.bg[1] + '"/><stop offset="1" stop-color="' + pal.bg[2] + '"/>' +
+            '</linearGradient>' +
+            '<radialGradient id="mgl-' + uid + '"><stop offset="0" stop-color="' + pal.glow + '" stop-opacity="0.55"/><stop offset="1" stop-color="' + pal.glow + '" stop-opacity="0"/></radialGradient>' +
+            '<linearGradient id="mbd-' + uid + '" x1="0" y1="0" x2="0.7" y2="1"><stop offset="0" stop-color="' + pal.badge[0] + '"/><stop offset="1" stop-color="' + pal.badge[1] + '"/></linearGradient>' +
+            '<radialGradient id="mvg-' + uid + '" cx="0.5" cy="0.42" r="0.85"><stop offset="0.62" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#000000" stop-opacity="0.20"/></radialGradient>' +
+            '<filter id="msh-' + uid + '" x="-45%" y="-45%" width="190%" height="190%"><feDropShadow dx="0" dy="9" stdDeviation="9" flood-color="#04121a" flood-opacity="0.30"/></filter>' +
+            patDef +
+          '</defs>' +
+          '<rect width="400" height="225" fill="url(#mbg-' + uid + ')"/>' +
+          patRect +
+          '<circle cx="' + gx + '" cy="' + gy + '" r="' + gr + '" fill="url(#mgl-' + uid + ')"/>' +
+          deco + sparks + orbit +
+          '<g filter="url(#msh-' + uid + ')">' + badgeShape +
+            '<ellipse cx="' + bcx + '" cy="' + R(bcy - half * 0.45) + '" rx="' + R(half * 0.62) + '" ry="' + R(half * 0.3) + '" fill="#ffffff" opacity="0.35"/>' +
+          '</g>' +
+          '<g transform="translate(' + bcx + ' ' + bcy + ') scale(' + R(bs * 0.56 / 24) + ') translate(-12 -12)" fill="none" stroke="' + pal.ink + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color:' + pal.ink + '">' + ICONS[c.icon] + '</g>' +
+          '<rect width="400" height="225" fill="url(#mvg-' + uid + ')"/>' +
+        '</svg>';
+      }
+
+      // Thumbnail: while a generated thumbnail is on show for the entry
+      // (the default for every card with no post photo, or the user's
+      // magic choice), the installed AI thumbnail when Mini has made one
+      // for the card, otherwise the drawn magic variation; otherwise the
+      // entry's own post image (it.thumb) when one has been collected,
+      // else the plain category cover.
+      function thumbHTML(it) {
+        // Website cover model (Firestore userState): the owner's cover
+        // choice wins — coverChoice "original" shows the post photo,
+        // otherwise the installed AI thumbnail at thumbIndex when the
+        // card has one, else the post photo; a card with no image at
+        // all falls back to the plain category cover.
+        var st = stateOf(it);
+        var src = "";
+        if (st.coverChoice !== "original" && it.aiThumbs && it.aiThumbs.length) {
+          src = it.aiThumbs[Math.min(st.thumbIndex, it.aiThumbs.length - 1)];
+        } else if (it.thumb) {
+          src = it.thumb;
+        }
+        if (src) return '<span class="thumb-wrap"><img class="framed" data-fid="' + it.id + '" src="' + esc(src) + '" alt="' + esc(it.title) + '" loading="lazy" draggable="false"></span>';
+        return coverSVG(it.cat);
+      }
+
+      // Detail content box: only the kind each entry actually needs —
+      // "নির্দেশনা", "প্রম্পট" or "ধাপ" — with the entry's own text, verbatim.
+      function boxText(it) { return it.boxText || it.prompt || ""; }
+      function boxLabel(it) { return it.boxLabel || "নির্দেশনা"; }
+
+      // ---------- The standard detail layout (notes 1–5) ----------
+      // The user's detail-view rules (note 1: a coloured Prompt
+      // button instead of the prompt box, beside the existing কপি /
+      // উদাহরণ buttons; note 2: করণীয় as a full-width green band with
+      // the মূল শিক্ষা label font, and no separate "কপি করুন" button
+      // under the lesson; note 3: the "Mini-কে বলুন" line's + toggle
+      // for the hint + conversation, the input row always visible;
+      // note 4: the roadmap in the fixed Option-1 scheme — neutral
+      // light-grey band, white chips, black text, same on every card;
+      // note 5: NO box-level "কপি করুন" button under the detail box,
+      // above "Mini-কে বলুন", on any card — the button is removed
+      // from the sheet entirely; only the per-prompt কপি buttons
+      // stay). These rules began as a preview on four cards (id 66 —
+      // Mental Imagery, his reference card; id 70 — আলাদিনের চেরাগ;
+      // id 6 — ব্র্যান্ড পোস্টার; id 68 — OpenAI SEO খবর) and on
+      // 2026-11-29 the user approved that format and ordered it
+      // applied to EVERY card as the standard, so isPreview() is now
+      // true for every item and every "preview" rule below is the
+      // library-wide format.
+      var PREVIEW_IDS = { 6: 1, 66: 1, 68: 1, 70: 1 };
+      function isPreview(it) { return !!it; }
+
+      // ---------- Clickable links in detail text ----------
+      // Site/tool names whose official address is known — the name itself
+      // becomes a link. Names not listed here are never linked (no guesses).
+      var SITE_LINKS = [
+        ["Google AI Studio", "https://aistudio.google.com"],
+        ["Google Flow", "https://labs.google/fx/tools/flow"],
+        ["Dreamina Seedance", "https://dreamina.capcut.com"],
+        ["Claude Cowork", "https://claude.ai"],
+        ["Opus Agent", "https://opus.pro/agent"],
+        ["Best Free AI Websites", "https://bestfreeaiwebsites.com"],
+        ["GetMocha", "https://getmocha.com"],
+        ["Gamma", "https://gamma.app"],
+        ["Cursor AI", "https://cursor.sh"],
+        ["Windsurf AI", "https://windsurf.ai"],
+        ["Moltbook", "https://moltbook.com"],
+        ["Bachelorsportal", "https://bachelorsportal.com"],
+        ["Mastersportal", "https://mastersportal.com"],
+        ["TopUniversities", "https://topuniversities.com"],
+        ["Pacdora", "https://pacdora.com"],
+        ["ManyChat", "https://manychat.com"],
+        ["Notion", "https://notion.so"],
+        ["Zapier", "https://zapier.com"],
+        ["yt-dlp", "https://github.com/yt-dlp/yt-dlp"],
+        ["Ollama", "https://ollama.com"],
+        ["Fooocus", "https://github.com/lllyasviel/Fooocus"],
+        ["Whisper", "https://github.com/openai/whisper"],
+        ["Plausible", "https://plausible.io"],
+        ["AppFlowy", "https://appflowy.io"],
+        ["Penpot", "https://penpot.app"],
+        ["n8n", "https://n8n.io"],
+        ["Cal.com", "https://cal.com"],
+        ["Bitwarden", "https://bitwarden.com"],
+        ["GitHub", "https://github.com"],
+        ["BanglaCodes", "https://banglacodes.com"],
+        ["Google Photos", "https://photos.google.com"],
+        ["Google Docs", "https://docs.google.com"],
+        ["Google Drive", "https://drive.google.com"],
+        ["Drive", "https://drive.google.com"],
+        ["Gmail", "https://mail.google.com"],
+        ["Meta Business Suite", "https://business.facebook.com"],
+        ["Ad Library", "https://www.facebook.com/ads/library"],
+        ["Microsoft Learn", "https://learn.microsoft.com"],
+        ["Cisco Skills for All", "https://skillsforall.com"],
+        ["CS50", "https://cs50.harvard.edu"],
+        ["Kaggle Learn", "https://www.kaggle.com/learn"],
+        ["MIT OpenCourseWare", "https://ocw.mit.edu"],
+        ["OpenStax", "https://openstax.org"],
+        ["NotebookLM", "https://notebooklm.google.com"],
+        ["Research Rabbit", "https://www.researchrabbit.ai"],
+        ["SciSpace", "https://scispace.com"],
+        ["Connected Papers", "https://www.connectedpapers.com"],
+        ["Elicit", "https://elicit.com"],
+        ["Claude AI", "https://claude.ai"],
+        ["Perplexity AI", "https://www.perplexity.ai"],
+        ["Litmaps", "https://www.litmaps.com"],
+        ["Scite", "https://scite.ai"],
+        ["QuillBot", "https://quillbot.com"],
+        ["Grammarly", "https://www.grammarly.com"],
+        ["Wordtune", "https://www.wordtune.com"],
+        ["Overleaf", "https://www.overleaf.com"],
+        ["ChatPDF", "https://www.chatpdf.com"],
+        ["Humata", "https://www.humata.ai"],
+        ["Zotero", "https://www.zotero.org"],
+        ["Mendeley", "https://www.mendeley.com"],
+        ["EndNote", "https://endnote.com"],
+        ["Jamovi", "https://www.jamovi.org"],
+        ["Julius AI", "https://julius.ai"],
+        ["R Project", "https://www.r-project.org"],
+        ["Turnitin", "https://www.turnitin.com"],
+        ["DupliChecker", "https://www.duplichecker.com"],
+        ["HyperFrames", "https://github.com/heygen-com/hyperframes"],
+        ["Remotion Skills", "https://github.com/remotion-dev/skills"],
+        ["Claude Animated Shorts", "https://github.com/mromidev/claude-animated-shorts"],
+        ["Cinematic Director", "https://github.com/wuwangzhang1216/DirectorSKILL"],
+        ["Drama Skills", "https://github.com/zenstory-ai/drama-skills"],
+        ["Seedance Storyboard", "https://github.com/liangdabiao/Seedance2-Storyboard-Generator"],
+        ["PixelFX", "https://github.com/patch-gg/pixelfx"],
+        ["Shader Skills", "https://github.com/gokayfem/shader-skills"],
+        ["WebGPU Skill", "https://github.com/dgreenheck/webgpu-claude-skill"],
+        ["ComfyUI MCP", "https://github.com/artokun/comfyui-mcp"],
+        ["ElevenLabs Skills", "https://github.com/elevenlabs/skills"],
+        ["AI Music Skills", "https://github.com/bitwize-music-studio/claude-ai-music-skills"],
+        ["Adobe Stock", "https://stock.adobe.com"],
+        ["Shutterstock", "https://www.shutterstock.com"],
+        ["Freepik", "https://www.freepik.com"],
+        ["Amazon KDP", "https://kdp.amazon.com"],
+        ["Google AdSense", "https://adsense.google.com"],
+        ["AdMob", "https://admob.google.com"],
+        ["ChatGPT", "https://chatgpt.com"],
+        ["Gemini", "https://gemini.google.com"],
+        ["Claude", "https://claude.ai"],
+        ["Canva", "https://www.canva.com"],
+        ["Photopea", "https://www.photopea.com"],
+        ["Fiverr", "https://www.fiverr.com"],
+        ["Upwork", "https://www.upwork.com"],
+        ["Freelancer", "https://www.freelancer.com"],
+        ["LinkedIn", "https://www.linkedin.com"],
+        ["YouTube", "https://www.youtube.com"],
+        ["Facebook", "https://www.facebook.com"],
+        ["7movies.ws", "https://7movies.ws"],
+        ["atlantic.bz", "https://atlantic.bz"],
+        ["flystream.net", "https://flystream.net"],
+        ["v6.olamovies.mov", "https://v6.olamovies.mov"],
+        ["a.111477.xyz", "https://a.111477.xyz"],
+        ["scloudx.pro", "https://scloudx.pro"],
+        ["modlist.in", "https://modlist.in"],
+        ["cobalt.tools", "https://cobalt.tools"],
+        ["remove.bg", "https://remove.bg"],
+        ["cleanup.pictures", "https://cleanup.pictures"],
+        ["libgen.li", "https://libgen.li"],
+        ["sci-hub.al", "https://sci-hub.al"],
+        ["archive.ph", "https://archive.ph"],
+        ["carbon.now.sh", "https://carbon.now.sh"],
+        ["ray.so", "https://ray.so"],
+        ["summarize.tech", "https://summarize.tech"],
+        ["radio.garden", "https://radio.garden"]
+      ];
+      // Creator-skills card repos: direct repo addresses not confirmed, so
+      // these link to a GitHub repository search for the name instead.
+      var REPO_SEARCH = ["hyperframes", "OpenMontage", "video-shotcraft", "remotion skills", "claude-animated-shorts", "Proton", "anime"];
+      function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+      var LINKIFY_RE = (function () {
+        var parts = [
+          "https?:\\/\\/[^\\s<>\"']+",
+          "www\\.[^\\s<>\"']+",
+          "(?:[a-zA-Z0-9-]+\\.)+(?:com|io|app|net|org|dev|ai|co|me|gg|tv|bd)\\b(?:\\/[^\\s<>\"']*)?"
+        ];
+        SITE_LINKS.forEach(function (p) { parts.push(escRe(p[0])); });
+        REPO_SEARCH.forEach(function (n) { parts.push(escRe(n)); });
+        return new RegExp("(" + parts.join("|") + ")", "g");
+      })();
+      function linkHref(m) {
+        if (/^https?:\/\//i.test(m)) return m;
+        if (/^www\./i.test(m)) return "https://" + m;
+        for (var i = 0; i < SITE_LINKS.length; i++) if (SITE_LINKS[i][0] === m) return SITE_LINKS[i][1];
+        if (REPO_SEARCH.indexOf(m) !== -1) return "https://github.com/search?q=" + encodeURIComponent(m) + "&type=repositories";
+        return "https://" + m;
+      }
+      // Wraps URLs, bare domains and known site names in <a target="_blank">
+      // inside an element's text nodes. Display-only: the stored text (and
+      // what the copy buttons copy) is untouched. Skips existing links,
+      // buttons and the literal copy-paste prompt blocks (.step-prompt).
+      function linkifyEl(root) {
+        if (!root || !document.createTreeWalker) return;
+        var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+          acceptNode: function (n) {
+            if (!n.nodeValue || !n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+            var p = n.parentNode;
+            if (p && p.closest && p.closest("a, button, .step-prompt")) return NodeFilter.FILTER_REJECT;
+            return NodeFilter.FILTER_ACCEPT;
+          }
+        });
+        var nodes = [];
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+        nodes.forEach(function (node) {
+          var text = node.nodeValue;
+          LINKIFY_RE.lastIndex = 0;
+          if (!LINKIFY_RE.test(text)) return;
+          LINKIFY_RE.lastIndex = 0;
+          var frag = document.createDocumentFragment();
+          var last = 0, m;
+          while ((m = LINKIFY_RE.exec(text)) !== null) {
+            if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+            var a = document.createElement("a");
+            a.href = linkHref(m[0]);
+            a.target = "_blank";
+            a.rel = "noopener";
+            a.textContent = m[0];
+            frag.appendChild(a);
+            last = m.index + m[0].length;
+          }
+          if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+          if (node.parentNode) node.parentNode.replaceChild(frag, node);
+        });
+      }
+
+      // ---------- Rich-box sanitizer ----------
+      // boxHTML strings are built from third-party post content, so they are
+      // never trusted as markup: only the formatting tags/classes the steps
+      // box CSS defines survive; every other tag is unwrapped (script/style
+      // dropped whole) and every other attribute is stripped.
+      var RICH_TAGS = { P: 1, DIV: 1, UL: 1, LI: 1, H4: 1, SPAN: 1, STRONG: 1, EM: 1, BR: 1 };
+      var RICH_DROP = { SCRIPT: 1, STYLE: 1, IFRAME: 1, OBJECT: 1, EMBED: 1, LINK: 1, META: 1, IMG: 1, SVG: 1, FORM: 1, INPUT: 1, BUTTON: 1, TEXTAREA: 1, SELECT: 1, A: 1 };
+      var RICH_CLASSES = {};
+      ["steps-intro", "step-sec", "step-list", "chk", "steps-lesson", "lesson-label", "lesson-text", "steps-final", "roadmap", "rm-label", "rm-flow", "rm-chip", "rm-arrow", "step-act", "act-check", "step-prompt"].forEach(function (c) { RICH_CLASSES[c] = 1; });
+      function sanitizeRich(html) {
+        var tpl = document.createElement("template");
+        tpl.innerHTML = String(html == null ? "" : html);
+        var els = tpl.content.querySelectorAll("*");
+        for (var i = els.length - 1; i >= 0; i--) {
+          var el = els[i];
+          if (RICH_DROP[el.tagName]) { el.remove(); continue; }
+          if (!RICH_TAGS[el.tagName]) {
+            while (el.firstChild) el.parentNode.insertBefore(el.firstChild, el);
+            el.remove();
+            continue;
+          }
+          var keepClass = "";
+          if (el.getAttribute("class")) {
+            keepClass = el.getAttribute("class").split(/\s+/).filter(function (c) { return RICH_CLASSES[c]; }).join(" ");
+          }
+          var keepHidden = el.getAttribute("aria-hidden") === "true";
+          var keepStyle = /^\s*margin\s*:\s*0\s*;?\s*$/.test(el.getAttribute("style") || "");
+          for (var j = el.attributes.length - 1; j >= 0; j--) el.removeAttribute(el.attributes[j].name);
+          if (keepClass) el.setAttribute("class", keepClass);
+          if (keepHidden) el.setAttribute("aria-hidden", "true");
+          if (keepStyle) el.setAttribute("style", "margin:0");
+        }
+        return tpl.innerHTML;
+      }
+var BN = "০১২৩৪৫৬৭৮৯";
+      function bnNum(n) { return String(n).replace(/[0-9]/g, function (d) { return BN[+d]; }); }
+      function statusClass(s) { return s === "নতুন" ? "st-new" : (s === "পরে দেখব" ? "st-later" : "st-used"); }
+      function tagStyle(cat) {
+        var c = CATS[cat];
+        return c ? ' style="background:' + c.tagBg + ';color:' + c.tagFg + '"' : "";
+      }
+      function esc(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+      function srcName(it) { return SOURCES[it.src].name; }
+      // Footer date text for a card: "সময় · তারিখ" when the collected
+      // data carries a post time for this entry (it.timeLabel, or
+      // it.time as a fallback), otherwise just the date. A time is
+      // never invented — entries without one keep the date alone.
+      function dateTimeLabel(it) {
+        var t = it.timeLabel || it.time;
+        return t ? t + " · " + it.dateLabel : it.dateLabel;
+      }
+      // Tag-matched colour for one card's TIME text only, in two
+      // theme versions: the light theme takes the category tag's
+      // TEXT colour (CATS tagFg) as --tc, the dark theme takes the
+      // tag's BACKGROUND colour (CATS tagBg) as --tc-dark (see the
+      // .card-time / .tmatch rules). Any place a card's time is
+      // rendered uses this, so a time added to any future card
+      // automatically matches that card's tag. Dates never use
+      // this — they keep the plain default colour, like the
+      // profile name.
+      function timeStyle(cat) {
+        var c = CATS[cat];
+        return c ? ' style="--tc:' + c.tagFg + ';--tc-dark:' + c.tagBg + '"' : "";
+      }
+      // ---------- State ----------
+      var state = { cat: "সব", status: "নতুন", view: "gallery", favOnly: false };
+      var favs = {};
+
+      // ---------- User changes saved in the browser (survive reload) ----------
+      var STATUSES = ["নতুন", "পরে দেখব", "দেখা শেষ"];
+      // Migration: the third status was renamed from "ব্যবহার করেছি" to
+      // "দেখা শেষ" — any pick saved under the old label still counts.
+      function normStatus(s) { return s === "ব্যবহার করেছি" ? "দেখা শেষ" : s; }
+
+      // Status changes: the default comes from the card data; the
+      // owner's own picks live in Firestore userState and are synced
+      // onto the items after sign-in (syncItemsFromState below).
+      ITEMS.forEach(function (it) {
+        if (STATUSES.indexOf(it.status) === -1) it.status = "নতুন";
+      });
+      function setStatus(it, s) {
+        if (STATUSES.indexOf(s) === -1) return;
+        if (!guardEdit()) return;
+        it.status = s;
+        persistState(it.id, { status: s });
+      }
+
+      // Favourites (★): the owner's picks live in Firestore userState
+      // (favourite) and are synced into the favs map after sign-in;
+      // toggling a star writes through persistState.
+      function setFav(id, on) {
+        if (on) { favs[id] = true; } else { delete favs[id]; }
+        persistState(id, { favourite: !!on });
+      }
+      function favTotal() {
+        return ITEMS.filter(function (it) { return favs[it.id]; }).length;
+      }
+
+      // User-written examples: the owner's own example lives in
+      // Firestore userState (myExample). The card's built-in example
+      // stays untouched underneath (it.origExample), so clearing the
+      // text brings the original back — the artifact's rule.
+      ITEMS.forEach(function (it) {
+        it.origExample = it.example || "";
+        var own = stateOf(it).myExample;
+        if (own) it.example = own;
+      });
+      function saveExampleFor(it, text) {
+        if (!guardEdit()) return;
+        if (text) { it.example = text; }
+        else { it.example = it.origExample || undefined; }
+        persistState(it.id, { myExample: text || "" });
+      }
+
+      // ---------- Stores for prompt tools + Mini chat (same localStorage pattern) ----------
+      function loadStore(key) {
+        try {
+          var raw = window.localStorage.getItem(key);
+          var v = raw ? JSON.parse(raw) : null;
+          return (v && typeof v === "object") ? v : {};
+        } catch (e) { return {}; }
+      }
+      function saveStore(key, obj) {
+        try { window.localStorage.setItem(key, JSON.stringify(obj)); } catch (e) {}
+      }
+      // ---------- Thumbnail framing ----------
+      // A real post image can be reframed in the detail sheet: drag to pan,
+      // pinch or mouse-wheel to zoom (no buttons). The framing — { z, fx, fy },
+      // zoom factor and focal point as fractions — is stored per entry like
+      // the other per-card stores, and the gallery card shows the same framing.
+      var frameStore = loadStore("library-frames-v1");
+      function clampNum(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+      function frameFor(it) {
+        var f = it ? frameStore[it.id] : null;
+        if (f && isFinite(f.z) && isFinite(f.fx) && isFinite(f.fy)) {
+          return { z: clampNum(+f.z, 1, 4), fx: clampNum(+f.fx, 0, 1), fy: clampNum(+f.fy, 0, 1) };
+        }
+        return { z: 1, fx: 0.5, fy: 0.5 };
+      }
+      function saveFrameFor(it, fr) {
+        if (fr.z === 1 && Math.abs(fr.fx - 0.5) < 0.001 && Math.abs(fr.fy - 0.5) < 0.001) delete frameStore[it.id];
+        else frameStore[it.id] = { z: Math.round(fr.z * 1000) / 1000, fx: Math.round(fr.fx * 1000) / 1000, fy: Math.round(fr.fy * 1000) / 1000 };
+        saveStore("library-frames-v1", frameStore);
+      }
+      // Cover geometry: an image's base size as % of the 16:9 wrapper before
+      // zoom, from its own aspect ratio.
+      function frameGeom(el) {
+        // Generated magic art is exactly 16:9, so it needs no cover crop.
+        if (el.tagName !== "IMG") return { bw: 100, bh: 100 };
+        var A = el.naturalWidth / el.naturalHeight, C = 16 / 9;
+        if (A > C) return { bw: 100 * A / C, bh: 100 };
+        return { bw: 100, bh: 100 * C / A };
+      }
+      function applyFrame(el, fr) {
+        if (el.tagName === "IMG" && (!el.naturalWidth || !el.naturalHeight)) return;
+        if (!fr) {
+          var it = ITEMS.filter(function (x) { return x.id === +el.getAttribute("data-fid"); })[0];
+          if (!it) return;
+          fr = frameFor(it);
+        }
+        var g = frameGeom(el);
+        var w = g.bw * fr.z, h = g.bh * fr.z;
+        el.style.width = w + "%";
+        el.style.height = h + "%";
+        el.style.left = (-(w - 100) * fr.fx) + "%";
+        el.style.top = (-(h - 100) * fr.fy) + "%";
+      }
+      function applyAllFrames(root) {
+        Array.prototype.forEach.call((root || document).querySelectorAll(".framed"), function (el) {
+          if (el.tagName !== "IMG" || (el.complete && el.naturalWidth)) applyFrame(el);
+        });
+      }
+      // Framed images finish loading after each render; catch each as it lands.
+      document.addEventListener("load", function (e) {
+        var t = e.target;
+        if (t && t.tagName === "IMG" && t.classList && t.classList.contains("framed")) applyFrame(t);
+      }, true);
+      // On-demand example requests, per prompt: key = "<itemId>:p<index>" or "<itemId>:box"
+      var exampleRequests = loadStore("library-example-requests-v1");
+      // Which built examples are currently shown (toggle state), same key shape
+      var exampleShown = loadStore("library-example-shown-v1");
+      // Per-card Mini chat history: { itemId: [ { from: "me"|"mini", text } ] }
+      var chatStore = loadStore("library-chat-v1");
+      // Chat requests the page could not apply itself, kept per card for Mini
+      var pendingStore = loadStore("library-pending-v1");
+      // Title / summary changes applied from the chat
+      var overrides = loadStore("library-overrides-v1");
+      ITEMS.forEach(function (it) {
+        it.origTitle = it.title;
+        it.origSummary = it.summary;
+        var o = overrides[it.id];
+        if (o) {
+          if (o.title) it.title = o.title;
+          if (o.summary) it.summary = o.summary;
+        }
+      });
+
+      var chipsEl = document.getElementById("chips");
+      var galleryEl = document.getElementById("galleryView");
+      var boardEl = document.getElementById("boardView");
+      var emptyEl = document.getElementById("emptyState");
+      var favBtn = document.getElementById("favFilterBtn");
+
+      function buildChips() {
+        var counts = {};
+        ITEMS.forEach(function (it) { counts[it.cat] = (counts[it.cat] || 0) + 1; });
+        var cats = ["সব"].concat(CAT_ORDER);
+        chipsEl.innerHTML = cats.map(function (c) {
+          var n = c === "সব" ? ITEMS.length : (counts[c] || 0);
+          var pressed = state.cat === c ? "true" : "false";
+          return '<button type="button" class="chip" data-cat="' + esc(c) + '" aria-pressed="' + pressed + '">' +
+                 esc(c) + '<span class="n">' + bnNum(n) + '</span></button>';
+        }).join("");
+        Array.prototype.forEach.call(chipsEl.querySelectorAll(".chip"), function (btn) {
+          btn.addEventListener("click", function () {
+            state.cat = btn.getAttribute("data-cat");
+            buildChips();
+            render();
+          });
+        });
+      }
+
+      function filtered(skipStatus) {
+        var list = ITEMS.filter(function (it) {
+          if (state.cat !== "সব" && it.cat !== state.cat) return false;
+          if (!skipStatus && state.status !== "all" && it.status !== state.status) return false;
+          if (state.favOnly && !favs[it.id]) return false;
+          return true;
+        });
+        // Fixed order: date, newest first (no sort control in the UI);
+        // within one date the newest entry (highest id) comes first.
+        list.sort(function (a, b) {
+          if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+          return b.id - a.id;
+        });
+        return list;
+      }
+
+      // The card's time as a .card-time span (tag-matched colour via
+      // timeStyle), or an empty string when the card has no known
+      // time — a time is never invented. The time is always preceded
+      // by the word "সংগৃহীত" (the user collected the post at that
+      // time), in the same span so it carries the same colour.
+      function cardTimeSpan(it) {
+        var t = it.timeLabel || it.time || "";
+        return t ? '<span class="card-time"' + timeStyle(it.cat) + '>সংগৃহীত ' + esc(t) + '</span>' : '';
+      }
+
+      // The card face's whole meta block: the tag/status row plus the
+      // footer line. (The detail sheet no longer repeats this block —
+      // its tag and time sit at the very top of the sheet and its own
+      // meta line below the main text is built by sheetMetaHTML below.)
+      // Every card uses the same layout. The tag/status row carries
+      // the tag and the status on the left and, when the card has a
+      // known post time, the time at the far right end of that same
+      // line (in the tag's colour, via .card-time). Below it, the
+      // footer line has the profile name on the left and the date at
+      // the right end — the time never drops onto the name/date line.
+      // Cards with no known time show just the tag/status row as-is
+      // and the same name/date footer line.
+      function cardMetaHTML(it) {
+        var metaRow =
+            '<div class="meta">' +
+              '<span class="tag"' + tagStyle(it.cat) + '>' + esc(it.cat) + '</span>' +
+              '<span class="status ' + statusClass(it.status) + '">' + esc(it.status) + '</span>' +
+              cardTimeSpan(it) +
+            '</div>';
+        var footRow =
+            '<div class="meta meta-foot">' +
+              '<span class="src src-left">' + esc(srcName(it)) + '</span>' +
+              '<span class="date date-right">' + esc(it.dateLabel) + '</span>' +
+            '</div>';
+        return metaRow + footRow;
+      }
+
+      // The detail sheet's meta line: one line only — profile name
+      // on the left, date on the right. It is rendered directly
+      // under the summary text that follows the title, above the
+      // props rows. No tag, no time and no status badge here: the
+      // tag and time sit together at the very top of the sheet (see
+      // the close-row in openSheet), and the status lives in the
+      // props row below it.
+      function sheetMetaHTML(it) {
+        return '<div class="meta meta-foot">' +
+          '<span class="src src-left">' + esc(srcName(it)) + '</span>' +
+          '<span class="date date-right">' + esc(it.dateLabel) + '</span>' +
+        '</div>';
+      }
+
+      function cardHTML(it) {
+        var favOn = favs[it.id] ? " on" : "";
+        var favLabel = favs[it.id] ? "পছন্দ থেকে সরান" : "পছন্দে যোগ করুন";
+        return '<article class="card" data-id="' + it.id + '" tabindex="0" role="button" aria-label="' + esc(it.title) + ' — বিস্তারিত দেখুন">' +
+          '<div class="thumb">' + thumbHTML(it) +
+            '<button type="button" class="fav' + favOn + '" data-fav="' + it.id + '" aria-label="' + favLabel + '" aria-pressed="' + (favs[it.id] ? "true" : "false") + '">★</button>' +
+          '</div>' +
+          '<div class="body">' +
+            '<h3>' + esc(it.title) + '</h3>' +
+            '<p class="sum">' + esc(it.summary) + '</p>' +
+            cardMetaHTML(it) +
+          '</div>' +
+        '</article>';
+      }
+
+      function render() {
+        // Only gallery and board remain; any stale saved "table" view falls back to gallery.
+        if (state.view !== "gallery" && state.view !== "board") state.view = "gallery";
+        var list = filtered();
+        favBtn.setAttribute("aria-pressed", state.favOnly ? "true" : "false");
+
+        galleryEl.innerHTML = list.map(cardHTML).join("");
+        Array.prototype.forEach.call(galleryEl.querySelectorAll(".card"), function (card) {
+          card.addEventListener("click", function (e) {
+            if (e.target.closest("[data-fav]")) return;
+            openSheet(+card.getAttribute("data-id"));
+          });
+          card.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSheet(+card.getAttribute("data-id")); }
+          });
+        });
+        Array.prototype.forEach.call(galleryEl.querySelectorAll("[data-fav]"), function (btn) {
+          btn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            var id = +btn.getAttribute("data-fav");
+            if (!canEdit()) { toastEditBlocked(); return; }
+            var on = !favs[id];
+            setFav(id, on);
+            // Update the star in place instead of re-rendering the
+            // whole grid: rebuilding every card on each toggle made
+            // the grid flicker/jolt and could shift layout. Only the
+            // glyph colour changes, instantly, with no animation.
+            // The one case that still needs a re-render is removing
+            // a card while the favourites-only filter is on.
+            if (state.favOnly && !on) { render(); return; }
+            btn.classList.toggle("on", on);
+            btn.setAttribute("aria-pressed", on ? "true" : "false");
+            btn.setAttribute("aria-label", on ? "পছন্দ থেকে সরান" : "পছন্দে যোগ করুন");
+          });
+        });
+        applyAllFrames(galleryEl);
+
+        // Board columns are grouped by status. Column counts are
+        // always the real counts — computed WITHOUT the status
+        // filter (category and ★ filters still apply). Cards are
+        // listed only in the column the status filter selects (or in
+        // every column when the filter is "সব"); the other columns
+        // show just their header with the real count.
+        var boardList = filtered(true);
+        var cols = ["নতুন", "পরে দেখব", "দেখা শেষ"];
+        boardEl.innerHTML = cols.map(function (st) {
+          var inCol = boardList.filter(function (it) { return it.status === st; });
+          var showCards = state.status === "all" || state.status === st;
+          var cards = "";
+          if (showCards) {
+            cards = inCol.length ? inCol.map(function (it) {
+              return '<button type="button" class="mini" data-id="' + it.id + '">' +
+                '<span class="t">' + esc(it.title) + '</span>' +
+                '<span class="tagrow"><span class="tag"' + tagStyle(it.cat) + '>' + esc(it.cat) + '</span>' + cardTimeSpan(it) + '</span>' +
+                '<span class="d"><span>' + esc(srcName(it)) + '</span><span>' + esc(it.dateLabel) + '</span></span>' +
+              '</button>';
+            }).join("") : '<p class="empty-note">এই কলামে কিছু নেই</p>';
+          }
+          return '<div class="col"><h4><span class="status ' + statusClass(st) + '">' + st + '</span> ' + bnNum(inCol.length) + 'টা</h4>' + cards + '</div>';
+        }).join("");
+        Array.prototype.forEach.call(boardEl.querySelectorAll(".mini"), function (b) {
+          b.addEventListener("click", function () { openSheet(+b.getAttribute("data-id")); });
+        });
+
+        galleryEl.hidden = state.view !== "gallery";
+        boardEl.hidden = state.view !== "board";
+        // The empty note reflects the view on screen: the board can
+        // still hold cards when the gallery's status filter matches
+        // none, so it must not claim "nothing matched" then.
+        emptyEl.hidden = (state.view === "board" ? boardList.length : list.length) !== 0;
+      }
+
+      // ---------- Scroll lock ----------
+      // While the menu or the detail sheet is open, the page behind it
+      // must not scroll. Setting overflow:hidden on the body alone does
+      // not stop touch scrolling on mobile browsers/webviews, so
+      // lockScroll also pins the body with position:fixed at the
+      // current scroll offset (the .scroll-locked CSS above) and
+      // unlockScroll restores the exact scroll position afterwards.
+      // A counter keeps the lock correct if both overlays were ever
+      // open at once: the page unlocks only when the last one closes.
+      var scrollLockCount = 0;
+      var scrollLockY = 0;
+      function lockScroll() {
+        if (scrollLockCount === 0) {
+          scrollLockY = window.scrollY || window.pageYOffset || 0;
+          document.documentElement.classList.add("scroll-locked");
+          document.body.classList.add("scroll-locked");
+          document.body.style.top = "-" + scrollLockY + "px";
+        }
+        scrollLockCount++;
+      }
+      function unlockScroll() {
+        if (scrollLockCount === 0) return;
+        scrollLockCount--;
+        if (scrollLockCount > 0) return;
+        document.documentElement.classList.remove("scroll-locked");
+        document.body.classList.remove("scroll-locked");
+        document.body.style.top = "";
+        window.scrollTo(0, scrollLockY);
+        lastScrollY = scrollLockY;
+      }
+
+      // ---------- Detail sheet ----------
+      var overlay = document.getElementById("overlay");
+      var currentItem = null;
+      // No overlay button sits on the detail thumbnail any more: the
+      // magic button is gone (Mini now makes every card's AI thumbnail
+      // itself and installs it as the default), and there is no restore
+      // button either — the thumbnail area carries no buttons at all.
+      // The request note under the thumbnail shows only while a request is
+      // pending for the open card: once an AI thumbnail is installed for
+      // the card, the note never shows for it.
+      function syncAiThumbNote() {
+        var note = document.getElementById("sheetAiNote");
+        if (!note) return;
+        note.hidden = !(currentItem && isAiThumbRequested(currentItem) && !hasAiThumb(currentItem));
+      }
+      function renderSheetThumb() {
+        var host = document.getElementById("sheetThumb");
+        if (!currentItem) { host.innerHTML = ""; syncAiThumbNote(); return; }
+        // Just the thumbnail itself — no overlay button is added on top
+        // of it. The installed AI thumbnail stays the default view.
+        host.innerHTML = thumbHTML(currentItem);
+        applyAllFrames(host);
+        syncAiThumbNote();
+      }
+      function openSheet(id) {
+        var it = ITEMS.filter(function (x) { return x.id === id; })[0];
+        if (!it) return;
+        currentItem = it;
+        renderSheetThumb();
+        document.getElementById("sheetTitle").textContent = it.title;
+        linkifyEl(document.getElementById("sheetTitle"));
+        document.getElementById("sheetSummary").textContent = it.summary;
+        linkifyEl(document.getElementById("sheetSummary"));
+        // The meta line (sheetMetaHTML): the #sheetMeta element sits
+        // directly under the summary text that follows the title —
+        // profile name on the left, date on the right, no tag, time
+        // or status badge on this line. The tag and the time sit
+        // together at the very top of the sheet (the close-row,
+        // filled in below), and the date lives only on this line.
+        document.getElementById("sheetMeta").innerHTML = sheetMetaHTML(it);
+        var s = SOURCES[it.src];
+        var postUrl = it.postUrl || s.url;
+        // The "সোর্স" link sits on the detail header line directly
+        // above the detail content block (under the অবস্থা row):
+        // "বিস্তারিত" on the left of that line, "সোর্স" at its
+        // right end; it opens this card's post.
+        document.getElementById("sheetSourceLink").href = postUrl;
+        var catTagEl = document.getElementById("sheetCatTag");
+        catTagEl.textContent = it.cat;
+        var catStyle = CATS[it.cat];
+        if (catStyle) { catTagEl.style.background = catStyle.tagBg; catTagEl.style.color = catStyle.tagFg; } else { catTagEl.style.background = ""; catTagEl.style.color = ""; }
+        // The time sits right beside the category tag at the top of
+        // the sheet, coloured from the tag itself (the --tc rule, as
+        // everywhere a card's time shows). Cards with no known time
+        // show the tag alone.
+        var timeEl = document.getElementById("sheetTime");
+        var timeText = it.timeLabel || it.time || "";
+        if (timeText) {
+          timeEl.textContent = "সংগৃহীত " + timeText;
+          if (catStyle) { timeEl.style.setProperty("--tc", catStyle.tagFg); timeEl.style.setProperty("--tc-dark", catStyle.tagBg); }
+          else { timeEl.style.removeProperty("--tc"); timeEl.style.removeProperty("--tc-dark"); }
+          timeEl.hidden = false;
+        } else {
+          timeEl.textContent = "";
+          timeEl.hidden = true;
+        }
+        syncStatusPicker();
+        var pw = document.getElementById("sheetPromptWrap");
+        var bt = boxText(it);
+        if (bt) {
+          pw.hidden = false;
+          var bl = boxLabel(it);
+          var boxLabelEl = document.getElementById("sheetBoxLabel");
+          boxLabelEl.textContent = bl;
+          // The user's rule (2026-11-29, after opening cards and seeing
+          // "প্রম্পট" on one and "তালিকা" on another): under the
+          // "বিস্তারিত / সোর্স" header line there is NO extra label
+          // text at all — the content box starts directly below that
+          // line. So the block's own label (প্রম্পট, তালিকা, নির্দেশনা,
+          // ধাপ, বিস্তারিত, …) is hidden on EVERY card, the preview
+          // cards included; the box content itself is untouched.
+          boxLabelEl.hidden = true;
+          var sp = document.getElementById("sheetPrompt");
+          if (it.boxHTML) { sp.innerHTML = sanitizeRich(it.boxHTML); sp.classList.add("rich"); }
+          else { sp.textContent = bt; sp.classList.remove("rich"); }
+          sp.hidden = false;
+          // Every card gets the standard detail layout (notes 1–5,
+          // see the isPreview definition): the .preview class scopes
+          // the prompt / করণীয় styling, the করণীয় bands are split
+          // into label + plain summary text, and the roadmap takes
+          // the fixed Option-1 scheme. There is no box-level
+          // "কপি করুন" button under the box on any card (note 5) —
+          // the per-prompt কপি buttons stay.
+          sp.classList.toggle("preview", isPreview(it));
+          if (isPreview(it)) splitActBands(sp);
+          linkifyEl(sp);
+        } else {
+          pw.hidden = true;
+        }
+        applyRoadmapColors();
+        refreshExampleSection();
+        setupPromptTools(it);
+        renderChat();
+        syncChatPreview(it);
+        document.getElementById("chatInput").value = "";
+        document.getElementById("chatNote").hidden = true;
+        stopRecognition();
+        overlay.classList.add("open");
+        lockScroll();
+        document.getElementById("closeSheet").focus();
+      }
+      function closeSheet() {
+        stopRecognition();
+        var wasOpen = overlay.classList.contains("open");
+        overlay.classList.remove("open");
+        // Forget any half-finished double-tap pair, so the tap that
+        // closed the sheet can never pair with a tap on the next one.
+        if (window.__resetSheetTapState) window.__resetSheetTapState();
+        if (wasOpen) unlockScroll();
+      }
+      // ---------- Detail-sheet thumbnail gestures ----------
+      // Drag pans the image, two-finger pinch and the mouse wheel zoom it —
+      // gestures only, no buttons. Only framed thumbnails (a .thumb-wrap —
+      // a real post image or a magic thumbnail) respond; colour-cover
+      // entries have no wrap and stay untouched.
+      (function setupThumbGestures() {
+        var host = document.getElementById("sheetThumb");
+        var pointers = {};  // pointerId -> { x, y }
+        var prev = null;    // previous pointer snapshot { midX, midY, dist }
+        var live = null;    // framing being adjusted, saved on release
+        function parts() {
+          var wrap = host.querySelector(".thumb-wrap");
+          var img = host.querySelector(".framed");
+          return (wrap && img && currentItem) ? { wrap: wrap, img: img } : null;
+        }
+        function snapshot() {
+          var pts = Object.keys(pointers).map(function (k) { return pointers[k]; });
+          var mx = 0, my = 0;
+          pts.forEach(function (p) { mx += p.x; my += p.y; });
+          var dist = 0;
+          if (pts.length === 2) dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          return { midX: mx / pts.length, midY: my / pts.length, dist: dist };
+        }
+        // Zoom keeping the image point under client (px, py) fixed on screen.
+        function zoomAt(fr, img, wrap, px, py, newZ) {
+          var rect = wrap.getBoundingClientRect();
+          var g = frameGeom(img);
+          var w0 = g.bw * fr.z, h0 = g.bh * fr.z;
+          var cx = (px - rect.left) / rect.width, cy = (py - rect.top) / rect.height;
+          var ux = (cx + (w0 - 100) * fr.fx / 100) / (w0 / 100);
+          var uy = (cy + (h0 - 100) * fr.fy / 100) / (h0 / 100);
+          var z = clampNum(newZ, 1, 4);
+          var w1 = g.bw * z, h1 = g.bh * z;
+          return {
+            z: z,
+            fx: w1 > 100 ? clampNum((ux * (w1 / 100) - cx) / ((w1 - 100) / 100), 0, 1) : fr.fx,
+            fy: h1 > 100 ? clampNum((uy * (h1 / 100) - cy) / ((h1 - 100) / 100), 0, 1) : fr.fy
+          };
+        }
+        function panBy(fr, img, wrap, dx, dy) {
+          var rect = wrap.getBoundingClientRect();
+          var g = frameGeom(img);
+          var rangeX = (g.bw * fr.z - 100) / 100 * rect.width;
+          var rangeY = (g.bh * fr.z - 100) / 100 * rect.height;
+          return {
+            z: fr.z,
+            fx: rangeX > 0 ? clampNum(fr.fx - dx / rangeX, 0, 1) : fr.fx,
+            fy: rangeY > 0 ? clampNum(fr.fy - dy / rangeY, 0, 1) : fr.fy
+          };
+        }
+        function commit(fr) {
+          var p = parts();
+          if (!p || !fr) return;
+          applyFrame(p.img, fr);
+          saveFrameFor(currentItem, fr);
+          applyAllFrames(galleryEl);
+        }
+        host.addEventListener("pointerdown", function (e) {
+          var p = parts();
+          if (!p || !p.wrap.contains(e.target)) return;
+          pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+          try { host.setPointerCapture(e.pointerId); } catch (err) {}
+          prev = snapshot();
+          live = frameFor(currentItem);
+          p.wrap.classList.add("dragging");
+          e.preventDefault();
+        });
+        host.addEventListener("pointermove", function (e) {
+          if (!prev || !pointers[e.pointerId]) return;
+          pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+          var p = parts();
+          if (!p) return;
+          var s = snapshot();
+          var fr = panBy(live, p.img, p.wrap, s.midX - prev.midX, s.midY - prev.midY);
+          if (s.dist > 0 && prev.dist > 0) fr = zoomAt(fr, p.img, p.wrap, s.midX, s.midY, fr.z * (s.dist / prev.dist));
+          live = fr;
+          prev = s;
+          applyFrame(p.img, live);
+        });
+        function endPointer(e) {
+          if (!pointers[e.pointerId]) return;
+          delete pointers[e.pointerId];
+          if (Object.keys(pointers).length === 0) {
+            var p = parts();
+            if (p) p.wrap.classList.remove("dragging");
+            commit(live);
+            prev = null;
+            live = null;
+          } else {
+            prev = snapshot();
+          }
+        }
+        host.addEventListener("pointerup", endPointer);
+        host.addEventListener("pointercancel", endPointer);
+        host.addEventListener("wheel", function (e) {
+          var p = parts();
+          if (!p) return;
+          e.preventDefault();
+          var cur = frameFor(currentItem);
+          commit(zoomAt(cur, p.img, p.wrap, e.clientX, e.clientY, cur.z * Math.exp(-e.deltaY * 0.0016)));
+        }, { passive: false });
+      })();
+      // ---------- Double-tap / double-click to close (shared) ----------
+      // A double-tap (touch) or double-click (mouse) on a non-interactive
+      // area of an open overlay closes it through that overlay's own
+      // close function — the exact same path its × button uses, so the
+      // close behaviour is identical. There is no swipe-to-close: a
+      // horizontal swipe does nothing. Interactive elements are
+      // excluded: taps on buttons, links, form fields and the prompt /
+      // status / filter controls never count toward a double-tap, so
+      // those controls keep working exactly as before. A press on an
+      // interactive element ALSO opens a short suppression window
+      // (see noteInteractive): a button whose action shifts the
+      // sheet's layout can push the second tap of a double-tap a few
+      // pixels off the button, and that second tap must still not
+      // close the card — a double-tap that starts on a button never
+      // closes, only a double-tap elsewhere does. Whether a tap
+      // is interactive is judged ONCE, from where the press STARTED —
+      // a release that lands a few pixels away, on an inline link
+      // inside the tapped paragraph, no longer discards the tap.
+      // A "tap" here is a short press that barely moves — a drag
+      // (scrolling the sheet, or panning the thumbnail) or a
+      // two-finger pinch never counts, so the thumbnail's
+      // pan/pinch-zoom stays untouched.
+      //
+      // Why the previous version did nothing on a real phone (the
+      // user's screen recording: double-taps on the thumbnail and on
+      // text only scrolled the sheet): it counted pairs at
+      // touchend / pointerup time, but on iOS the SECOND tap of a
+      // pair is claimed by the platform before it ever completes —
+      // the scrollable sheet takes it as a scroll, or the text under
+      // the finger as a word selection / double-tap zoom — so the
+      // second touchend is cancelled or never delivered and no pair
+      // ever completes. The touch path below therefore acts at
+      // touchstart: when a press starts that pairs with the previous
+      // completed tap, its default is prevented on the spot, so the
+      // browser cannot turn it into a scroll, a zoom or a selection;
+      // the close itself still waits for that press to end as a real
+      // tap (short, barely moved), so a tap followed by a scroll
+      // drag starting nearby does not close the sheet. The legacy
+      // iOS gesturestart (double-tap zoom) is prevented for the same
+      // reason, and the sheet opts out of text selection in CSS.
+      //
+      // Three independent counters still watch for the pair, so one
+      // platform quirk cannot silently disable the gesture:
+      //   1. pointerup pairs;
+      //   2. touchend pairs — touch only (with the touchstart guard
+      //      above keeping the second tap alive until it ends);
+      //   3. click pairs, plus the native dblclick event (mouse).
+      // Each counter keeps its OWN last-tap record: one physical tap
+      // produces several of these events, and shared state would let a
+      // single tap pair with itself and close on one tap. A
+      // pointercancel / touchcancel only drops that press's own
+      // record — it never erases an already-counted first tap.
+      function setupDoubleTapToClose(overlayEl, closeFn) {
+        // Human-paced gestures, not machine-paced ones: the two taps
+        // may land up to WINDOW_MS apart (a real finger double-tap is
+        // often 400–600 ms), one tap may drift up to MOVE_MAX px
+        // while pressed (a quick tap rolls the fingertip), and the
+        // two taps may land TAP_DIST px apart.
+        var WINDOW_MS = 650;
+        var MOVE_MAX = 28;
+        var TAP_DIST = 84;
+        var TAP_MAX_MS = 700;
+        var lastPtr = null;   // { t, x, y } of the previous pointer tap
+        var lastTouch = null; // { t, x, y } of the previous touch tap
+        var lastClick = null; // { t, x, y } of the previous counted click
+        var ptrDowns = {};    // pointerId -> { x, y, t, interactive, multi }
+        var touchDowns = {};  // touch id -> { x, y, t, interactive, multi }
+        function isInteractive(target) {
+          // Walk the ancestor chain by hand instead of relying on
+          // target.closest alone: a tap that lands on an SVG icon or
+          // path INSIDE a button (the eye / copy / image icons) has
+          // that SVG node as its target, and on some webviews SVG
+          // nodes do not expose a working closest() — the old check
+          // then judged an icon tap as plain sheet area and a
+          // double-tap on the button could close the card.
+          var el = target;
+          while (el && el !== overlayEl) {
+            if (el.nodeType === 1) {
+              var tag = (el.tagName || "").toLowerCase();
+              if (tag === "a" || tag === "button" || tag === "input" ||
+                  tag === "textarea" || tag === "select" || tag === "label") return true;
+              if (el.getAttribute && (el.getAttribute("role") === "button" ||
+                  el.getAttribute("contenteditable") === "true")) return true;
+              var cls = el.className;
+              if (typeof cls === "string" &&
+                  (cls.indexOf("prompt-tools") !== -1 || cls.indexOf("status-picker") !== -1)) return true;
+              if (el.closest && el.closest("a, button, input, textarea, select, label, [contenteditable='true'], [role='button'], .prompt-tools, .status-picker")) return true;
+            }
+            el = el.parentElement || el.parentNode;
+          }
+          return false;
+        }
+        // Button-press suppression (user's rule, 2026-11-29): a
+        // double-tap ON a button must NEVER close the card — only a
+        // double-tap elsewhere closes. The per-counter interactive
+        // checks above were not enough on a real phone: a button
+        // whose own action changes the sheet (the "প্রম্পট দেখুন"
+        // button reveals the prompt under it, the উদাহরণ button
+        // grows a slot, a status button re-renders) shifts the
+        // layout between the two taps ("screen moves"), so the
+        // second tap can land a few pixels OFF the button and pair
+        // with a counter that never saw the first tap as a button
+        // tap. So ANY press on an interactive element also poisons
+        // every counter and opens a suppression window: no
+        // double-tap close may complete while the window is live,
+        // whichever counter or event path delivers the second tap.
+        var lastInteractiveAt = 0;
+        var SUPPRESS_MS = WINDOW_MS + 350;
+        function noteInteractive() {
+          lastInteractiveAt = Date.now();
+          lastPtr = null; lastTouch = null; lastClick = null;
+        }
+        function suppressed() { return Date.now() - lastInteractiveAt <= SUPPRESS_MS; }
+        function isPair(prev, x, y, now) {
+          return !!prev && now - prev.t <= WINDOW_MS &&
+            Math.hypot(x - prev.x, y - prev.y) <= TAP_DIST;
+        }
+        function reset() { lastPtr = null; lastTouch = null; lastClick = null; ptrDowns = {}; touchDowns = {}; }
+        function isOpen() { return overlayEl.classList.contains("open"); }
+        // Fall-through guard: when a pair completes mid-gesture (a
+        // single tap, then a double-tap whose FIRST tap already
+        // completes the pair), the gesture's remaining click would
+        // land on the gallery card that was underneath the sheet and
+        // instantly open another card. After any double-tap close,
+        // the first click within 450 ms is swallowed at document
+        // capture phase; normal tapping afterwards is unaffected.
+        var shieldUntil = 0;
+        document.addEventListener("click", function (e) {
+          if (shieldUntil && Date.now() <= shieldUntil) {
+            shieldUntil = 0;
+            e.preventDefault();
+            e.stopPropagation();
+            if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+          }
+        }, true);
+        function doClose() {
+          if (suppressed()) return; // a button press is still inside its window — never close
+          closeFn(); // exactly the × button's close path — nothing else
+          shieldUntil = Date.now() + 450;
+        }
+        // Feed one counted tap into one counter; on a completed pair,
+        // close through the overlay's own close function.
+        function countTap(which, x, y) {
+          if (suppressed()) return; // taps near a button press never count toward a pair
+          var now = Date.now();
+          var prev = which === "ptr" ? lastPtr : which === "touch" ? lastTouch : lastClick;
+          if (isPair(prev, x, y, now)) {
+            reset();
+            doClose();
+            return;
+          }
+          var rec = { t: now, x: x, y: y };
+          if (which === "ptr") lastPtr = rec;
+          else if (which === "touch") lastTouch = rec;
+          else lastClick = rec;
+        }
+        // iOS Safari's legacy gesture event (double-tap / pinch
+        // zoom): preventing it keeps the platform from claiming the
+        // second tap of a pair as a zoom before it can complete.
+        overlayEl.addEventListener("gesturestart", function (e) { e.preventDefault(); });
+        overlayEl.addEventListener("pointerdown", function (e) {
+          if (!isOpen()) return;
+          // Multi-touch is derived from the live downs map, so a
+          // pointerup the overlay somehow missed can never wedge the
+          // counter and silently disable double-tap for good.
+          var multi = Object.keys(ptrDowns).length > 0;
+          var inter = isInteractive(e.target);
+          if (inter) noteInteractive();
+          ptrDowns[e.pointerId] = {
+            x: e.clientX, y: e.clientY,
+            t: Date.now(),
+            interactive: inter,
+            multi: multi
+          };
+        });
+        function endPtr(e, cancelled) {
+          var info = ptrDowns[e.pointerId];
+          delete ptrDowns[e.pointerId];
+          if (cancelled || !info) return; // a cancel drops only this press
+          if (!isOpen()) { lastPtr = null; return; }
+          if (info.multi || Object.keys(ptrDowns).length > 0) return; // pinch, not taps
+          if (info.interactive) { lastPtr = null; return; } // judged at press start only
+          var moved = Math.hypot(e.clientX - info.x, e.clientY - info.y);
+          if (moved > MOVE_MAX || Date.now() - info.t > TAP_MAX_MS) { lastPtr = null; return; }
+          countTap("ptr", e.clientX, e.clientY);
+        }
+        overlayEl.addEventListener("pointerup", function (e) { endPtr(e, false); });
+        overlayEl.addEventListener("pointercancel", function (e) { endPtr(e, true); });
+        overlayEl.addEventListener("touchstart", function (e) {
+          if (!isOpen()) return;
+          for (var i = 0; i < e.changedTouches.length; i++) {
+            var t = e.changedTouches[i];
+            var info = {
+              x: t.clientX, y: t.clientY,
+              t: Date.now(),
+              interactive: isInteractive(e.target),
+              multi: Object.keys(touchDowns).length > 0 || e.touches.length > 1,
+              second: false
+            };
+            if (info.interactive) noteInteractive();
+            // The press that would complete a pair: claim it NOW,
+            // at touchstart, before the platform can — preventing
+            // the default stops this touch from becoming a scroll of
+            // the sheet, a double-tap zoom, or a word selection, any
+            // of which cancels the touch and silently eats the
+            // gesture. The listener is explicitly non-passive so the
+            // preventDefault is honoured. The close itself is still
+            // decided at touchend (a drag that starts here must not
+            // close anything).
+            if (!info.interactive && !info.multi && !suppressed() &&
+                isPair(lastTouch, t.clientX, t.clientY, Date.now())) {
+              info.second = true;
+              if (e.cancelable) e.preventDefault();
+            }
+            touchDowns[t.identifier] = info;
+          }
+        }, { passive: false });
+        overlayEl.addEventListener("touchend", function (e) {
+          for (var i = 0; i < e.changedTouches.length; i++) {
+            var t = e.changedTouches[i];
+            var info = touchDowns[t.identifier];
+            delete touchDowns[t.identifier];
+            if (!info || info.multi) continue;
+            if (!isOpen()) { lastTouch = null; continue; }
+            if (info.interactive) { lastTouch = null; continue; } // judged at press start only
+            var moved = Math.hypot(t.clientX - info.x, t.clientY - info.y);
+            if (moved > MOVE_MAX || Date.now() - info.t > TAP_MAX_MS) { lastTouch = null; continue; }
+            if (info.second) {
+              // This tap was claimed at touchstart as the second of
+              // a pair and it ended as a real tap: close now, and
+              // swallow the trailing click so it cannot land on
+              // whatever shows up underneath the closing sheet.
+              if (e.cancelable) e.preventDefault();
+              reset();
+              doClose();
+              continue;
+            }
+            countTap("touch", t.clientX, t.clientY);
+          }
+        }, { passive: false });
+        overlayEl.addEventListener("touchcancel", function (e) {
+          for (var i = 0; i < e.changedTouches.length; i++) {
+            delete touchDowns[e.changedTouches[i].identifier];
+          }
+        });
+        // Click-pair fallback: every browser/webview synthesizes a
+        // click for a mouse click and for a stationary touch tap.
+        // Two clicks on non-interactive areas within the same window
+        // close through the same closeFn() path. Clicks on the
+        // backdrop itself are left to the backdrop handler, which
+        // already closes on the first tap.
+        overlayEl.addEventListener("click", function (e) {
+          if (!isOpen()) { lastClick = null; return; }
+          if (e.target === overlayEl) { lastClick = null; return; }
+          if (isInteractive(e.target)) { noteInteractive(); return; }
+          countTap("click", e.clientX, e.clientY);
+        });
+        // Mouse double-click fallback (same closeFn path, same
+        // interactive-element exclusion); if a pair counter above
+        // already closed the overlay this is a no-op.
+        overlayEl.addEventListener("dblclick", function (e) {
+          if (!isOpen()) return;
+          if (isInteractive(e.target)) return;
+          if (suppressed()) return; // the pair began on a button — not a close gesture
+          reset();
+          doClose();
+        });
+        return reset;
+      }
+      // Detail sheet: double-tap / double-click to close. closeSheet()
+      // calls the returned reset (via window.__resetSheetTapState) so
+      // a tap made just before the sheet closed can never pair with a
+      // tap on the next sheet.
+      window.__resetSheetTapState = setupDoubleTapToClose(overlay, closeSheet);
+      // ---------- Status picker ----------
+      var statusPicker = document.getElementById("sheetStatusPicker");
+      function syncStatusPicker() {
+        if (!currentItem) return;
+        // Rebuild the sheet's meta line (it carries no status badge
+        // any more, so this simply keeps it in step with the item).
+        document.getElementById("sheetMeta").innerHTML = sheetMetaHTML(currentItem);
+        Array.prototype.forEach.call(statusPicker.querySelectorAll("button"), function (btn) {
+          var on = btn.getAttribute("data-status") === currentItem.status;
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+          btn.className = on ? statusClass(currentItem.status) : "";
+        });
+      }
+      Array.prototype.forEach.call(statusPicker.querySelectorAll("button"), function (btn) {
+        btn.addEventListener("click", function () {
+          if (!currentItem) return;
+          setStatus(currentItem, btn.getAttribute("data-status"));
+          syncStatusPicker();
+          render();
+        });
+      });
+
+      // ---------- Example section + editor ----------
+      function refreshExampleSection() {
+        var it = currentItem;
+        if (!it) return;
+        var ew = document.getElementById("sheetExampleWrap");
+        // Website: the owner's own-example editor (Firestore myExample)
+        // stays available on every card, even when the card's built-in
+        // example lives inside its steps box (hideExample).
+        document.getElementById("editExampleBtn").hidden = false;
+        if (it.example) {
+          ew.hidden = false;
+          document.getElementById("sheetExample").textContent = it.example;
+          linkifyEl(document.getElementById("sheetExample"));
+          document.getElementById("copyExample").textContent = "উদাহরণ কপি করুন";
+        } else {
+          ew.hidden = true;
+        }
+        document.getElementById("editExampleBtn").textContent = stateOf(it).myExample ? "নিজের উদাহরণ সম্পাদনা করুন" : "নিজের উদাহরণ যোগ করুন";
+        document.getElementById("exampleEditor").hidden = true;
+      }
+      document.getElementById("editExampleBtn").addEventListener("click", function () {
+        if (!currentItem) return;
+        var ed = document.getElementById("exampleEditor");
+        var ta = document.getElementById("exampleTextarea");
+        ta.value = stateOf(currentItem).myExample || "";
+        ed.hidden = false;
+        ta.focus();
+      });
+      document.getElementById("cancelExample").addEventListener("click", function () {
+        document.getElementById("exampleEditor").hidden = true;
+      });
+      document.getElementById("saveExample").addEventListener("click", function () {
+        if (!currentItem) return;
+        var text = document.getElementById("exampleTextarea").value.trim();
+        saveExampleFor(currentItem, text);
+        refreshExampleSection();
+      });
+
+      document.getElementById("closeSheet").addEventListener("click", closeSheet);
+      overlay.addEventListener("click", function (e) { if (e.target === overlay) closeSheet(); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
+      // ---------- Prompt box copy ----------
+      // There is NO box-level "কপি করুন" button under the detail
+      // box (above the "Mini-কে বলুন" section) on any card — the
+      // user's rule (note 5, 2026-11-29): the button was removed
+      // from the sheet entirely. Copying stays available through
+      // the per-step কপি buttons inside rich boxes and the plain
+      // box's own কপি tool button beside its Prompt button.
+      document.getElementById("copyExample").addEventListener("click", function () {
+        var btn = this;
+        if (!currentItem || !currentItem.example) return;
+        function done() { btn.textContent = "কপি হয়েছে ✓"; flashCopyBtn(btn); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(currentItem.example).then(done, function () { fallback(); });
+        } else { fallback(); }
+        function fallback() {
+          var ta = document.createElement("textarea");
+          ta.value = currentItem.example;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); done(); } catch (err) { btn.textContent = "কপি হয়নি — হাতে কপি করুন"; }
+          document.body.removeChild(ta);
+        }
+      });
+
+      // ---------- Toast ----------
+      var toastTimer = null;
+      function showToast(msg) {
+        var el = document.getElementById("toast");
+        el.textContent = msg;
+        el.hidden = false;
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.hidden = true; }, 2200);
+      }
+
+      // ---------- Copy feedback flash ----------
+      // Momentary background flash on the copy button that was just
+      // used (user's two-version rule, 2026-11-29): the .copied-flash
+      // CSS paints it white in the dark theme and deep/dark in the
+      // light theme, so the success feedback is visible in both.
+      function flashCopyBtn(btn) {
+        if (!btn || !btn.classList) return;
+        btn.classList.add("copied-flash");
+        if (btn.__flashTimer) clearTimeout(btn.__flashTimer);
+        btn.__flashTimer = setTimeout(function () { btn.classList.remove("copied-flash"); }, 650);
+      }
+
+      // ---------- Clipboard (copies exactly the given text, nothing more) ----------
+      function copyTextToClipboard(text, btn) {
+        function done() { showToast("প্রম্পট কপি হয়েছে"); flashCopyBtn(btn); }
+        function fallback() {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); done(); }
+          catch (err) { showToast("কপি হয়নি — হাতে কপি করো"); }
+          document.body.removeChild(ta);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, fallback);
+        } else { fallback(); }
+      }
+
+      // ---------- Per-prompt tools: copy icon + on-demand example icon ----------
+      var COPY_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+      var IMG_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
+      var EYE_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+      // Closed-eye (eye-off) icon, the EYE_SVG's counterpart: on the
+      // preview cards the coloured "Prompt" button carries an eye
+      // icon BEFORE its "Prompt" text, as part of the button itself
+      // (user's request, 2026-11-29) — EYE_OFF_SVG (closed eye)
+      // while the prompt is hidden, EYE_SVG (open eye) while it is
+      // shown.
+      var EYE_OFF_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+      // The one built example the user named: brand-poster card (id 6), step 3
+      // "মেইন হিরো ছবি বানাও" — the hero image was generated at build time from
+      // that step's exact stored prompt and lives in assets/, hidden until the
+      // step's example icon is clicked.
+      var BUILT_STEP_EXAMPLES = {};
+
+      function showBuiltExample(slot, built) {
+        slot.innerHTML = '<p class="example-cap">উদাহরণ — এই ধাপের প্রম্পট দিয়ে বানানো</p>' +
+          '<img src="' + built.img + '" alt="' + esc(built.alt) + '" loading="lazy">';
+        slot.hidden = false;
+      }
+      function showRequestNote(slot) {
+        slot.innerHTML = '<p class="example-note">উদাহরণের অনুরোধ হয়েছে — Mini বানিয়ে যোগ করবে।</p>';
+        slot.hidden = false;
+      }
+      function markRequested(btn) {
+        btn.classList.add("requested");
+        var s = btn.querySelector("span");
+        if (s) s.textContent = "অনুরোধ হয়েছে";
+      }
+      // The reverse of markRequested: the button returns to its
+      // plain state — no "requested" styling, label back to
+      // "উদাহরণ" (used when a request is cancelled, preview cards).
+      function unmarkRequested(btn) {
+        btn.classList.remove("requested");
+        var s = btn.querySelector("span");
+        if (s) s.textContent = "উদাহরণ";
+      }
+      // canToggle (every card since the 2026-11-29 rollout; user's
+      // request 2026-11-29): where NO built example exists, the
+      // উদাহরণ button is a two-state toggle for the REQUEST —
+      // first click requests (button shows the requested state,
+      // note appears), second click CANCELS the request (request
+      // removed, note hidden, button back to its plain state).
+      // Where a built example exists it keeps its show/hide
+      // behaviour.
+      function toggleExample(key, slot, btn, built, canToggle) {
+        if (built) {
+          if (exampleShown[key]) {
+            delete exampleShown[key];
+            slot.hidden = true;
+            slot.innerHTML = "";
+            btn.setAttribute("aria-pressed", "false");
+          } else {
+            exampleShown[key] = true;
+            showBuiltExample(slot, built);
+            btn.setAttribute("aria-pressed", "true");
+          }
+          saveStore("library-example-shown-v1", exampleShown);
+        } else if (exampleRequests[key] && canToggle) {
+          delete exampleRequests[key];
+          saveStore("library-example-requests-v1", exampleRequests);
+          unmarkRequested(btn);
+          slot.hidden = true;
+          slot.innerHTML = "";
+        } else {
+          if (!exampleRequests[key]) {
+            exampleRequests[key] = true;
+            saveStore("library-example-requests-v1", exampleRequests);
+            markRequested(btn);
+          }
+          showRequestNote(slot);
+        }
+      }
+
+      function makeToolBtn(svg, label, ariaLabel) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "tool-btn";
+        b.setAttribute("aria-label", ariaLabel);
+        b.innerHTML = svg + "<span>" + label + "</span>";
+        return b;
+      }
+
+      // ---------- Preview layout helpers (the four PREVIEW_IDS cards) ----------
+      // Note 2: split each করণীয় line into its label ("✓ করণীয়", set in
+      // the মূল শিক্ষা label font by the .preview CSS) and the action
+      // text under it (small, plain). Runs on the live DOM after the
+      // rich box is sanitised, before linkify, so links inside the
+      // action text still linkify exactly as before. The stored
+      // boxHTML is untouched.
+      function splitActBands(root) {
+        Array.prototype.forEach.call(root.querySelectorAll(".step-act"), function (act) {
+          var full = act.textContent || "";
+          var idx = full.indexOf("করণীয়");
+          if (idx === -1) return;
+          var rest = full.slice(idx + "করণীয়".length).replace(/^\s*[:：]\s*/, "").trim();
+          act.innerHTML = "";
+          var lab = document.createElement("p");
+          lab.className = "act-label";
+          lab.innerHTML = '<span class="act-check" aria-hidden="true">✓</span> করণীয়';
+          var txt = document.createElement("p");
+          txt.className = "act-text";
+          txt.textContent = rest;
+          act.appendChild(lab);
+          act.appendChild(txt);
+        });
+      }
+      // Note 4 — Option 1 (user's choice, 2026-11-29): the roadmap
+      // band on the preview cards is a neutral light grey, the SAME
+      // on every preview card, with no relation to the card's
+      // category-tag colour at all. The chips are white, and all
+      // text on the band — the label and the chips — is black.
+      // That Option-1 scheme is the LIGHT-theme look. In the DARK
+      // theme the band takes the user's sample-4 scheme instead
+      // (chosen 2026-11-29): a deep slate-blue band (#1f2a44),
+      // chips a slightly lighter blue (#2c3a5c), the label in pale
+      // blue (#dbe7ff), the chip text in pure white (#ffffff —
+      // user's follow-up, 2026-11-29: ONLY the chip text turned
+      // white; the label stays pale blue), and the arrows in light
+      // blue (#8fa8d8). Chips stay flat (no border, no shadow) and the band stays
+      // full width. The মূল শিক্ষা band on these preview cards no
+      // longer follows this scheme: it has its own "নতুন"-tag blue
+      // scheme via --lesson-pv-* (see the #sheetPrompt.preview
+      // .steps-lesson rule), so the lesson's pale yellow does not
+      // appear there either; the করণীয় green band is untouched.
+      // The colours are set as inline custom properties on the
+      // prompt box, so they win over the :root defaults in both
+      // themes; the properties are removed only while no card is
+      // open (every open card now follows this scheme — see the
+      // isPreview definition).
+      function applyRoadmapColors() {
+        var sp = document.getElementById("sheetPrompt");
+        if (!sp) return;
+        var props = ["--rm-bg", "--rm-text", "--rm-chip-bg", "--rm-chip-text", "--rm-arrow"];
+        if (!(currentItem && isPreview(currentItem))) {
+          props.forEach(function (p) { sp.style.removeProperty(p); });
+          return;
+        }
+        if (effectiveTheme() === "dark") {
+          // Sample 4 (user's choice, 2026-11-29): deep slate-blue
+          // band, slightly lighter blue chips, pale-blue label,
+          // pure-white chip text, light-blue arrows.
+          sp.style.setProperty("--rm-bg", "#1f2a44");
+          sp.style.setProperty("--rm-text", "#dbe7ff");
+          sp.style.setProperty("--rm-chip-bg", "#2c3a5c");
+          sp.style.setProperty("--rm-chip-text", "#ffffff");
+          sp.style.setProperty("--rm-arrow", "#8fa8d8");
+        } else {
+          // Option 1: light-grey band, white chips, black text.
+          sp.style.setProperty("--rm-bg", "#ececea");
+          sp.style.setProperty("--rm-text", "#000000");
+          sp.style.setProperty("--rm-chip-bg", "#ffffff");
+          sp.style.setProperty("--rm-chip-text", "#000000");
+          sp.style.setProperty("--rm-arrow", "#000000");
+        }
+      }
+
+      function setupPromptTools(it) {
+        var preview = isPreview(it);
+        var boxTools = document.getElementById("boxTools");
+        var boxSlot = document.getElementById("boxExampleSlot");
+        boxSlot.hidden = true;
+        boxSlot.innerHTML = "";
+        if (it.boxHTML) {
+          // Rich steps box: one copy + example pair per .step-prompt, in place.
+          boxTools.hidden = true;
+          boxTools.classList.remove("prompt-bar");
+          var sp = document.getElementById("sheetPrompt");
+          var builtForItem = BUILT_STEP_EXAMPLES[it.id] || null;
+          var prompts = sp.querySelectorAll(".step-prompt");
+          Array.prototype.forEach.call(prompts, function (pel, i) {
+            var raw = pel.textContent || "";
+            var m = raw.match(/"([\s\S]+)"/);
+            var ptext = m ? m[1] : raw.replace(/^প্রম্পট\s*[:：]\s*/, "").trim();
+            var key = it.id + ":p" + i;
+            var built = null;
+            if (builtForItem) {
+              var sec = pel.closest ? pel.closest(".step-sec") : null;
+              var h = sec ? sec.querySelector("h4") : null;
+              if (h && h.textContent.indexOf(builtForItem.match) !== -1) built = builtForItem;
+            }
+            var tools = document.createElement("div");
+            tools.className = "prompt-tools";
+            var slot = document.createElement("div");
+            slot.className = "example-slot";
+            slot.hidden = true;
+            var cb = makeToolBtn(COPY_SVG, "কপি", "এই প্রম্পটটি কপি করুন");
+            cb.addEventListener("click", function () { copyTextToClipboard(ptext, cb); });
+            var eb = makeToolBtn(IMG_SVG, "উদাহরণ", "এই ধাপের উদাহরণ");
+            eb.addEventListener("click", function () { toggleExample(key, slot, eb, built, preview); });
+            if (preview) {
+              // Preview cards (user's decision, 2026-11-29 — the
+              // full-width Option-4 bar is reverted to the earlier
+              // separate-buttons style): THREE separate buttons in
+              // one row — the coloured main "Prompt" button toggles
+              // the prompt text open/closed (hidden at first) and
+              // carries an eye icon BEFORE its "Prompt" text, as
+              // part of the button itself: closed eye while the
+              // prompt is hidden, open eye while it is shown. The
+              // outline কপি button copies the prompt exactly, and
+              // the outline উদাহরণ button keeps its toggleExample
+              // behaviour (with the request cancel toggle). The
+              // row sits where the prompt box was, above the
+              // (initially hidden) prompt text.
+              var pb = document.createElement("button");
+              pb.type = "button";
+              pb.className = "tool-btn prompt-main";
+              pb.setAttribute("aria-label", "প্রম্পট দেখুন বা লুকান");
+              pb.setAttribute("aria-pressed", "false");
+              pb.innerHTML = EYE_OFF_SVG + "<span>প্রম্পট দেখুন</span>";
+              pel.hidden = true;
+              pb.addEventListener("click", function () {
+                var show = pel.hidden;
+                pel.hidden = !show;
+                pb.setAttribute("aria-pressed", show ? "true" : "false");
+                pb.innerHTML = (show ? EYE_SVG : EYE_OFF_SVG) + "<span>প্রম্পট দেখুন</span>";
+              });
+              tools.appendChild(pb);
+              tools.appendChild(cb);
+              tools.appendChild(eb);
+              pel.parentNode.insertBefore(tools, pel);
+              pel.parentNode.insertBefore(slot, pel.nextSibling);
+            } else {
+              tools.appendChild(cb);
+              tools.appendChild(eb);
+              pel.parentNode.insertBefore(tools, pel.nextSibling);
+              tools.parentNode.insertBefore(slot, tools.nextSibling);
+            }
+            if (built) {
+              eb.setAttribute("aria-pressed", exampleShown[key] ? "true" : "false");
+              if (exampleShown[key]) showBuiltExample(slot, built);
+            } else if (exampleRequests[key]) {
+              markRequested(eb);
+              showRequestNote(slot);
+            }
+          });
+        } else {
+          // Plain prompt/instruction box: tools sit beside the box label.
+          boxTools.hidden = false;
+          // Note 1 (preview cards): the same three-button rule — the
+          // coloured Prompt button joins the row and the box text
+          // starts hidden behind it. Other cards keep the box as-is.
+          var pb3 = document.getElementById("boxPromptBtn");
+          var spEl = document.getElementById("sheetPrompt");
+          var boxCopyBtnEl = document.getElementById("boxCopyBtn");
+          if (preview) {
+            // Preview cards (user's decision, 2026-11-29 — the
+            // full-width Option-4 bar is reverted to the earlier
+            // separate-buttons style, same as the rich-box path):
+            // THREE separate buttons in the row — the coloured
+            // main "Prompt" button toggles the box open/closed
+            // (hidden at first) and carries an eye icon BEFORE
+            // its "Prompt" text, as part of the button itself:
+            // closed eye while the box is hidden, open eye while
+            // it is shown. The outline কপি button copies without
+            // toggling, and উদাহরণ keeps its icon and its
+            // behaviour (with the request cancel toggle).
+            pb3.hidden = false;
+            spEl.hidden = true;
+            pb3.setAttribute("aria-pressed", "false");
+            pb3.className = "tool-btn prompt-main";
+            pb3.innerHTML = EYE_OFF_SVG + "<span>প্রম্পট দেখুন</span>";
+            pb3.onclick = function () {
+              var show = spEl.hidden;
+              spEl.hidden = !show;
+              pb3.setAttribute("aria-pressed", show ? "true" : "false");
+              pb3.innerHTML = (show ? EYE_SVG : EYE_OFF_SVG) + "<span>প্রম্পট দেখুন</span>";
+            };
+            boxCopyBtnEl.className = "tool-btn";
+            boxCopyBtnEl.innerHTML = COPY_SVG + "<span>কপি</span>";
+          } else {
+            // Restore the original separate buttons for every other card.
+            boxTools.classList.remove("prompt-bar");
+            document.getElementById("boxExampleBtn").classList.remove("bar-seg");
+            var comboOld = document.getElementById("boxCombo");
+            if (comboOld && comboOld.parentNode === boxTools) {
+              boxTools.insertBefore(pb3, comboOld);
+              boxTools.insertBefore(boxCopyBtnEl, comboOld);
+              boxTools.insertBefore(document.getElementById("boxExampleBtn"), comboOld);
+              comboOld.remove();
+            }
+            pb3.hidden = true;
+            pb3.onclick = null;
+            pb3.className = "tool-btn prompt-main";
+            pb3.innerHTML = "Prompt";
+            boxCopyBtnEl.className = "tool-btn";
+            boxCopyBtnEl.innerHTML = COPY_SVG + "<span>কপি</span>";
+          }
+          var key = it.id + ":box";
+          document.getElementById("boxCopyBtn").onclick = function () { copyTextToClipboard(boxText(it), document.getElementById("boxCopyBtn")); };
+          var eb2 = document.getElementById("boxExampleBtn");
+          eb2.onclick = function () { toggleExample(key, boxSlot, eb2, null, preview); };
+          if (exampleRequests[key]) { markRequested(eb2); showRequestNote(boxSlot); }
+          else {
+            eb2.classList.remove("requested");
+            var s2 = eb2.querySelector("span");
+            if (s2) s2.textContent = "উদাহরণ";
+          }
+        }
+      }
+
+      // ---------- Mini chat (per card, at the bottom of the detail sheet) ----------
+      var chatLogEl = document.getElementById("chatLog");
+      var chatPendingEl = document.getElementById("chatPending");
+      var chatInputEl = document.getElementById("chatInput");
+      var chatMicBtn = document.getElementById("chatMic");
+      var chatNoteEl = document.getElementById("chatNote");
+      var chatPlusBtn = document.getElementById("chatPlus");
+      var chatBodyEl = document.getElementById("chatBody");
+      // Note 3 (every card, since the 2026-11-29 rollout): the
+      // "Mini-কে বলুন" line carries a bare chevron toggle at its
+      // right end; the hint, the conversation and the pending list
+      // live in the collapsible body under that line and start
+      // hidden — the chevron opens/closes them. The input row below
+      // is outside the body and always stays visible.
+      function syncChatPreview(it) {
+        var pv = isPreview(it);
+        chatPlusBtn.hidden = !pv;
+        chatBodyEl.hidden = pv;
+        chatPlusBtn.setAttribute("aria-expanded", "false");
+      }
+      chatPlusBtn.addEventListener("click", function () {
+        var open = chatBodyEl.hidden;
+        chatBodyEl.hidden = !open;
+        chatPlusBtn.setAttribute("aria-expanded", open ? "true" : "false");
+        if (open) chatLogEl.scrollTop = chatLogEl.scrollHeight;
+      });
+      // Sending from the always-visible input opens the body on a
+      // preview card, so the reply is never hidden from the user.
+      function expandChatPreview() {
+        if (currentItem && isPreview(currentItem) && chatBodyEl.hidden) {
+          chatBodyEl.hidden = false;
+          chatPlusBtn.setAttribute("aria-expanded", "true");
+        }
+      }
+
+      function renderChat() {
+        if (!currentItem) return;
+        var hist = chatStore[currentItem.id] || [];
+        chatLogEl.innerHTML = hist.map(function (msg) {
+          return '<div class="chat-msg ' + (msg.from === "me" ? "me" : "mini") + '">' +
+            '<span class="who">' + (msg.from === "me" ? "তুমি" : "Mini") + '</span>' + esc(msg.text) + '</div>';
+        }).join("");
+        chatLogEl.scrollTop = chatLogEl.scrollHeight;
+        var pend = pendingStore[currentItem.id] || [];
+        if (pend.length) {
+          chatPendingEl.hidden = false;
+          chatPendingEl.innerHTML = "<strong>অপেক্ষমাণ অনুরোধ</strong> — Mini আপডেট করে দেবে:" +
+            "<ul>" + pend.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul>";
+        } else {
+          chatPendingEl.hidden = true;
+          chatPendingEl.innerHTML = "";
+        }
+      }
+
+      function cleanCmdTail(s) {
+        return s.replace(/\s*(করে দাও|করে দিন|করো|করুন|দাও|দিন)\s*[।.]*\s*$/, "")
+                .replace(/^[“"']+|[”"']+$/g, "").trim();
+      }
+
+      // Applies what the page can apply itself; anything else is kept as a
+      // pending request for Mini (no fake success). Returns reply lines.
+      function processChatMessage(it, raw) {
+        var t = raw.trim();
+        var replies = [];
+        if (!canEdit() && /উদাহরণ\s*[:：]|পছন্দ|পরে দেখব|দেখা শেষ|ব্যবহার করেছি|টাইটেল|শিরোনাম|সারাংশ/.test(t)) { replies.push("এটা বদলাতে মালিককে Google দিয়ে সাইন ইন করতে হবে।"); return replies; }
+        var exM = t.match(/উদাহরণ\s*[:：]\s*([\s\S]+)/);
+        if (exM && exM[1].trim()) {
+          saveExampleFor(it, exM[1].trim());
+          replies.push("হয়ে গেছে — তোমার উদাহরণটা এই কার্ডে সেভ করে রাখলাম।");
+          return replies;
+        }
+        var tm = t.match(/(?:টাইটেল|শিরোনাম)\s*(?:বদলে|বদলিয়ে|পরিবর্তন করে)\s*[:：]?\s*([\s\S]+)/);
+        var sm = t.match(/সারাংশ\s*(?:বদলে|বদলিয়ে|পরিবর্তন করে)\s*[:：]?\s*([\s\S]+)/);
+        if (tm && cleanCmdTail(tm[1])) {
+          var nt = cleanCmdTail(tm[1]);
+          it.title = nt;
+          (overrides[it.id] = overrides[it.id] || {}).title = nt;
+          saveStore("library-overrides-v1", overrides);
+          document.getElementById("sheetTitle").textContent = nt;
+          linkifyEl(document.getElementById("sheetTitle"));
+          replies.push("টাইটেল বদলে দেওয়া হলো: “" + nt + "”");
+        }
+        if (sm && cleanCmdTail(sm[1])) {
+          var ns = cleanCmdTail(sm[1]);
+          it.summary = ns;
+          (overrides[it.id] = overrides[it.id] || {}).summary = ns;
+          saveStore("library-overrides-v1", overrides);
+          document.getElementById("sheetSummary").textContent = ns;
+          linkifyEl(document.getElementById("sheetSummary"));
+          replies.push("সারাংশ বদলে দেওয়া হলো।");
+        }
+        if (t.indexOf("পছন্দ") !== -1) {
+          if (/তুলে|সরিয়ে|সরাও|বাদ দাও|মুছে|উঠিয়ে/.test(t)) {
+            if (favs[it.id]) { setFav(it.id, false); replies.push("পছন্দ থেকে সরিয়ে দেওয়া হলো।"); }
+            else replies.push("এই কার্ডটা আগেই পছন্দে ছিল না।");
+          } else {
+            if (!favs[it.id]) { setFav(it.id, true); replies.push("★ পছন্দে যোগ করা হলো।"); }
+            else replies.push("এই কার্ডটা আগেই পছন্দে আছে।");
+          }
+        }
+        if (!tm && !sm) {
+          var newStatus = null;
+          if (t.indexOf("পরে দেখব") !== -1) newStatus = "পরে দেখব";
+          else if (t.indexOf("দেখা শেষ") !== -1 || t.indexOf("ব্যবহার করেছি") !== -1) newStatus = "দেখা শেষ";
+          else if (t.indexOf("নতুন") !== -1 && (t.indexOf("অবস্থা") !== -1 || /নতুন\s*(করো|করুন|রাখো|করে দাও)/.test(t) || t === "নতুন")) newStatus = "নতুন";
+          if (newStatus) {
+            if (it.status !== newStatus) { setStatus(it, newStatus); replies.push("অবস্থা বদলে “" + newStatus + "” করা হলো।"); }
+            else replies.push("অবস্থা আগেই “" + newStatus + "” আছে।");
+          }
+        }
+        if (!replies.length) {
+          (pendingStore[it.id] = pendingStore[it.id] || []).push(t);
+          saveStore("library-pending-v1", pendingStore);
+          replies.push("অনুরোধটা রেখে দিলাম — এটা পেজ নিজে এখনই করতে পারছে না, Mini আপডেট করে দেবে।");
+        }
+        return replies;
+      }
+
+      function sendChat() {
+        if (!currentItem) return;
+        var text = chatInputEl.value.trim();
+        if (!text) return;
+        chatInputEl.value = "";
+        var hist = chatStore[currentItem.id] || (chatStore[currentItem.id] = []);
+        hist.push({ from: "me", text: text });
+        var replies = processChatMessage(currentItem, text);
+        replies.forEach(function (r) { hist.push({ from: "mini", text: r }); });
+        if (hist.length > 80) chatStore[currentItem.id] = hist.slice(hist.length - 80);
+        saveStore("library-chat-v1", chatStore);
+        renderChat();
+        expandChatPreview();
+        syncStatusPicker();
+        refreshExampleSection();
+        render();
+      }
+      document.getElementById("chatSend").addEventListener("click", sendChat);
+      chatInputEl.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); sendChat(); }
+      });
+
+      // Voice input: Web Speech API (bn-BD). Spoken text lands in the input,
+      // ready to send. Without support, the mic button says so.
+      var recognition = null, listening = false;
+      function stopRecognition() {
+        if (recognition && listening) { try { recognition.stop(); } catch (e) {} }
+        listening = false;
+        chatMicBtn.classList.remove("listening");
+      }
+      chatMicBtn.addEventListener("click", function () {
+        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          chatNoteEl.hidden = false;
+          chatNoteEl.textContent = "দুঃখিত — এই ব্রাউজারে ভয়েস ইনপুট সাপোর্ট নেই। কীবোর্ডে টাইপ করে পাঠাও।";
+          return;
+        }
+        if (listening) { stopRecognition(); return; }
+        recognition = new SR();
+        recognition.lang = "bn-BD";
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+        listening = true;
+        chatMicBtn.classList.add("listening");
+        chatNoteEl.hidden = false;
+        chatNoteEl.textContent = "শুনছি… বলো, লেখাটা ইনপুটে এসে বসবে।";
+        recognition.onresult = function (ev) {
+          chatInputEl.value = ev.results[0][0].transcript;
+          chatInputEl.focus();
+        };
+        recognition.onend = function () {
+          listening = false;
+          chatMicBtn.classList.remove("listening");
+          if (chatNoteEl.textContent.indexOf("শুনছি") === 0) chatNoteEl.hidden = true;
+        };
+        recognition.onerror = function (ev) {
+          listening = false;
+          chatMicBtn.classList.remove("listening");
+          chatNoteEl.hidden = false;
+          chatNoteEl.textContent = "ভয়েস শোনা যায়নি (" + ev.error + ") — আবার চেষ্টা করো, বা টাইপ করে পাঠাও।";
+        };
+        try { recognition.start(); }
+        catch (e) { listening = false; chatMicBtn.classList.remove("listening"); }
+      });
+
+      // ---------- Controls ----------
+      document.getElementById("statusSelect").addEventListener("change", function () {
+        state.status = this.value;
+        render();
+      });
+      favBtn.addEventListener("click", function () {
+        state.favOnly = !state.favOnly;
+        render();
+      });
+      var viewBtns = { gallery: document.getElementById("viewGallery"), board: document.getElementById("viewBoard") };
+      Object.keys(viewBtns).forEach(function (v) {
+        viewBtns[v].addEventListener("click", function () {
+          state.view = v;
+          Object.keys(viewBtns).forEach(function (k) { viewBtns[k].setAttribute("aria-pressed", k === v ? "true" : "false"); });
+          render();
+        });
+      });
+
+      // ---------- Theme: automatic from the system setting, with a
+      // session-only manual override from the toggle in front of the
+      // menu icon. On load the system preference (prefers-color-scheme)
+      // decides (applied before first paint by the script in <head>);
+      // while the page stays open, a system theme change updates the
+      // page immediately via the matchMedia change listener — unless
+      // the toggle was used, in which case that override holds only
+      // until the next reload, when the automatic system theme returns.
+      // Nothing is saved: the old library-theme store no longer
+      // decides the theme. The toggle icon always follows the current
+      // theme (sun in light, crescent moon in dark) via the CSS rules
+      // keyed on [data-theme]. ----------
+      var themeToggleBtn = document.getElementById("themeToggleBtn");
+      var themeMedia = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+      var themeOverride = null; // "dark" | "light" | null (null = follow system)
+      // Website: the owner's last toggle choice is remembered across
+      // visits (localStorage "ai-lib-theme") and wins over the system.
+      try { var savedTheme = window.localStorage.getItem("ai-lib-theme"); if (savedTheme === "dark" || savedTheme === "light") themeOverride = savedTheme; } catch (e) {}
+      function systemTheme() {
+        return (themeMedia && themeMedia.matches) ? "dark" : "light";
+      }
+      function effectiveTheme() {
+        return themeOverride || systemTheme();
+      }
+      function applyTheme() {
+        document.documentElement.setAttribute("data-theme", effectiveTheme());
+        syncThemeToggle();
+        // A preview card's roadmap scheme depends on the theme
+        // (Option 1 in light, sample 4 in dark) — re-apply it so
+        // an open sheet switches scheme with the theme change.
+        applyRoadmapColors();
+      }
+      function syncThemeToggle() {
+        var dark = effectiveTheme() === "dark";
+        themeToggleBtn.setAttribute("aria-label", dark ? "লাইট মোড চালু করুন" : "ডার্ক মোড চালু করুন");
+        themeToggleBtn.setAttribute("aria-pressed", dark ? "true" : "false");
+      }
+      themeToggleBtn.addEventListener("click", function () {
+        themeOverride = effectiveTheme() === "dark" ? "light" : "dark";
+        try { window.localStorage.setItem("ai-lib-theme", themeOverride); } catch (e) {}
+        applyTheme();
+      });
+      if (themeMedia) {
+        var onSystemThemeChange = function () {
+          // Follow the system live, unless this session has a manual
+          // override from the toggle.
+          if (!themeOverride) applyTheme();
+          else syncThemeToggle();
+        };
+        if (typeof themeMedia.addEventListener === "function") {
+          themeMedia.addEventListener("change", onSystemThemeChange);
+        } else if (typeof themeMedia.addListener === "function") {
+          themeMedia.addListener(onSystemThemeChange);
+        }
+      }
+      applyTheme();
+
+      // ---------- Master index popup: icon beside the heading opens it;
+      // outside click, × or Escape closes ----------
+      var masterOverlay = document.getElementById("masterOverlay");
+      var masterOpenBtn = document.getElementById("masterOpenBtn");
+      function openMaster() {
+        masterOverlay.classList.add("open");
+        lockScroll();
+        // Default tab whenever the menu opens: ফিল্টার (first tab)
+        selectMenuTab(menuTabs[0]);
+        document.getElementById("closeMaster").focus();
+      }
+      function closeMaster() {
+        if (!masterOverlay.classList.contains("open")) return;
+        masterOverlay.classList.remove("open");
+        // Forget any half-finished double-tap pair, so the tap that
+        // closed the menu can never pair with a tap on the next one.
+        if (typeof resetMasterTapState === "function") resetMasterTapState();
+        unlockScroll();
+        masterOpenBtn.focus();
+      }
+      masterOpenBtn.addEventListener("click", openMaster);
+      document.getElementById("closeMaster").addEventListener("click", closeMaster);
+      masterOverlay.addEventListener("click", function (e) { if (e.target === masterOverlay) closeMaster(); });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeMaster();
+      });
+      // Menu popup: double-tap / double-click to close as well — the
+      // same shared gesture, tolerances and interactive exclusion as
+      // the detail sheet (see setupDoubleTapToClose). The menu's
+      // controls (tab buttons, গ্যালারি/বোর্ড buttons, the ★ favourite
+      // toggle, the status dropdown, the category chips) are all
+      // buttons or a select, so the shared exclusion keeps
+      // double-taps on them from closing the panel; the × button, a
+      // backdrop tap and Escape keep working exactly as before.
+      var resetMasterTapState = setupDoubleTapToClose(masterOverlay, closeMaster);
+
+      // ---------- Menu popup tabs: ফিল্টার / সোর্স ----------
+      var menuTabs = [
+        { btn: document.getElementById("tabBtnFilter"), panel: document.getElementById("tabPanelFilter") },
+        { btn: document.getElementById("tabBtnIndex"), panel: document.getElementById("tabPanelIndex") }
+      ];
+      function selectMenuTab(active) {
+        menuTabs.forEach(function (t) {
+          var on = t === active;
+          t.btn.setAttribute("aria-selected", on ? "true" : "false");
+          t.panel.hidden = !on;
+        });
+      }
+      menuTabs.forEach(function (t) {
+        t.btn.addEventListener("click", function () { selectMenuTab(t); });
+      });
+
+      // ---------- Top bar: hide on scroll down, show on scroll up ----------
+      var topbar = document.getElementById("topbar");
+      var lastScrollY = window.scrollY || 0;
+      var scrollTicking = false;
+      function updateTopbar() {
+        scrollTicking = false;
+        if (scrollLockCount > 0) return; // menu/sheet open: page is locked in place
+        var y = window.scrollY || 0;
+        if (y <= 4) {
+          topbar.classList.remove("bar-hidden");
+        } else if (y > lastScrollY + 4 && y > topbar.offsetHeight + 24) {
+          topbar.classList.add("bar-hidden");
+        } else if (y < lastScrollY - 4) {
+          topbar.classList.remove("bar-hidden");
+        }
+        lastScrollY = y;
+      }
+      window.addEventListener("scroll", function () {
+        if (!scrollTicking) {
+          scrollTicking = true;
+          window.requestAnimationFrame(updateTopbar);
+        }
+      }, { passive: true });
+
+      // ---------- Heading = Home ----------
+      // Clicking the "AI লাইব্রেরি ✨" heading always returns to the
+      // very top (Home), from wherever the user is: an open card
+      // detail closes, an open menu closes, the board view returns
+      // to the gallery (Home) view, and the page smooth-scrolls to
+      // the top. Filter selections (category, status, ★) are left
+      // exactly as they are — nothing is reset.
+      var homeHeading = document.getElementById("homeHeading");
+      function goHome() {
+        closeSheet();
+        closeMaster();
+        if (state.view !== "gallery") {
+          state.view = "gallery";
+          Object.keys(viewBtns).forEach(function (k) { viewBtns[k].setAttribute("aria-pressed", k === "gallery" ? "true" : "false"); });
+          render();
+        }
+        topbar.classList.remove("bar-hidden");
+        var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+      }
+      homeHeading.addEventListener("click", goHome);
+      homeHeading.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goHome(); }
+      });
+
+      buildChips();
+      render();
+
+// ---------- Cover tools in the detail sheet (website feature) ----------
+// The artifact's sheet carries no thumbnail buttons; the website keeps
+// its two cover actions as one small tool row under the thumbnail:
+// ম্যাজিক cycles the installed AI thumbnails (coverChoice/thumbIndex)
+// or files a thumbnail request, রিস্টোর returns to the post photo.
+var magicBtn = document.getElementById("magicBtn");
+var restoreBtn = document.getElementById("restoreBtn");
+if (magicBtn) magicBtn.addEventListener("click", function () {
+  if (!currentItem || !guardEdit()) return;
+  var it = currentItem;
+  var st = stateOf(it);
+  if (it.aiThumbs && it.aiThumbs.length > 1) {
+    persistState(it.id, { coverChoice: 'ai', thumbIndex: (st.thumbIndex + 1) % it.aiThumbs.length });
+    renderSheetThumb();
+    render();
+  } else if (it.aiThumbs && it.aiThumbs.length === 1 && st.coverChoice === 'original') {
+    persistState(it.id, { coverChoice: 'ai', thumbIndex: 0 });
+    renderSheetThumb();
+    render();
+  } else {
+    requestThumb(it).then(function () { syncAiThumbNote(); });
   }
-  const open = e.target.closest('[data-open]');
-  if (open) { openDetail(Number(open.dataset.open)); return; }
-  const chip = e.target.closest('[data-cat]');
-  if (chip) { ui.category = chip.dataset.cat; saveUi(); render(); }
+});
+if (restoreBtn) restoreBtn.addEventListener("click", function () {
+  if (!currentItem || !guardEdit()) return;
+  persistState(currentItem.id, { coverChoice: 'original' });
+  renderSheetThumb();
+  render();
+  showToast('আসল ছবি বসানো হয়েছে');
 });
 
-const menuOverlay = document.getElementById('menuOverlay');
-function openMenu() { menuOverlay.hidden = false; document.body.classList.add('locked'); }
-function closeMenuFn() { menuOverlay.hidden = true; if (detailOverlay.hidden) document.body.classList.remove('locked'); }
-document.getElementById('menuBtn').addEventListener('click', openMenu);
-document.getElementById('closeMenu').addEventListener('click', closeMenuFn);
-menuOverlay.addEventListener('click', (e) => { if (e.target === menuOverlay) closeMenuFn(); });
-document.getElementById('closeDetail').addEventListener('click', closeDetail);
-detailOverlay.addEventListener('click', (e) => { if (e.target === detailOverlay) closeDetail(); });
-document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape') return;
-  if (!detailOverlay.hidden) closeDetail();
-  else if (!menuOverlay.hidden) closeMenuFn();
-});
-
-const tabFilter = document.getElementById('tabBtnFilter');
-const tabIndex = document.getElementById('tabBtnIndex');
-function showTab(which) {
-  const isFilter = which === 'filter';
-  tabFilter.setAttribute('aria-selected', String(isFilter));
-  tabIndex.setAttribute('aria-selected', String(!isFilter));
-  document.getElementById('tabPanelFilter').hidden = !isFilter;
-  document.getElementById('tabPanelIndex').hidden = isFilter;
+// ---------- Sync items from Firestore userState ----------
+function syncItemsFromState() {
+  ITEMS.forEach(function (it) {
+    var st = stateOf(it);
+    it.status = st.status;
+    if (st.favourite) favs[it.id] = true; else delete favs[it.id];
+    it.example = st.myExample || it.origExample || undefined;
+  });
 }
-tabFilter.addEventListener('click', () => showTab('filter'));
-tabIndex.addEventListener('click', () => showTab('index'));
-
-document.getElementById('viewGallery').addEventListener('click', () => { ui.view = 'gallery'; saveUi(); render(); });
-document.getElementById('viewBoard').addEventListener('click', () => { ui.view = 'board'; saveUi(); render(); });
-document.getElementById('favFilterBtn').addEventListener('click', () => { ui.favOnly = !ui.favOnly; saveUi(); render(); });
-document.getElementById('statusSelect').addEventListener('change', (e) => { ui.status = e.target.value; saveUi(); render(); });
-document.getElementById('resetFilters').addEventListener('click', () => {
-  ui.status = 'নতুন'; ui.category = 'সব'; ui.favOnly = false; saveUi(); render();
-});
-document.getElementById('homeBtn').addEventListener('click', () => {
-  ui.status = 'all'; ui.category = 'সব'; ui.favOnly = false; ui.view = 'gallery';
-  saveUi(); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
-});
-
-// Header hide on scroll down, show on scroll up
-let lastY = window.scrollY;
-const header = document.getElementById('siteHeader');
-window.addEventListener('scroll', () => {
-  const y = window.scrollY;
-  header.classList.toggle('hide', y > 140 && y > lastY);
-  lastY = y;
-}, { passive: true });
 
 // ---------- Firebase (ঐচ্ছিক স্তর — ব্যর্থ হলে static মোড) ----------
-const signInBtn = document.getElementById('signInBtn');
-const authUserEl = document.getElementById('authUser');
-const authNameEl = document.getElementById('authName');
+var signInBtn = document.getElementById('signInBtn');
+var signOutBtn = document.getElementById('signOutBtn');
+var authUserEl = document.getElementById('authUser');
+var authNameEl = document.getElementById('authName');
 
-async function initFirebase() {
-  try {
-    const { firebaseConfig } = await import('./firebase-config.js');
-    const appMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
-    const authMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
-    const fsMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
-    const app = appMod.initializeApp(firebaseConfig);
-    const auth = authMod.getAuth(app);
-    const db = fsMod.getFirestore(app);
-    fb = {
-      auth, db, user: null, isOwner: false,
-      fns: {
-        doc: fsMod.doc, setDoc: fsMod.setDoc, addDoc: fsMod.addDoc,
-        collection: fsMod.collection, getDocs: fsMod.getDocs, serverTimestamp: fsMod.serverTimestamp
-      }
-    };
-    signInBtn.addEventListener('click', async () => {
-      try { await authMod.signInWithPopup(auth, new authMod.GoogleAuthProvider()); }
-      catch (e) { console.warn('সাইন ইন হয়নি:', e); toast('সাইন ইন হয়নি — আবার চেষ্টা করুন।'); }
+function initFirebase() {
+  import('./firebase-config.js').then(function (cfg) {
+    var firebaseConfig = cfg.firebaseConfig;
+    return Promise.all([
+      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
+      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js'),
+      import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js')
+    ]).then(function (mods) {
+      var appMod = mods[0], authMod = mods[1], fsMod = mods[2];
+      var app = appMod.initializeApp(firebaseConfig);
+      var auth = authMod.getAuth(app);
+      var db = fsMod.getFirestore(app);
+      fb = {
+        auth: auth, db: db, user: null, isOwner: false,
+        fns: {
+          doc: fsMod.doc, setDoc: fsMod.setDoc, addDoc: fsMod.addDoc,
+          collection: fsMod.collection, getDocs: fsMod.getDocs,
+          serverTimestamp: fsMod.serverTimestamp
+        }
+      };
+      signInBtn.addEventListener('click', function () {
+        authMod.signInWithPopup(auth, new authMod.GoogleAuthProvider())
+          .catch(function (e) { console.warn('সাইন ইন হয়নি:', e); showToast('সাইন ইন হয়নি — আবার চেষ্টা করুন।'); });
+      });
+      signOutBtn.addEventListener('click', function () { authMod.signOut(auth); });
+      authMod.onAuthStateChanged(auth, function (user) {
+        fb.user = user;
+        fb.isOwner = !!(user && user.email === OWNER_EMAIL);
+        signInBtn.hidden = !!user;
+        authUserEl.hidden = !user;
+        if (user) authNameEl.textContent = user.displayName || user.email || '';
+        userState = {};
+        var done = function () {
+          syncItemsFromState();
+          render();
+          if (currentItem && overlay.classList.contains('open')) openSheet(currentItem.id);
+          if (user && !fb.isOwner) showToast('এই অ্যাকাউন্টে edit করা যাবে না — শুধু দেখা যাবে।');
+        };
+        if (fb.isOwner) {
+          fsMod.getDocs(fsMod.collection(db, 'userState')).then(function (snap) {
+            snap.forEach(function (d) { userState[d.id] = d.data(); });
+            done();
+          }).catch(function (e) { console.warn('userState পড়া যায়নি:', e); done(); });
+        } else {
+          done();
+        }
+      });
     });
-    document.getElementById('signOutBtn').addEventListener('click', () => authMod.signOut(auth));
-    authMod.onAuthStateChanged(auth, async (user) => {
-      fb.user = user;
-      fb.isOwner = !!(user && user.email === OWNER_EMAIL);
-      signInBtn.hidden = !!user;
-      authUserEl.hidden = !user;
-      if (user) authNameEl.textContent = user.displayName || user.email || '';
-      userState = {};
-      if (fb.isOwner) {
-        try {
-          const snap = await fsMod.getDocs(fsMod.collection(db, 'userState'));
-          snap.forEach((d) => { userState[d.id] = d.data(); });
-        } catch (e) { console.warn('userState পড়া যায়নি:', e); }
-      }
-      render();
-      if (currentDetailId !== null) openDetail(currentDetailId);
-      if (user && !fb.isOwner) toast('এই অ্যাকাউন্টে edit করা যাবে না — শুধু দেখা যাবে।');
-    });
-  } catch (e) {
+  }).catch(function (e) {
     console.warn('Firebase চালু হয়নি — static মোডে চলছে:', e);
     fb = null;
     signInBtn.disabled = true;
     signInBtn.textContent = 'সাইন ইন এখন অফলাইন';
-  }
+  });
 }
-
-render();
 initFirebase();

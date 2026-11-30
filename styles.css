@@ -1,303 +1,1245 @@
-/* AI লাইব্রেরি — আসল ওয়েবসাইটের স্টাইল (আর্টিফ্যাক্টের ডিজাইন অনুসরণ করে) */
-:root, html[data-theme="light"] {
-  --bg: #f6f4ef;
-  --surface: #ffffff;
-  --surface-2: #efeadf;
-  --text: #1c1a17;
-  --muted: #6f6a5e;
-  --border: #e2ddd2;
-  --accent: #2f6fd0;
-  --shadow: 0 10px 34px rgba(30, 25, 15, .16);
-  --header-bg: rgba(246, 244, 239, .92);
-}
-html[data-theme="dark"] {
-  --bg: #131417;
-  --surface: #1d1f24;
-  --surface-2: #26282f;
-  --text: #f0ede6;
-  --muted: #a49e92;
-  --border: #33363f;
-  --accent: #7db3f5;
-  --shadow: 0 10px 34px rgba(0, 0, 0, .5);
-  --header-bg: rgba(19, 20, 23, .92);
-}
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-button { font-family: inherit; cursor: pointer; }
-a { color: var(--accent); }
+:root {
+        --bg: #ffffff;
+        --bg-soft: #f7f7f5;
+        --bg-hover: #f1f1ef;
+        --panel: #ffffff;
+        --text: #37352f;
+        --muted: #787774;
+        --faint: #9b9a97;
+        --border: #e6e6e3;
+        --border-strong: #d9d9d6;
+        --link: #2383e2;
+        --star: #e8930c;
+        --shadow: 0 1px 2px rgba(15,15,15,.05), 0 4px 14px rgba(15,15,15,.06);
+        --shadow-lg: 0 12px 40px rgba(15,15,15,.22);
+        --chip-active-bg: #37352f;
+        --chip-active-text: #ffffff;
+        --fav-on-bg: #fdf0cd;
+        --overlay: rgba(15,15,15,.45);
+        --close-bg: rgba(55,53,47,.055);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #191919;
+          --bg-soft: #202020;
+          --bg-hover: #2a2a2a;
+          --panel: #202020;
+          --text: #e9e9e7;
+          --muted: #a3a3a0;
+          --faint: #7d7d7a;
+          --border: #2f2f2f;
+          --border-strong: #3d3d3d;
+          --link: #5aa9ec;
+          --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.35);
+          --shadow-lg: 0 12px 40px rgba(0,0,0,.6);
+          --chip-active-bg: #e9e9e7;
+          --chip-active-text: #191919;
+          --fav-on-bg: #4d3d10;
+          --overlay: rgba(0,0,0,.6);
+          --close-bg: rgba(255,255,255,.07);
+        }
+      }
+      /* Theme variables under [data-theme]: data-theme is set from the
+         system preference (prefers-color-scheme) on load and whenever
+         the system theme changes; the heading-row toggle may override
+         it for the current session only. The full variable sets live
+         under [data-theme] so the current theme applies in both
+         directions regardless of the system setting. The component
+         rules that only existed inside prefers-color-scheme blocks
+         are mirrored here too. */
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #191919;
+        --bg-soft: #202020;
+        --bg-hover: #2a2a2a;
+        --panel: #202020;
+        --text: #e9e9e7;
+        --muted: #a3a3a0;
+        --faint: #7d7d7a;
+        --border: #2f2f2f;
+        --border-strong: #3d3d3d;
+        --link: #5aa9ec;
+        --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 14px rgba(0,0,0,.35);
+        --shadow-lg: 0 12px 40px rgba(0,0,0,.6);
+        --chip-active-bg: #e9e9e7;
+        --chip-active-text: #191919;
+        --fav-on-bg: #4d3d10;
+        --overlay: rgba(0,0,0,.6);
+        --close-bg: rgba(255,255,255,.07);
+        --check: #7cc78d;
+        --act-bg: #2a5a33;
+        --act-border: #478254;
+        --lesson-bg: #38300f;
+        --lesson-pv-bg: #1d3557;
+        --lesson-pv-label: #dce9fd;
+        --lesson-pv-text: #a9ccf5;
+        --rm-bg: #17497a;
+        --rm-text: #ffffff;
+        --rm-chip-bg: #e3eefb;
+        --rm-chip-text: #123a63;
+        --rm-arrow: #9cc3ea;
+      }
+      :root[data-theme="dark"] .st-new  { background: #1d3557; color: #a9ccf5; }
+      :root[data-theme="dark"] .st-later{ background: #4d3d10; color: #f2d98c; }
+      :root[data-theme="dark"] .st-used { background: #1e4030; color: #9fd8b4; }
+      :root[data-theme="dark"] .status-picker button[aria-pressed="true"].st-new  { background: #1e40af; color: #dbeafe; }
+      :root[data-theme="dark"] .status-picker button[aria-pressed="true"].st-later{ background: #92400e; color: #fde68a; }
+      :root[data-theme="dark"] .status-picker button[aria-pressed="true"].st-used { background: #166534; color: #bbf7d0; }
+      :root[data-theme="dark"] .chat-mic.listening { background: #3a2226; }
+      :root[data-theme="dark"] .chat-note { color: #e8a06a; }
+      :root[data-theme="light"] {
+        color-scheme: light;
+        --bg: #ffffff;
+        --bg-soft: #f7f7f5;
+        --bg-hover: #f1f1ef;
+        --panel: #ffffff;
+        --text: #37352f;
+        --muted: #787774;
+        --faint: #9b9a97;
+        --border: #e6e6e3;
+        --border-strong: #d9d9d6;
+        --link: #2383e2;
+        --shadow: 0 1px 2px rgba(15,15,15,.05), 0 4px 14px rgba(15,15,15,.06);
+        --shadow-lg: 0 12px 40px rgba(15,15,15,.22);
+        --chip-active-bg: #37352f;
+        --chip-active-text: #ffffff;
+        --fav-on-bg: #fdf0cd;
+        --overlay: rgba(15,15,15,.45);
+        --close-bg: rgba(55,53,47,.055);
+        --check: #1e7a34;
+        --act-bg: #c9ecd4;
+        --act-border: #9ed3ab;
+        --lesson-bg: #fbf3da;
+        --lesson-pv-bg: #e3ecfd;
+        --lesson-pv-label: #1e4f9c;
+        --lesson-pv-text: #274b7a;
+        --rm-bg: #1d6bc4;
+        --rm-text: #ffffff;
+        --rm-chip-bg: #ffffff;
+        --rm-chip-text: #17538f;
+        --rm-arrow: #c4def7;
+      }
+      :root[data-theme="light"] .st-new  { background: #dbeafe; color: #1e4f9c; }
+      :root[data-theme="light"] .st-later{ background: #fdf0cd; color: #7a5410; }
+      :root[data-theme="light"] .st-used { background: #d9ecdd; color: #1d5c33; }
+      :root[data-theme="light"] .status-picker button[aria-pressed="true"].st-new  { background: #1d4ed8; color: #ffffff; }
+      :root[data-theme="light"] .status-picker button[aria-pressed="true"].st-later{ background: #b45309; color: #ffffff; }
+      :root[data-theme="light"] .status-picker button[aria-pressed="true"].st-used { background: #15803d; color: #ffffff; }
+      :root[data-theme="light"] .chat-mic.listening { background: #fdebec; }
+      :root[data-theme="light"] .chat-note { color: #b3541e; }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Hind Siliguri", "Noto Sans Bengali", ui-sans-serif, system-ui, sans-serif;
+        font-size: 16px;
+        line-height: 1.55;
+      }
+      button, input, select { font: inherit; color: inherit; }
+      button { cursor: pointer; }
+      /* Scroll lock: while the menu or the detail sheet is open, the
+         page behind it must not scroll. overflow:hidden alone does not
+         stop touch scrolling on mobile browsers/webviews, so the body
+         is also pinned with position:fixed (JS sets its top offset to
+         the current scroll position, keeping the page visually still)
+         and overscroll chaining is switched off. */
+      html.scroll-locked, body.scroll-locked {
+        overflow: hidden !important;
+        overscroll-behavior: none;
+      }
+      body.scroll-locked {
+        position: fixed;
+        left: 0;
+        right: 0;
+        width: 100%;
+      }
+      a { color: var(--link); }
+      .wrap { max-width: 1100px; margin: 0 auto; padding: 0 20px 72px; }
 
-/* ---------- Header ---------- */
-.site-header {
-  position: sticky; top: 0; z-index: 40;
-  background: var(--header-bg);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--border);
-  transition: transform .28s ease;
+      /* ---------- Page head ---------- */
+      /* Sticky top bar: heading row only (the category chips now live
+         inside the menu's Filter tab). It hides when the page is
+         scrolled down and comes back on scroll up (see the scroll
+         handler in the script). */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: var(--bg);
+        margin: 0 -20px;
+        padding: 0 20px 4px;
+        transition: transform .25s ease;
+        will-change: transform;
+      }
+      .topbar.bar-hidden { transform: translateY(-100%); }
+      @media (prefers-reduced-motion: reduce) {
+        .topbar { transition: none; }
+      }
+      .page-head {
+        display: flex; align-items: center; justify-content: flex-start;
+        gap: 10px;
+        margin: 0;
+        padding-top: 18px;
+        padding-bottom: 6px;
+      }
+      /* Master Index icon: bare icon at the far right end of the heading
+         row — no border, background box or button outline */
+      .mi-icon-btn {
+        flex: 0 0 auto;
+        margin-left: auto;
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 40px; height: 40px;
+        padding: 0;
+        background: none; border: 0; outline: none; box-shadow: none;
+        -webkit-appearance: none; appearance: none;
+        color: var(--muted);
+      }
+      .mi-icon-btn:hover { color: var(--text); }
+      .mi-icon-btn:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 6px; }
+      /* Theme toggle: same bare-icon style and size as the menu button,
+         sitting immediately in front of it (the menu button's own
+         margin-left:auto is cancelled here so the pair stays together
+         at the right end of the heading row). The icon always follows
+         the current theme: sun in light mode, crescent moon in dark
+         mode — [data-theme] carries the current theme (from the system
+         setting, or the toggle's session-only override). */
+      .theme-toggle + .mi-icon-btn { margin-left: 0; }
+      .theme-toggle .ico-moon { display: none; }
+      @media (prefers-color-scheme: dark) {
+        .theme-toggle .ico-sun { display: none; }
+        .theme-toggle .ico-moon { display: block; }
+      }
+      :root[data-theme="light"] .theme-toggle .ico-sun { display: block; }
+      :root[data-theme="light"] .theme-toggle .ico-moon { display: none; }
+      :root[data-theme="dark"] .theme-toggle .ico-sun { display: none; }
+      :root[data-theme="dark"] .theme-toggle .ico-moon { display: block; }
+      /* Menu popup (Master Index / Filter tabs): one enlarged sheet, and
+         both tabs are identical — same width, same style, and both
+         panels share one card style and one FIXED size (width and
+         height), so switching tabs never changes the panel's size at
+         all. Content taller than the fixed height scrolls inside its
+         own panel instead of growing the sheet. The sheet is sized to
+         (nearly) the full viewport height and the menu overlay keeps
+         only a slim margin around it, so while the menu is open the
+         page's heading row at the top sits hidden behind the sheet
+         instead of showing above it. */
+      #masterOverlay { padding: 10px; }
+      .mi-sheet {
+        max-width: 720px; width: 100%;
+        height: min(900px, calc(100vh - 20px));
+        height: min(900px, calc(100dvh - 20px));
+        display: flex; flex-direction: column;
+      }
+      .mi-sheet .inner {
+        padding: 18px 22px 22px;
+        flex: 1 1 auto; min-height: 0;
+        display: flex; flex-direction: column;
+      }
+      .mi-sheet h3 { margin: 0; }
+      .mi-sheet p { margin: 0 0 8px; font-size: 15px; }
+      .mi-sheet p:last-child { margin-bottom: 0; }
+      .mi-sheet .k { color: var(--muted); }
+      .mi-tabs {
+        display: flex; gap: 4px;
+        border-bottom: 1px solid var(--border);
+        margin-top: 14px;
+      }
+      .mi-tab {
+        flex: 1 1 0;
+        min-width: 0;
+        text-align: center;
+        border: 0; background: none;
+        padding: 8px 14px;
+        min-height: 42px;
+        font-size: 15px; font-weight: 600;
+        color: var(--muted);
+        border-bottom: 2px solid transparent;
+        margin-bottom: -1px;
+      }
+      .mi-tab:hover { color: var(--text); }
+      .mi-tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--text); }
+      .mi-tab:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 4px; }
+      .mi-panel {
+        margin-top: 14px;
+        width: 100%;
+        /* The panel flex-fills the sheet's one fixed height, identical
+           for the Master Index and Filter panels: the sheet never
+           grows or shrinks when tabs switch. Longer content scrolls
+           inside the panel (overflow-y: auto). */
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        background: var(--bg-soft);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px;
+      }
+      .mi-panel .controls { margin: 0; }
+      /* Master Index tab: the existing source lines, tidied — a
+         summary strip on top, one card per profile (name, its
+         collection line, its profile link), and the rule as a
+         closing note. Presentation only: the words are the same
+         ones the panel always carried, and the cards do not filter
+         or do anything beyond the profile links that were already
+         in the text. */
+      .src-summary {
+        display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+        padding: 12px 14px;
+        margin-bottom: 12px;
+      }
+      .src-summary-num { font-size: 19px; font-weight: 700; line-height: 1.3; }
+      .src-summary-sub { font-size: 14px; color: var(--muted); }
+      .src-list { display: flex; flex-direction: column; gap: 10px; }
+      .src-card {
+        display: flex; gap: 12px; align-items: flex-start;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+        padding: 13px 14px;
+      }
+      .src-avatar {
+        flex: 0 0 auto;
+        width: 42px; height: 42px;
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 17px; font-weight: 700; line-height: 1;
+      }
+      .src-av-1 { background: #dbeafe; color: #1e4f9c; }
+      .src-av-2 { background: #d7f0ee; color: #14665f; }
+      .src-av-3 { background: #fdf0cd; color: #7a5410; }
+      @media (prefers-color-scheme: dark) {
+        .src-av-1 { background: #1d3557; color: #a9ccf5; }
+        .src-av-2 { background: #173f3a; color: #93d5cc; }
+        .src-av-3 { background: #4d3d10; color: #f2d98c; }
+      }
+      :root[data-theme="dark"] .src-av-1 { background: #1d3557; color: #a9ccf5; }
+      :root[data-theme="dark"] .src-av-2 { background: #173f3a; color: #93d5cc; }
+      :root[data-theme="dark"] .src-av-3 { background: #4d3d10; color: #f2d98c; }
+      :root[data-theme="light"] .src-av-1 { background: #dbeafe; color: #1e4f9c; }
+      :root[data-theme="light"] .src-av-2 { background: #d7f0ee; color: #14665f; }
+      :root[data-theme="light"] .src-av-3 { background: #fdf0cd; color: #7a5410; }
+      .src-main { flex: 1 1 auto; min-width: 0; }
+      .mi-sheet p.src-name { font-size: 16px; font-weight: 700; line-height: 1.35; margin: 1px 0 3px; }
+      .mi-sheet p.src-meta { font-size: 14px; color: var(--muted); line-height: 1.5; margin: 0 0 5px; }
+      .src-meta strong { color: var(--text); font-weight: 700; }
+      .src-link { font-size: 14px; font-weight: 500; text-decoration: none; word-break: break-all; }
+      .src-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+      .mi-sheet p.src-rule {
+        margin: 14px 0 0;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+        font-size: 14px; color: var(--muted); line-height: 1.55;
+      }
+      .src-rule .k { font-weight: 600; color: var(--text); }
+      /* Category chips section inside the Filter tab */
+      .filter-cat { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+      .filter-cat-label { font-weight: 600; font-size: 15px; margin: 0 0 8px !important; }
+      h1 {
+        font-size: clamp(28px, 5vw, 38px);
+        font-weight: 700;
+        line-height: 1.25;
+        margin: 0;
+        letter-spacing: -.01em;
+        min-width: 0;
+      }
+      @media (max-width: 480px) {
+        h1 { font-size: 26px; }
+        .page-head { gap: 8px; }
+      }
+      /* The heading doubles as the Home button: clicking it always
+         returns to the very top (see goHome in the script). */
+      h1#homeHeading { cursor: pointer; }
+      h1#homeHeading:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: 4px; }
+      .lede { color: var(--muted); font-size: 16.5px; margin: 0 0 4px; max-width: 46em; }
+      .lede strong { color: var(--text); font-weight: 600; }
+
+      /* ---------- Callout / master index ---------- */
+      .callout {
+        display: flex; gap: 12px;
+        background: var(--bg-soft);
+        border-radius: 10px;
+        padding: 14px 16px;
+        margin: 22px 0 8px;
+        font-size: 15px;
+      }
+      .callout .c-ico { flex: 0 0 auto; margin-top: 2px; color: var(--muted); }
+      .callout p { margin: 0 0 4px; }
+      .callout p:last-child { margin-bottom: 0; }
+      .callout .k { color: var(--muted); }
+      /* Master index: collapsed by default, toggled from its header */
+      .master-index { display: block; }
+      .mi-head {
+        display: flex; align-items: center; gap: 12px;
+        width: 100%;
+        background: none; border: 0; padding: 0;
+        text-align: left; font: inherit; color: inherit;
+      }
+      .mi-head .c-ico { margin-top: 0; display: flex; }
+      .mi-title { flex: 1; font-weight: 700; font-size: 15px; min-width: 0; }
+      .mi-chev { flex: 0 0 auto; display: flex; color: var(--muted); transition: transform .18s ease; }
+      .master-index.open .mi-chev { transform: rotate(180deg); }
+      .mi-head:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: 4px; }
+      .mi-body { margin-top: 10px; padding-left: 32px; }
+      @media (prefers-reduced-motion: reduce) {
+        .mi-chev { transition: none; }
+      }
+      .fmt-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+      .fmt {
+        font-size: 13px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 2px 8px;
+        color: var(--muted);
+      }
+
+      /* ---------- Database controls ---------- */
+      .db-head {
+        display: flex; align-items: baseline; gap: 10px;
+        margin: 30px 0 4px;
+      }
+      .db-head h2 { font-size: 21px; font-weight: 700; margin: 0; }
+      .db-head .count { color: var(--faint); font-size: 14px; }
+      /* Top control bar: view switch + favourites left, status right */
+      .controls {
+        display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+        justify-content: space-between;
+        margin: 2px 0 4px;
+      }
+      .controls-left { display: flex; gap: 8px; align-items: center; }
+      .controls-right { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+      .controls select {
+        height: 42px;
+        min-height: 42px;
+        line-height: 40px;
+        border: 1px solid var(--border-strong);
+        border-radius: 8px;
+        background-color: var(--panel);
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23787774' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 10px center;
+        background-size: 14px 14px;
+        -webkit-appearance: none;
+        appearance: none;
+        padding: 0 32px 0 10px;
+        font-size: 15px;
+        max-width: 100%;
+      }
+      .fav-filter {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 42px; height: 42px;
+        min-height: 42px;
+        border: 1px solid var(--border-strong);
+        border-radius: 8px;
+        background: var(--panel);
+        padding: 0;
+        font-size: 19px; line-height: 1;
+        color: var(--faint);
+      }
+      .fav-filter[aria-pressed="true"] { background: var(--fav-on-bg); border-color: var(--star); color: var(--star); }
+      .seg {
+        display: inline-flex;
+        border: 1px solid var(--border-strong);
+        border-radius: 8px;
+        overflow: hidden;
+        background: var(--panel);
+      }
+      .seg button {
+        border: 0; background: transparent;
+        min-height: 42px; padding: 0 14px;
+        font-size: 15px; font-weight: 500;
+        color: var(--muted);
+      }
+      .seg button + button { border-left: 1px solid var(--border); }
+      .seg button[aria-pressed="true"] { background: var(--bg-hover); color: var(--text); font-weight: 600; }
+      /* Category chips: shown inside the menu's Filter tab, wrapping
+         onto as many rows as the panel width needs (no sideways scroll) */
+      .chips {
+        display: flex; flex-wrap: wrap; gap: 7px;
+        padding: 2px 0 0;
+        max-width: 100%;
+      }
+      .chip {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        border: 1px solid var(--border-strong);
+        background: var(--panel);
+        border-radius: 999px;
+        min-height: 38px;
+        padding: 4px 13px;
+        font-size: 14.5px; font-weight: 500;
+      }
+      .chip .n { color: var(--faint); font-size: 13px; margin-left: 3px; }
+      .chip[aria-pressed="true"] { background: var(--chip-active-bg); color: var(--chip-active-text); border-color: var(--chip-active-bg); }
+      .chip[aria-pressed="true"] .n { color: inherit; opacity: .65; }
+
+      /* ---------- Tags & status ---------- */
+      .tag {
+        display: inline-block;
+        font-size: 13px; font-weight: 500;
+        border-radius: 5px;
+        padding: 1px 8px;
+        white-space: nowrap;
+      }
+      .status {
+        display: inline-block;
+        font-size: 13px; font-weight: 500;
+        border-radius: 999px;
+        padding: 1px 9px;
+        white-space: nowrap;
+      }
+      .st-new  { background: #dbeafe; color: #1e4f9c; }
+      .st-later{ background: #fdf0cd; color: #7a5410; }
+      .st-used { background: #d9ecdd; color: #1d5c33; }
+      @media (prefers-color-scheme: dark) {
+        .st-new  { background: #1d3557; color: #a9ccf5; }
+        .st-later{ background: #4d3d10; color: #f2d98c; }
+        .st-used { background: #1e4030; color: #9fd8b4; }
+      }
+
+      /* ---------- Gallery ---------- */
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 252px), 1fr));
+        gap: 16px;
+        margin-top: 16px;
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: var(--shadow);
+        text-align: left;
+        padding: 0;
+        width: 100%;
+        display: flex; flex-direction: column;
+        transition: box-shadow .15s ease;
+      }
+      .card:hover, .card:focus-visible { box-shadow: var(--shadow-lg); outline: none; }
+      .card .thumb { line-height: 0; position: relative; }
+      .card .thumb svg { width: 100%; height: auto; display: block; }
+      .card .thumb img, .sheet .thumb img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+      .thumb-wrap { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; }
+      .thumb-wrap img.framed { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; aspect-ratio: auto; display: block; -webkit-user-drag: none; user-select: none; }
+      .sheet .thumb-wrap { cursor: grab; touch-action: none; }
+      .sheet .thumb-wrap.dragging { cursor: grabbing; }
+      .thumb-wrap .framed-art { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+      .thumb-wrap span.framed-art svg { width: 100%; height: 100%; display: block; }
+      /* Detail-sheet thumbnail: no overlay buttons at all — the AI
+         thumbnail is the card's default and Mini installs it directly,
+         so the thumbnail carries no magic or restore button. */
+      /* Detail and menu overlays: vertical touch pans scroll the
+         sheet as before (manipulation still allows pan-y), and
+         disabling the browser's own double-tap-to-zoom means a
+         double-tap is delivered to the page as taps instead of being
+         swallowed by the platform. The sheet itself also opts out of
+         text selection and the iOS long-press callout: on a real
+         phone a double-tap on sheet text otherwise becomes a word
+         selection (or a scroll) and the taps never reach the page —
+         the fields where the user actually types (the chat input,
+         the example textarea) keep normal text selection. There is
+         no swipe-to-close; closing is by the × button, a backdrop
+         tap, Escape, or a double-tap/double-click on non-interactive
+         areas (see setupDoubleTapToClose). */
+      #overlay, #masterOverlay { touch-action: manipulation; }
+      .sheet { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+      .sheet input, .sheet textarea { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+      /* AI-thumbnail request note: small line directly under the detail
+         thumbnail, shown only while a request is pending (no AI image yet) */
+      .ai-thumb-note {
+        margin: 0;
+        padding: 10px 22px 0;
+        font-size: 13.5px;
+        line-height: 1.45;
+        color: var(--muted);
+        background: var(--panel);
+      }
+      /* Favourite star on the card thumbnail: the ★ glyph sits on a
+         light translucent black round disc — no border/stroke, no
+         shadow. Not favourited: the glyph is pure white
+         (#fff) on the disc. Favourited: the glyph
+         turns yellow (#ffd94d), disc unchanged. The 38px touch area
+         is unchanged. No press feedback of any kind: no :active
+         scale, no pop/bounce on toggle, no transition or transform
+         at all — a click only swaps the glyph colour instantly, in
+         place, so the button never moves or resizes and the card
+         grid never shifts. */
+      .card .fav {
+        position: absolute; top: 8px; right: 8px;
+        width: 38px; height: 38px;
+        border: 0; border-radius: 50%;
+        background: rgba(0,0,0,.25); box-shadow: none;
+        color: #fff;
+        font-size: 19px; line-height: 1;
+        display: flex; align-items: center; justify-content: center;
+        padding: 0;
+        transform: none;
+        transition: none;
+        animation: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .card .fav.on { color: #ffd94d; transform: none; }
+      .card .fav:active, .card .fav:hover, .card .fav:focus { transform: none; animation: none; }
+      .card .body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+      .card h3 { font-size: 16.5px; font-weight: 600; line-height: 1.4; margin: 0; }
+      /* Card-face summary: at most TWO lines on the card itself, so
+         the grid stays clean and even. Anything beyond two lines is
+         cut off here (with an ellipsis) — the full summary text is
+         shown only inside the card, in the detail sheet (.sheet .sum
+         below, which is never clamped). */
+      .card .sum {
+        font-size: 14px; color: var(--muted); margin: 0;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        overflow: hidden;
+      }
+      .card .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: auto; padding-top: 4px; }
+      .card .meta + .meta { margin-top: 0; padding-top: 0; }
+      .card .date { font-size: 13.5px; color: var(--faint); }
+      .card .src { font-size: 13.5px; color: var(--faint); }
+      /* Card footer line: the profile name on the left and the
+         date at the right end of the same line. The time is NOT
+         here — it sits at the far right of the tag/status row
+         above (see .card-time's margin-left: auto). */
+      .card .meta-foot { justify-content: space-between; align-items: center; }
+      .card .meta-foot .date { min-width: 0; }
+      .card .meta-foot .src { margin-left: auto; text-align: right; }
+      /* Card time: on the card face it sits at the far right end
+         of the tag/status row, on that same line (pushed there by
+         margin-left: auto). The same .card-time element is reused
+         at the top of the detail sheet, beside the category tag,
+         so the selector is not scoped to .card. */
+      .card-time { font-size: 13.5px; color: var(--tc, var(--faint)); margin-left: auto; white-space: nowrap; font-weight: 600; }
+      /* Card time colour rule (every card, wherever its time shows
+         — the tag row, the footer line, the board view, or the
+         detail sheet): the TIME text colour matches that card's own
+         category tag, in two theme versions — in the light theme it
+         is the tag's TEXT colour (the CATS tagFg), in the dark
+         theme the tag's BACKGROUND colour (the CATS tagBg). The
+         per-card colours arrive as the --tc (light) / --tc-dark
+         (dark) CSS variables from timeStyle(). Times use .tmatch /
+         .card-time. DATES are not coloured: a date always renders
+         in the plain default colour, exactly like the profile name
+         (.src / .date use var(--faint)). */
+      .tmatch { color: var(--tc, inherit); font-weight: 600; }
+      @media (prefers-color-scheme: dark) {
+        .card-time, .tmatch { color: var(--tc-dark, var(--tc, inherit)); }
+      }
+      :root[data-theme="light"] .card-time, :root[data-theme="light"] .tmatch { color: var(--tc, inherit); }
+      :root[data-theme="dark"] .card-time, :root[data-theme="dark"] .tmatch { color: var(--tc-dark, var(--tc, inherit)); }
+      /* Card footer arrangement (every card): profile name on the
+         left, date on the right. */
+      .card .meta-foot .src-left { margin-left: 0; text-align: left; }
+      .card .meta-foot .date-right { margin-left: auto; text-align: right; }
+      /* Detail sheet meta line: one line only — profile name on the
+         left, date on the right (the flipped footer arrangement).
+         It sits directly under the summary text that follows the
+         title, above the props rows. The date appears only on this
+         line (there is no date row in the props any more). The tag
+         and time are not here; they sit together at the very top of
+         the sheet in the close-row. The .meta / .meta-foot / .date /
+         .src rules mirror the card's own ones above. */
+      .sheet-meta { margin-top: 10px; display: flex; flex-direction: column; gap: 7px; }
+      .sheet-meta .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+      .sheet-meta .meta-foot { justify-content: space-between; }
+      .sheet-meta .meta-foot .date { min-width: 0; }
+      .sheet-meta .date { font-size: 13.5px; color: var(--faint); }
+      .sheet-meta .src { font-size: 13.5px; color: var(--faint); }
+      .sheet-meta .meta-foot .src { margin-left: auto; text-align: right; }
+      .sheet-meta .meta-foot .src-left { margin-left: 0; text-align: left; }
+      .sheet-meta .meta-foot .date-right { margin-left: auto; text-align: right; }
+
+      /* ---------- Board view ---------- */
+      .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 16px; align-items: start; }
+      .col { background: var(--bg-soft); border-radius: 12px; padding: 12px; }
+      .col h4 { margin: 0 0 10px; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+      .col .mini {
+        background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+        padding: 10px 12px; margin-bottom: 10px; width: 100%; text-align: left;
+        box-shadow: var(--shadow); display: block;
+      }
+      .col .mini:last-child { margin-bottom: 0; }
+      .col .mini .t { font-weight: 600; font-size: 15px; line-height: 1.4; display: block; margin-bottom: 5px; }
+      /* Board card face follows the gallery card's arrangement:
+         the tag row carries the time at its far right end, and the
+         line below it has the profile name on the left and the
+         date at the right end. */
+      .col .mini .tagrow { display: flex; align-items: center; gap: 6px; }
+      .col .mini .d { font-size: 13px; color: var(--faint); display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 5px; }
+      .col .empty-note { color: var(--faint); font-size: 14px; margin: 0; }
+
+      .empty {
+        border: 1px dashed var(--border-strong);
+        border-radius: 12px;
+        padding: 34px 18px;
+        text-align: center;
+        color: var(--muted);
+        margin-top: 16px;
+      }
+
+      /* ---------- Detail modal ---------- */
+      .overlay {
+        position: fixed; inset: 0;
+        background: var(--overlay);
+        display: none;
+        align-items: flex-start; justify-content: center;
+        padding: 28px 14px;
+        overflow-y: auto;
+        overscroll-behavior: none;
+        z-index: 50;
+      }
+      .overlay.open { display: flex; }
+      .sheet {
+        background: var(--panel);
+        border-radius: 14px;
+        box-shadow: var(--shadow-lg);
+        /* Detail card width (web): widened slightly on both sides —
+           580px → 640px (+30px per side) so the tall, narrow sheet
+           reads a little broader without becoming oversized. On
+           narrow screens width:100% still governs, so phones are
+           unaffected. Grid cards are untouched. */
+        width: 100%; max-width: 640px;
+        overflow: hidden;
+        margin: auto 0;
+      }
+      .sheet .thumb { line-height: 0; position: relative; }
+      .sheet .thumb svg { width: 100%; height: auto; display: block; }
+      .sheet .inner { padding: 20px 22px 24px; }
+      .sheet h3 { font-size: 21px; font-weight: 700; line-height: 1.35; margin: 8px 0 4px; }
+      .sheet .close-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: -6px -6px 0 0; }
+      .sheet .close-row .tag { font-size: 13.5px; padding: 3px 10px; }
+      /* Detail-sheet top row: the order at the left is category tag,
+         then the card's time — opposite the × button, which stays
+         alone at the far right end of the row. Cards with no known
+         time show the tag alone (the time element is hidden). The
+         time keeps the tag-colour rule (.card-time / --tc); only
+         its auto left margin from the card-face layout is
+         cancelled here. */
+      .sheet .close-row .top-tags { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
+      .sheet .close-row .card-time { margin-left: 0; }
+      /* Right side of the detail sheet's top row: only the × button. */
+      .sheet .close-row .close-side { display: flex; align-items: center; gap: 12px; flex: 0 0 auto; }
+      /* Detail header line: sits directly above the main detail
+         content block (the organised steps/prompt part under the
+         অবস্থা row) — "বিস্তারিত" as a heading on the left and the
+         clickable "সোর্স" text at the right end of the SAME line,
+         the way the profile name and the date share one line
+         (name left, date right). The line lives outside the
+         prompt wrap, so on cards with no detail content it still
+         appears in the same place, right after the অবস্থা
+         section, and the source stays available on every card.
+         The link opens the card's post. Plain link-styled text,
+         no box. */
+      .detail-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+      .detail-head .detail-head-label { font-weight: 600; font-size: 16px; }
+      .source-link { font-size: 14.5px; font-weight: 500; color: var(--link); text-decoration: none; white-space: nowrap; }
+      .source-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+      .close-btn {
+        width: 40px; height: 40px; border-radius: 50%;
+        border: 1px solid var(--border); background: var(--panel);
+        font-size: 18px; line-height: 1; color: var(--muted);
+        box-shadow: none;
+      }
+      /* × icon colour (user's request, 2026-11-29): the × glyph is
+         WHITE in the dark theme. In the light theme the button sits
+         on a near-white faint tint where a white glyph would be
+         invisible, so there it keeps the dark text colour — the
+         same two-version logic the user set for the copy flash
+         (white in dark, dark in light) so the change is visible in
+         both themes. No shadow on the button in either theme. */
+      :root[data-theme="dark"] .close-btn { color: #ffffff; }
+      :root[data-theme="light"] .close-btn { color: var(--text); }
+      /* Detail-sheet close (×): a very faint background tint behind
+         the button so it reads gently against the sheet without
+         looking heavy — light warm grey in the light theme, soft
+         white tint in the dark theme (via --close-bg). Size,
+         position and close behaviour are unchanged. Scoped to the
+         detail overlay only; the menu sheet's close button keeps
+         its plain panel background. */
+      #overlay .close-btn { background: var(--close-bg); }
+      .props { margin: 14px 0 0; border-top: 1px solid var(--border); }
+      .prop { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 15px; }
+      .prop .pk { flex: 0 0 80px; color: var(--muted); align-self: center; }
+      .prop .pv { flex: 1 1 auto; min-width: 0; }
+      .sheet .sum { font-size: 15.5px; margin: 14px 0 0; }
+      .prompt-box {
+        background: var(--bg-soft);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px 14px;
+        margin-top: 8px;
+        font-size: 14.5px;
+        white-space: pre-wrap;
+        word-break: break-word;
+        line-height: 1.6;
+      }
+      /* Clickable site names / URLs inside detail text */
+      .sheet .sum a, .sheet h3 a, .prompt-box a {
+        color: var(--link);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+
+      /* ---------- Rich steps box (headings / bullets / checkmarks) ---------- */
+      :root { --check: #1e7a34; }
+      @media (prefers-color-scheme: dark) { :root { --check: #7cc78d; } }
+      .prompt-box.rich { white-space: normal; }
+      .steps-intro { font-weight: 600; font-size: 15.5px; line-height: 1.5; margin: 0; }
+      .step-sec { margin-top: 16px; }
+      .step-sec h4 { font-size: 15.5px; font-weight: 700; line-height: 1.45; margin: 0 0 6px; }
+      .step-list { list-style: none; margin: 0; padding: 0; }
+      .step-list li { position: relative; padding-left: 21px; margin: 0 0 5px; }
+      .step-list li:last-child { margin-bottom: 0; }
+      .step-list li::before {
+        content: "•"; position: absolute; left: 5px; top: 0;
+        color: var(--muted); font-weight: 700;
+      }
+      .step-list li.chk { font-weight: 500; }
+      .step-list li.chk::before { content: "✓"; left: 1px; color: var(--check); }
+      .steps-final { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 18px; }
+
+      /* ---------- Roadmap / action line / lesson (steps box) ---------- */
+      :root { --act-bg: #c9ecd4; --act-border: #9ed3ab; --lesson-bg: #fbf3da; --lesson-pv-bg: #e3ecfd; --lesson-pv-label: #1e4f9c; --lesson-pv-text: #274b7a; --rm-bg: #1d6bc4; --rm-text: #ffffff; --rm-chip-bg: #ffffff; --rm-chip-text: #17538f; --rm-arrow: #c4def7; }
+      @media (prefers-color-scheme: dark) { :root { --act-bg: #2a5a33; --act-border: #478254; --lesson-bg: #38300f; --lesson-pv-bg: #1d3557; --lesson-pv-label: #dce9fd; --lesson-pv-text: #a9ccf5; --rm-bg: #17497a; --rm-text: #ffffff; --rm-chip-bg: #e3eefb; --rm-chip-text: #123a63; --rm-arrow: #9cc3ea; } }
+      /* Roadmap / steps-overview band: a rich, clearly visible blue
+         (vivid azure in the light theme, deep saturated blue in the
+         dark theme, via --rm-bg) runs as one full-width band — but it
+         stays strictly INSIDE the prompt box. Negative side margins
+         of −14px pull it out over the prompt box's side padding
+         only, so the colour fills the box edge to edge yet stops
+         at the inner edge of the box's own border: it never crosses
+         the box's boundary into the sheet around it (an earlier
+         version bled all the way to the sheet's edges and past the
+         box's top/bottom edges — that spill is corrected here).
+         Side padding of 14px keeps the label and chips exactly in
+         line with the box's other content. When the roadmap is the
+         prompt box's first child, a −12px top margin also fills
+         the box's top padding, so the band sits flush at the top
+         of the box with its top corners rounded (9px) to fit just
+         inside the box's own rounded corners; when an intro line
+         precedes it, a plain 20px gap sits above the band — the
+         same 20px gap the next section keeps below the band, so
+         the spacing around the band is even. Text and chips
+         unchanged. */
+      .roadmap { background: var(--rm-bg, var(--panel)); border: 0; border-radius: 0; margin: 20px -14px 0; padding: 14px; }
+      .prompt-box > .roadmap:first-child { margin-top: -12px; border-radius: 9px 9px 0 0; }
+      .rm-label { font-weight: 700; font-size: 14px; margin: 0 0 9px; color: var(--rm-text, var(--text)); }
+      .rm-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 5px; }
+      /* Roadmap chips: completely flat pills — only a background shade
+         from the roadmap palette (--rm-chip-bg), with NO border /
+         stroke and NO box-shadow at all. Crisp white on the vivid-blue
+         band in the light theme, pale ice-blue on the deep-blue band
+         in the dark theme — so the pills stand clearly apart from the
+         band in both themes, and the deep-blue chip text
+         (--rm-chip-text) stays easy to read on them. */
+      .rm-chip { background: var(--rm-chip-bg, var(--panel)); color: var(--rm-chip-text, var(--text)); border: 0; outline: none; box-shadow: none; border-radius: 999px; padding: 3px 11px; font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+      .rm-arrow { color: var(--rm-arrow, var(--faint)); font-size: 13px; }
+      /* Preview cards only (user's request, 2026-11-29): the roadmap
+         chips are smaller — less padding and a smaller size — and
+         their text is regular weight (400), not bold. The arrows
+         between the chips and the band's Option-1 colours (light
+         grey, black text) are unchanged, and every other card keeps
+         the standard chip size and weight above. */
+      #sheetPrompt.preview .rm-chip { font-size: 12.5px; font-weight: 400; padding: 2px 8px; }
+      .step-sec { margin-top: 20px; }
+      /* করণীয় line: a clearly deeper green fill plus a soft green
+         border (--act-bg / --act-border), so the action line stands
+         visibly apart from the prompt box's pale background in both
+         themes instead of blending into it. */
+      .step-act { margin: 9px 0 0; background: var(--act-bg); border: 1px solid var(--act-border, var(--border-strong)); border-radius: 8px; padding: 9px 12px; font-weight: 600; font-size: 14.5px; line-height: 1.55; }
+      .step-act .act-check { color: var(--check); font-weight: 700; margin-right: 2px; }
+      /* Preview layout (note 2): on the preview cards করণীয় becomes a
+         full-width band like the roadmap and মূল শিক্ষা bands — the
+         same −14px side margins pull its green fill out over the
+         prompt box's side padding to the inner edge of the box's
+         border, so no gap is left on either side. The green fill
+         (--act-bg) is unchanged. Inside the band, the "করণীয়" label
+         takes the মূল শিক্ষা label's font (.lesson-label: 700 / 14px)
+         and the action text under it stays small and plain, like
+         .lesson-text. */
+      #sheetPrompt.preview .step-act { margin: 14px -14px 0; border: 0; border-radius: 0; padding: 14px; font-weight: 400; }
+      #sheetPrompt.preview .step-act .act-label { font-weight: 700; font-size: 14px; margin: 0 0 4px; }
+      #sheetPrompt.preview .step-act .act-text { font-size: 13.5px; font-weight: 400; line-height: 1.55; margin: 0; }
+      /* Main lesson (মূল শিক্ষা): the same band rule as the roadmap.
+         It stays at the bottom of the prompt box where it always
+         was, but it is no longer a small bordered box floating with
+         empty space around it — negative side margins (−14px) pull
+         its own pale-yellow background (deep muted yellow in the
+         dark theme, via --lesson-bg) out over the prompt box's side
+         padding, so the colour fills the full width of the box,
+         left and right, while stopping at the inner edge of the
+         box's border, never outside it. The lesson is always the
+         prompt box's last element, so as :last-child a −12px bottom
+         margin also fills the box's bottom padding: the colour runs
+         right down to the bottom of the box, with the bottom corners
+         rounded (9px) to fit just inside the box's own rounded
+         corners. Gaps match the roadmap band exactly: 20px above
+         the band (the same gap the sections keep everywhere,
+         including below the roadmap) and the same 14px padding on
+         every side inside the band, so the two bands' spacing reads
+         even and balanced. */
+      .steps-lesson { margin: 20px -14px 0; background: var(--lesson-bg); border: 0; border-radius: 0; padding: 14px; }
+      .prompt-box > .steps-lesson:last-child { margin-bottom: -12px; border-radius: 0 0 9px 9px; }
+      .steps-lesson .lesson-label { font-weight: 700; font-size: 14px; margin: 0 0 4px; }
+      /* The summary text (সারাংশ) under the মূল শিক্ষা label: small
+         and plain — regular weight, no emphasis, and NO separate
+         background box of its own; it sits directly on the মূল
+         শিক্ষা band like ordinary text. */
+      .steps-lesson .lesson-text { font-size: 13.5px; font-weight: 400; line-height: 1.55; margin: 8px 0 0; }
+      /* Preview cards only: the মূল শিক্ষা band has its OWN scheme
+         (user's choice "খ", 2026-11-29) — the "নতুন" status tag's
+         blue, decoupled from the roadmap band (the roadmap keeps
+         the Option-1 light-grey / black scheme on these cards).
+         Light theme: pale-blue band (#e3ecfd) with dark-blue label
+         (#1e4f9c) and body text (#274b7a). Dark theme: the matching
+         deep-blue band (#1d3557, the dark "নতুন" tag background)
+         with pale-blue label and text, so it stays clearly
+         readable. The band stays full width like before, and every
+         other card keeps the yellow --lesson-bg band. */
+      #sheetPrompt.preview .steps-lesson { background: var(--lesson-pv-bg, var(--lesson-bg)); color: var(--lesson-pv-text, inherit); }
+      #sheetPrompt.preview .steps-lesson .lesson-label { color: var(--lesson-pv-label, inherit); }
+      #sheetPrompt.preview .steps-lesson .lesson-text { color: var(--lesson-pv-text, inherit); }
+      .step-prompt { margin: 8px 0 0; background: var(--bg-soft); border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; font-size: 14px; line-height: 1.65; word-break: break-word; }
+      /* Preview layout (note 1): on the preview cards a revealed prompt
+         is plain text — no box, border or background of its own; the
+         three-button row above it replaces the old prompt box. */
+      #sheetPrompt.preview .step-prompt { background: none; border: 0; border-radius: 0; padding: 0; white-space: pre-wrap; }
+      /* Preview cards only (user's request, 2026-11-29): when a prompt
+         is shown, its text reads LIGHTER than before — a softer colour
+         (the muted tone) and regular weight, not the dark, heavier
+         look it had. Applies to the revealed step prompts in the rich
+         box, and to the whole box text on a plain (non-rich) preview
+         card, where the box itself is the prompt. Other sections of
+         the rich box (headings, bullets, bands) keep their colours,
+         and every non-preview card is unchanged. */
+      #sheetPrompt.preview .step-prompt { color: var(--muted); font-weight: 400; }
+      #sheetPrompt.preview:not(.rich) { color: var(--muted); font-weight: 400; }
+      /* Preview cards only, DARK theme only (user's request,
+         2026-11-29): the revealed prompt text is NOT stark pure
+         white — it takes the soft, gentle tone of the detail
+         sheet's × (close) button background. That background is a
+         soft white tint (--close-bg: white at 7% over the sheet);
+         as a background tint 7% is right, but as a text colour it
+         would vanish, so the same soft white is used at a readable
+         strength (55%) — a pale, soft tone in exactly that family,
+         never pure white. The light theme keeps the muted tone
+         above, unchanged, and non-preview cards are untouched. */
+      :root[data-theme="dark"] #sheetPrompt.preview .step-prompt { color: rgba(255,255,255,.55); }
+      :root[data-theme="dark"] #sheetPrompt.preview:not(.rich) { color: rgba(255,255,255,.55); }
+      .step-prompt + .step-list { margin-top: 9px; }
+      .copy-btn {
+        margin-top: 10px;
+        min-height: 40px;
+        border: 1px solid var(--border-strong);
+        background: var(--panel);
+        border-radius: 8px;
+        padding: 6px 14px;
+        font-size: 14.5px; font-weight: 500;
+      }
+
+      /* ---------- Example editor (in detail sheet) ---------- */
+      .example-editor { margin-top: 10px; }
+      .example-editor textarea {
+        width: 100%;
+        border: 1px solid var(--border-strong);
+        border-radius: 10px;
+        background: var(--panel);
+        padding: 10px 12px;
+        font-size: 15px;
+        line-height: 1.6;
+        resize: vertical;
+        font-family: inherit;
+      }
+      .example-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+      .example-actions .copy-btn { margin-top: 8px; }
+      .save-btn {
+        background: var(--chip-active-bg);
+        color: var(--chip-active-text);
+        border-color: var(--chip-active-bg);
+        font-weight: 600;
+      }
+
+      /* ---------- Status picker (in detail sheet) ---------- */
+      /* The three status buttons sit in the middle of the "অবস্থা"
+         row, on one single line, all three exactly equal width and
+         together filling the row's full available width — no empty
+         space after or beside them, only the small equal gaps
+         between them. flex: 1 1 0 on each button makes them share
+         the row equally; nowrap keeps them on one line on mobile. */
+      .status-picker { display: flex; flex-wrap: nowrap; gap: 6px; width: 100%; }
+      .status-picker button {
+        flex: 1 1 0;
+        min-width: 0;
+        white-space: nowrap;
+        text-align: center;
+        border: 1px solid var(--border-strong);
+        background: var(--panel);
+        color: var(--muted);
+        border-radius: 999px;
+        min-height: 42px;
+        padding: 8px 6px;
+        font-size: 14.5px; font-weight: 500;
+      }
+      .status-picker button[aria-pressed="true"] { border-color: transparent; font-weight: 700; }
+      .status-picker button[aria-pressed="true"].st-new  { background: #1d4ed8; color: #ffffff; }
+      .status-picker button[aria-pressed="true"].st-later{ background: #b45309; color: #ffffff; }
+      .status-picker button[aria-pressed="true"].st-used { background: #15803d; color: #ffffff; }
+      @media (prefers-color-scheme: dark) {
+        .status-picker button[aria-pressed="true"].st-new  { background: #1e40af; color: #dbeafe; }
+        .status-picker button[aria-pressed="true"].st-later{ background: #92400e; color: #fde68a; }
+        .status-picker button[aria-pressed="true"].st-used { background: #166534; color: #bbf7d0; }
+      }
+
+      /* ---------- Per-prompt tools (copy + on-demand example) ---------- */
+      .prompt-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+      .prompt-tools { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+      .prompt-head .prompt-tools { margin-top: 14px; margin-left: auto; }
+      .tool-btn {
+        display: inline-flex; align-items: center; gap: 5px;
+        min-height: 34px; padding: 4px 10px;
+        border: 1px solid var(--border-strong);
+        background: var(--panel);
+        border-radius: 7px;
+        font-size: 13.5px; font-weight: 500;
+        color: var(--muted);
+      }
+      .tool-btn:hover { background: var(--bg-hover); color: var(--text); }
+      .tool-btn svg { flex: 0 0 auto; }
+      .tool-btn.requested { color: var(--check); border-color: var(--check); }
+      .tool-btn[aria-pressed="true"] { background: var(--bg-hover); color: var(--text); }
+      /* The main "Prompt" button (preview layout, note 1): standing
+         in the same row as the outline কপি / উদাহরণ buttons. */
+      /* The main "Prompt" button's background (user's FINAL rule,
+         2026-11-29, replacing the earlier "lighter tone" versions):
+         exactly the detail sheet's × (close) button background —
+         var(--close-bg), the same variable the × button itself
+         uses (#overlay .close-btn), so the two match in BOTH
+         themes automatically (a faint warm-grey tint in the light
+         theme, a soft white tint in the dark theme). The border
+         matches the × button's border too, and the text/icon take
+         the normal text colour so they stay readable on the faint
+         fill. The button's label, eye icon and behaviour are
+         unchanged. */
+      .tool-btn.prompt-main {
+        background: var(--close-bg);
+        border-color: var(--border);
+        color: var(--text);
+        font-weight: 600;
+        box-shadow: none;
+      }
+      .tool-btn.prompt-main:hover { background: var(--close-bg); border-color: var(--border); color: var(--text); opacity: .88; }
+      /* Copy feedback flash (user's two-version rule, corrected
+         2026-11-29): when a copy succeeds, the copy button's
+         background flashes for a moment — WHITE in the dark theme,
+         pure BLACK in the light theme (not dark grey — the user's
+         explicit correction), so the inverse stands out in both.
+         The class is added and removed by flashCopyBtn in the
+         script. */
+      .tool-btn, .copy-btn { transition: background-color .18s ease, color .18s ease, border-color .18s ease; }
+      :root[data-theme="light"] .copied-flash { background: #000000; border-color: #000000; color: #ffffff; }
+      :root[data-theme="dark"] .copied-flash { background: #ffffff; border-color: #ffffff; color: #191919; }
+      /* Preview cards only — the prompt row is THREE SEPARATE
+         buttons side by side in one row (the user's decision,
+         2026-11-29, reverting the short-lived full-width Option-4
+         bar back to this earlier style): the coloured main "Prompt"
+         button above (.tool-btn.prompt-main, carrying an eye icon
+         before its "Prompt" text — closed eye while the prompt is
+         hidden, open eye while it is shown), then the outline কপি
+         button, then the outline
+         উদাহরণ button with its icon. No extra CSS is needed: the
+         row is the ordinary .prompt-tools flex row and each button
+         keeps its own .tool-btn styling, exactly like the
+         non-preview cards' separate buttons. */
+      .example-slot { margin-top: 8px; }
+      .example-slot img { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border); display: block; }
+      .example-cap { font-size: 13.5px; font-weight: 600; color: var(--muted); margin: 0 0 6px; }
+      .example-note {
+        background: var(--lesson-bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 8px 11px;
+        font-size: 14px;
+        margin: 0;
+      }
+      .prompt-tools + .step-list, .example-slot + .step-list { margin-top: 9px; }
+
+      /* ---------- Toast ---------- */
+      .toast {
+        position: fixed; left: 50%; bottom: 22px;
+        transform: translateX(-50%);
+        background: var(--chip-active-bg);
+        color: var(--chip-active-text);
+        padding: 9px 18px;
+        border-radius: 999px;
+        font-size: 14.5px; font-weight: 500;
+        box-shadow: var(--shadow-lg);
+        z-index: 80;
+        max-width: calc(100vw - 32px);
+        text-align: center;
+      }
+
+      /* ---------- Mini chat (in detail sheet) ---------- */
+      .chat-box { margin-top: 24px; border-top: 1px solid var(--border); padding-top: 16px; }
+      .chat-title { font-weight: 700; font-size: 16px; margin: 0 0 4px; }
+      /* "Mini-কে বলুন" head line: the title on the left and — on the
+         preview cards only (note 3) — a bare dropdown chevron icon
+         at the right end of the same line (no border, no shadow —
+         see .chat-plus), toggling the collapsible chat body
+         (hint + conversation + pending list) under it. The chevron
+         rotates 180° while the body is open. On every other card
+         the button stays hidden and the body is never collapsed,
+         exactly as before; the input row below is outside the
+         collapsible body and always stays visible. */
+      .chat-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 4px; }
+      .chat-head .chat-title { margin: 0; }
+      /* The toggle at the right end of the "Mini-কে বলুন" line
+         (user's request, 2026-11-29): ONLY a bare dropdown chevron
+         icon — no border, no background box, no shadow, just the
+         icon. It points down while the body is collapsed and
+         rotates up while expanded; the toggle behaviour itself is
+         unchanged. */
+      .chat-plus {
+        width: 36px; height: 36px; flex: 0 0 auto;
+        border: 0; background: none; box-shadow: none;
+        display: flex; align-items: center; justify-content: center;
+        color: var(--muted); padding: 0;
+        -webkit-appearance: none; appearance: none;
+      }
+      .chat-plus:hover { background: none; color: var(--text); }
+      .chat-plus svg { transition: transform .18s ease; }
+      .chat-plus[aria-expanded="true"] svg { transform: rotate(180deg); }
+      @media (prefers-reduced-motion: reduce) { .chat-plus svg { transition: none; } }
+      .chat-hint { color: var(--muted); font-size: 13.5px; margin: 0 0 10px; }
+      .chat-log { display: flex; flex-direction: column; gap: 7px; max-height: 260px; overflow-y: auto; margin-bottom: 10px; }
+      .chat-log:empty { margin-bottom: 0; }
+      .chat-msg {
+        max-width: 88%;
+        padding: 8px 12px;
+        border-radius: 12px;
+        font-size: 14.5px; line-height: 1.55;
+        white-space: pre-wrap; word-break: break-word;
+      }
+      .chat-msg .who { display: block; font-size: 12px; font-weight: 700; color: var(--faint); margin-bottom: 2px; }
+      .chat-msg.me { align-self: flex-end; background: var(--bg-soft); border: 1px solid var(--border); border-bottom-right-radius: 4px; }
+      .chat-msg.mini { align-self: flex-start; background: var(--panel); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+      .chat-pending {
+        font-size: 13.5px; color: var(--muted);
+        background: var(--bg-soft);
+        border-radius: 8px;
+        padding: 8px 11px;
+        margin: 0 0 10px;
+      }
+      .chat-pending ul { margin: 4px 0 0; padding-left: 18px; }
+      .chat-row { display: flex; gap: 7px; align-items: stretch; }
+      .chat-row input {
+        flex: 1; min-width: 0; min-height: 44px;
+        border: 1px solid var(--border-strong);
+        border-radius: 9px;
+        padding: 0 12px;
+        font-size: 15px;
+        background: var(--panel);
+        outline: 0;
+      }
+      .chat-mic {
+        width: 44px; min-height: 44px; flex: 0 0 auto;
+        border: 1px solid var(--border-strong);
+        background: var(--panel);
+        border-radius: 9px;
+        display: flex; align-items: center; justify-content: center;
+        color: var(--muted);
+        padding: 0;
+      }
+      .chat-mic.listening { color: #c2434e; border-color: #c2434e; background: #fdebec; }
+      @media (prefers-color-scheme: dark) {
+        .chat-mic.listening { background: #3a2226; }
+      }
+      .chat-send {
+        min-height: 44px; padding: 0 16px; flex: 0 0 auto;
+        border-radius: 9px;
+        border: 1px solid var(--chip-active-bg);
+        background: var(--chip-active-bg);
+        color: var(--chip-active-text);
+        font-weight: 600;
+      }
+      .chat-note { color: #b3541e; font-size: 13.5px; margin: 8px 0 0; }
+      @media (prefers-color-scheme: dark) { .chat-note { color: #e8a06a; } }
+
+      /* Example section heading (উদাহরণ): a plain section label in the
+         same style as the নির্দেশনা label above the detail box. */
+      .example-head { margin: 16px 0 0; font-weight: 600; }
+
+      [hidden] { display: none !important; }
+
+      @media (max-width: 720px) {
+        .board { grid-template-columns: 1fr; }
+        /* Narrower label column + tighter gap on small screens, so the
+           three equal status buttons (নতুন / পরে দেখব / দেখা শেষ) stay
+           on one line and still fill the whole row with no trailing
+           empty space. */
+        .prop { gap: 6px; }
+        .prop .pk { flex-basis: 54px; }
+        .status-picker { gap: 5px; }
+        .status-picker button { flex: 1 1 0; padding: 7px 4px; font-size: 13.8px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .card { transition: none; }
+      }
+
+/* ============================================================
+   Website additions (NOT part of the artifact design):
+   - the header auth area (Google sign-in / owner name / sign-out)
+     and its .auth-btn, also used by import.html;
+   - --surface-2 for import.html's log box;
+   - the detail sheet's cover-tools row (ম্যাজিক / রিস্টোর), the
+     website's cover-choice controls, styled with the artifact's
+     own .tool-btn so they sit quietly in the design system.
+   ============================================================ */
+:root { --surface-2: #f1f1ef; }
+@media (prefers-color-scheme: dark) { :root { --surface-2: #2a2a2a; } }
+:root[data-theme="dark"] { --surface-2: #2a2a2a; }
+:root[data-theme="light"] { --surface-2: #f1f1ef; }
+.auth-area {
+  margin-left: auto;
+  display: flex; align-items: center; gap: 8px;
+  min-width: 0;
 }
-.site-header.hide { transform: translateY(-110%); }
-.header-inner {
-  max-width: 1180px; margin: 0 auto;
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 10px; padding: 12px 16px 4px;
-}
-.site-title {
-  background: none; border: 0; padding: 4px 2px;
-  font-size: 1.45rem; font-weight: 700; color: var(--text);
-  letter-spacing: .01em;
-}
-.header-actions { display: flex; align-items: center; gap: 8px; }
-.icon-btn {
-  width: 40px; height: 40px; border-radius: 999px;
-  border: 1px solid var(--border); background: var(--surface);
-  color: var(--text); font-size: 1.05rem; line-height: 1;
-  display: inline-flex; align-items: center; justify-content: center;
-}
+.page-head .theme-toggle { margin-left: 0; }
 .auth-btn {
-  border: 1px solid var(--border); background: var(--surface); color: var(--text);
-  border-radius: 999px; padding: 9px 14px; font-size: .9rem; font-weight: 600;
-}
-.auth-btn.ghost { padding: 6px 10px; font-size: .8rem; font-weight: 500; }
-.auth-user { display: inline-flex; align-items: center; gap: 8px; }
-.auth-name { font-size: .85rem; color: var(--muted); max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.result-count {
-  max-width: 1180px; margin: 0 auto; padding: 0 18px 10px;
-  font-size: .85rem; color: var(--muted);
-}
-
-/* ---------- Page / gallery ---------- */
-.page { max-width: 1180px; margin: 0 auto; padding: 18px 16px 60px; }
-#galleryView {
-  display: grid; gap: 18px;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-}
-.card {
-  background: var(--surface); border: 1px solid var(--border);
-  border-radius: 16px; overflow: hidden; text-align: left;
-  padding: 0; width: 100%; color: var(--text);
-  transition: transform .15s ease, box-shadow .15s ease;
-}
-.card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
-.card-cover { position: relative; aspect-ratio: 3 / 2; background: var(--surface-2); }
-.card-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.fav-btn {
-  position: absolute; top: 8px; right: 8px;
-  width: 34px; height: 34px; border-radius: 999px;
-  border: 0; box-shadow: none;
-  background: rgba(0, 0, 0, .38); color: #cfd3d8;
-  font-size: 1.05rem; line-height: 1;
-  display: flex; align-items: center; justify-content: center;
-}
-.fav-btn.on { color: #ffd23e; }
-.card-body { padding: 12px 14px 14px; }
-.card-title { margin: 0 0 6px; font-size: 1.02rem; font-weight: 600; line-height: 1.35; }
-.card-summary {
-  margin: 0 0 10px; font-size: .9rem; line-height: 1.45; color: var(--muted);
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-}
-.card-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.tag {
-  font-size: .78rem; font-weight: 600; border-radius: 999px; padding: 3px 10px;
+  min-height: 40px;
+  border: 1px solid var(--border-strong);
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 14.5px; font-weight: 500;
+  color: var(--text);
   white-space: nowrap;
 }
-.collected { font-size: .8rem; font-weight: 600; white-space: nowrap; }
-.card-foot {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  margin-top: 8px; font-size: .82rem; color: var(--muted);
+.auth-btn:hover { background: var(--bg-hover); }
+.auth-btn.ghost { background: transparent; }
+.auth-btn[disabled] { opacity: .55; cursor: default; }
+.auth-user { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.auth-name {
+  font-size: 14px; color: var(--muted);
+  max-width: 150px; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap;
 }
-.card-foot .src { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-/* ---------- Board ---------- */
-#boardView { display: grid; gap: 14px; grid-template-columns: repeat(3, 1fr); }
-@media (max-width: 760px) { #boardView { grid-template-columns: 1fr; } }
-.board-col { background: var(--surface-2); border-radius: 14px; padding: 12px; min-height: 120px; }
-.board-col h4 { margin: 2px 4px 10px; font-size: .98rem; }
-.board-col h4 .n { color: var(--muted); font-weight: 500; }
-.board-card {
-  display: flex; gap: 10px; align-items: center; width: 100%;
-  background: var(--surface); border: 1px solid var(--border); color: var(--text);
-  border-radius: 12px; padding: 8px; margin-bottom: 8px; text-align: left;
+.cover-tools {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  padding: 10px 22px 0;
+  background: var(--panel);
 }
-.board-card img { width: 56px; height: 38px; object-fit: cover; border-radius: 8px; flex: none; }
-.board-card span { font-size: .88rem; font-weight: 500; line-height: 1.3; }
-.empty-note { text-align: center; color: var(--muted); padding: 40px 0; }
-
-/* ---------- Overlay / sheet ---------- */
-.overlay {
-  position: fixed; inset: 0; z-index: 60;
-  background: rgba(10, 10, 12, .55);
-  display: flex; align-items: flex-start; justify-content: center;
-  padding: 18px 12px; overflow: hidden;
+@media (max-width: 480px) {
+  .auth-name { display: none; }
+  .auth-btn { padding: 6px 10px; font-size: 13.5px; }
 }
-.overlay[hidden] { display: none; }
-.sheet {
-  background: var(--surface); color: var(--text);
-  border-radius: 20px; box-shadow: var(--shadow);
-  width: 100%; max-width: 560px; max-height: calc(100dvh - 36px);
-  display: flex; flex-direction: column;
-  padding: 18px 18px 20px;
-}
-.detail-sheet { max-width: 640px; }
-.close-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-.close-row h3 { margin: 2px 0 10px; font-size: 1.15rem; line-height: 1.35; }
-.close-btn {
-  flex: none; width: 36px; height: 36px; border-radius: 999px;
-  border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-  font-size: .95rem;
-}
-.mi-panel { overflow-y: auto; padding-right: 2px; }
-.detail-scroll { overflow-y: auto; padding-right: 2px; }
-body.locked { overflow: hidden; }
-
-/* tabs */
-.mi-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
-.mi-tab {
-  border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
-  border-radius: 999px; padding: 8px 18px; font-size: .95rem; font-weight: 600;
-}
-.mi-tab[aria-selected="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
-
-/* filter controls */
-.controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.seg { display: inline-flex; background: var(--surface-2); border-radius: 999px; padding: 3px; }
-.seg button {
-  border: 0; background: transparent; color: var(--muted);
-  border-radius: 999px; padding: 7px 16px; font-size: .92rem; font-weight: 600;
-}
-.seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 5px rgba(0,0,0,.15); }
-.fav-filter {
-  width: 38px; height: 38px; border-radius: 999px;
-  border: 1px solid var(--border); background: var(--surface-2);
-  color: var(--muted); font-size: 1.05rem;
-}
-.fav-filter[aria-pressed="true"] { color: #e6a817; border-color: #e6a817; }
-#statusSelect {
-  margin-left: auto; font-family: inherit; font-size: .92rem;
-  background: var(--surface-2); color: var(--text);
-  border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px;
-}
-.filter-cat { margin-top: 16px; }
-.filter-cat-label { margin: 0 0 8px; font-size: .85rem; color: var(--muted); font-weight: 600; }
-.chips {
-  display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px;
-  scrollbar-width: thin; -webkit-overflow-scrolling: touch;
-}
-.chip {
-  flex: none; border: 1px solid var(--border); background: var(--surface);
-  color: var(--text); border-radius: 999px; padding: 7px 13px;
-  font-size: .88rem; font-weight: 500; white-space: nowrap;
-}
-.chip .n { color: var(--muted); font-size: .8rem; }
-.chip[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
-.chip[aria-pressed="true"] .n { color: var(--bg); opacity: .75; }
-.reset-btn {
-  margin-top: 14px; border: 1px solid var(--border); background: var(--surface-2);
-  color: var(--text); border-radius: 10px; padding: 9px 16px; font-size: .9rem; font-weight: 600;
-}
-
-/* মূল উৎস */
-.src-summary {
-  display: flex; flex-direction: column; gap: 2px;
-  background: var(--surface-2); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px;
-}
-.src-summary-num { font-size: 1.2rem; font-weight: 700; }
-.src-summary-sub { color: var(--muted); font-size: .9rem; }
-.src-list { display: flex; flex-direction: column; gap: 10px; }
-.src-card {
-  display: flex; gap: 12px; align-items: flex-start;
-  border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
-}
-.src-avatar {
-  flex: none; width: 42px; height: 42px; border-radius: 999px;
-  display: flex; align-items: center; justify-content: center;
-  font-weight: 700; color: #fff; font-size: 1.05rem;
-}
-.src-av-1 { background: #2f6fd0; } .src-av-2 { background: #c2434e; } .src-av-3 { background: #3d8b57; }
-.src-name { margin: 0 0 2px; font-weight: 600; }
-.src-meta { margin: 0 0 4px; font-size: .88rem; color: var(--muted); line-height: 1.45; }
-.src-link { font-size: .85rem; word-break: break-all; }
-.src-rule {
-  margin: 14px 0 0; font-size: .9rem; color: var(--muted);
-  background: var(--surface-2); border-radius: 12px; padding: 10px 14px;
-}
-.src-rule .k { font-weight: 700; color: var(--text); }
-
-/* ---------- Detail ---------- */
-.detail-cover { position: relative; border-radius: 14px; overflow: hidden; background: var(--surface-2); }
-.detail-cover .zoom-wrap { overflow: hidden; touch-action: none; }
-.detail-cover img {
-  width: 100%; aspect-ratio: 3 / 2; object-fit: cover; display: block;
-  transform-origin: center center; cursor: zoom-in;
-}
-.detail-cover img.zoomed { cursor: grab; }
-.cover-tools { display: flex; gap: 8px; margin: 10px 0 4px; flex-wrap: wrap; }
-.tool-btn {
-  border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-  border-radius: 999px; padding: 8px 14px; font-size: .88rem; font-weight: 600;
-}
-.tool-btn:disabled { opacity: .55; cursor: default; }
-.detail-meta { margin: 8px 0 2px; font-size: .9rem; color: var(--muted); }
-.detail-meta .when { font-weight: 600; }
-.detail-body { font-size: .95rem; line-height: 1.55; }
-.detail-body h4 { font-size: 1.02rem; margin: 18px 0 6px; }
-.detail-body ul { margin: 6px 0; padding-left: 20px; }
-.detail-body li { margin: 3px 0; }
-.roadmap { background: var(--surface-2); border-radius: 12px; padding: 12px 14px; margin: 12px 0; }
-.rm-label { margin: 0 0 8px; font-weight: 700; font-size: .9rem; }
-.rm-flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.rm-chip { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; font-size: .82rem; }
-.rm-arrow { color: var(--muted); }
-.step-prompt {
-  background: var(--surface-2); border-radius: 10px; padding: 10px 12px;
-  font-size: .9rem; white-space: pre-wrap; word-break: break-word; margin: 8px 0;
-}
-.step-act { font-weight: 600; }
-.act-check { color: #3d8b57; }
-.prompt-box { margin-top: 18px; }
-.prompt-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.prompt-head h4 { margin: 0; font-size: 1rem; }
-.copy-btn {
-  border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-  border-radius: 999px; padding: 7px 14px; font-size: .86rem; font-weight: 600;
-}
-.prompt-box pre {
-  background: var(--surface-2); border-radius: 12px; padding: 12px 14px;
-  font-family: "Noto Sans Bengali", sans-serif; font-size: .88rem; line-height: 1.55;
-  white-space: pre-wrap; word-break: break-word; max-height: 300px; overflow-y: auto;
-}
-.status-row { display: flex; gap: 8px; justify-content: center; margin: 20px 0 6px; }
-.status-btn {
-  flex: 1; max-width: 170px; border: 1px solid var(--border);
-  background: var(--surface-2); color: var(--text);
-  border-radius: 12px; padding: 11px 6px; font-size: .92rem; font-weight: 600;
-}
-.status-btn.on-new { background: #2f6fd0; border-color: #2f6fd0; color: #fff; }
-.status-btn.on-later { background: #b8860b; border-color: #b8860b; color: #fff; }
-.status-btn.on-done { background: #3d8b57; border-color: #3d8b57; color: #fff; }
-.owner-note { text-align: center; font-size: .84rem; color: var(--muted); margin: 4px 0 0; }
-.example-box { margin-top: 16px; }
-.example-box h4 { margin: 0 0 8px; font-size: 1rem; }
-.example-box textarea {
-  width: 100%; font-family: inherit; font-size: .92rem; line-height: 1.5;
-  background: var(--surface-2); color: var(--text);
-  border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
-  resize: vertical;
-}
-.example-saved { font-size: .84rem; color: var(--muted); margin: 6px 0 0; min-height: 1em; }
-.source-line { margin-top: 16px; font-size: .92rem; }
-.use-line { margin-top: 6px; font-size: .88rem; color: var(--muted); }
-
-/* ---------- Toast ---------- */
-.toast {
-  position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
-  background: var(--text); color: var(--bg); z-index: 80;
-  border-radius: 999px; padding: 10px 20px; font-size: .92rem; font-weight: 600;
-  box-shadow: var(--shadow); max-width: calc(100vw - 32px); text-align: center;
-}
-.toast[hidden] { display: none; }
