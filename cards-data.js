@@ -704,5 +704,31 @@ export const CARDS = [
   "example": "",
   "hideExample": true,
   "defaultStatus": "নতুন"
-}
+},
+ {
+  "id": 81,
+  "title": "ChatGPT-র ৪ বছর পূর্তি — এক লাইনের টুইট থেকে ইতিহাস",
+  "summary": "২০২২ সালের ১ ডিসেম্বর Sam Altman এক লাইনের টুইটে ChatGPT চালু করেন — ৫ দিনে ১০ লাখ, ২ মাসে ১০ কোটি ব্যবহারকারী; আজ ঠিক ৪ বছর পর প্রায় প্রতিটা ক্ষেত্রে মানুষের কাজের ধরনটাই বদলে গেছে",
+  "category": "AI খবর",
+  "sourceProfile": "Nasir Uddin Shamim",
+  "sourceKey": "nasir",
+  "sourceUrl": "https://www.facebook.com/NasirUShamim/posts/pfbid03L6hMKAG6d1AHKg5tUk3LCb56dTWGGcySzxKoSxGLHch878oL7TdPkzNsjcJP4dRl",
+  "postDate": "2026-12-01",
+  "postDateLabel": "১ ডিসেম্বর ২০২৬",
+  "collectedTimeLabel": "রাত ১২:২৭",
+  "cover": "assets/card-81-ai.webp",
+  "aiThumbs": [
+   "assets/card-81-ai.webp"
+  ],
+  "aiThumbsAll": [
+   "card-81-ai.webp"
+  ],
+  "useCases": "",
+  "boxLabel": "বিস্তারিত",
+  "bodyHtml": "<p class='steps-intro'>২০২২ সালের ১ ডিসেম্বর Sam Altman এক লাইনের টুইটে ChatGPT চালু করেন — কোনো বড় অনুষ্ঠান নয়, কোনো হইচই নয় — অথচ সেই এক লাইনের পোস্টের পরের গল্পটা ইতিহাস।</p><div class='step-sec'><h4>দ্রুত বেড়ে ওঠার রেকর্ড</h4><ul class='step-list'><li>মাত্র ৫ দিনে ১০ লাখ মানুষ ব্যবহার শুরু করে</li><li>মাত্র ২ মাসে ব্যবহারকারী ছাড়িয়ে যায় ১০ কোটি — সেই সময়ের সবচেয়ে দ্রুত বেড়ে ওঠা অ্যাপের রেকর্ড</li></ul></div><div class='step-sec'><h4>আজ, ঠিক ৪ বছর পর</h4><ul class='step-list'><li>ChatGPT শুধু একটা অ্যাপ নয় — পড়াশোনা, অফিসের কাজ, ব্যবসা, লেখালেখি, প্রায় প্রতিটা ক্ষেত্রে মানুষের কাজের ধরনটাই বদলে গেছে।</li></ul></div>",
+  "promptText": "মূল কথা\n২০২২ সালের ১ ডিসেম্বর Sam Altman এক লাইনের টুইটে ChatGPT চালু করেন — কোনো বড় অনুষ্ঠান নয়, কোনো হইচই নয় — অথচ সেই এক লাইনের পোস্টের পরের গল্পটা ইতিহাস।\n\nদ্রুত বেড়ে ওঠার রেকর্ড\n• মাত্র ৫ দিনে ১০ লাখ মানুষ ব্যবহার শুরু করে\n• মাত্র ২ মাসে ব্যবহারকারী ছাড়িয়ে যায় ১০ কোটি — সেই সময়ের সবচেয়ে দ্রুত বেড়ে ওঠা অ্যাপের রেকর্ড\n\nআজ, ঠিক ৪ বছর পর\nChatGPT শুধু একটা অ্যাপ নয় — পড়াশোনা, অফিসের কাজ, ব্যবসা, লেখালেখি, প্রায় প্রতিটা ক্ষেত্রে মানুষের কাজের ধরনটাই বদলে গেছে।",
+  "example": "",
+  "hideExample": true,
+  "defaultStatus": "নতুন"
+ }
 ];
