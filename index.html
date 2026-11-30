@@ -12,16 +12,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
     <script>
-      // Theme before first paint: the remembered choice (ai-lib-theme)
-      // wins; otherwise the device's system setting decides.
+      // Theme before first paint: any remembered choice (ai-lib-theme)
+      // is cleared — the device's system setting always decides by
+      // default, and the toggle is only a session override.
       try {
-        var savedTheme = window.localStorage.getItem("ai-lib-theme");
-        if (savedTheme === "dark" || savedTheme === "light") {
-          document.documentElement.setAttribute("data-theme", savedTheme);
-        } else {
-          var systemDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-          document.documentElement.setAttribute("data-theme", systemDark ? "dark" : "light");
-        }
+        window.localStorage.removeItem("ai-lib-theme");
+        var systemDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", systemDark ? "dark" : "light");
       } catch (e) {}
     </script>
   </head>

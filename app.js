@@ -2265,9 +2265,11 @@ var BN = "০১২৩৪৫৬৭৮৯";
       var themeToggleBtn = document.getElementById("themeToggleBtn");
       var themeMedia = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
       var themeOverride = null; // "dark" | "light" | null (null = follow system)
-      // Website: the owner's last toggle choice is remembered across
-      // visits (localStorage "ai-lib-theme") and wins over the system.
-      try { var savedTheme = window.localStorage.getItem("ai-lib-theme"); if (savedTheme === "dark" || savedTheme === "light") themeOverride = savedTheme; } catch (e) {}
+      // Any previously saved toggle choice ("ai-lib-theme") is cleared
+      // on load: the theme always follows the system setting by
+      // default, and the toggle is a session-only override — the same
+      // behaviour as the Muse page.
+      try { window.localStorage.removeItem("ai-lib-theme"); } catch (e) {}
       function systemTheme() {
         return (themeMedia && themeMedia.matches) ? "dark" : "light";
       }
@@ -2289,7 +2291,6 @@ var BN = "০১২৩৪৫৬৭৮৯";
       }
       themeToggleBtn.addEventListener("click", function () {
         themeOverride = effectiveTheme() === "dark" ? "light" : "dark";
-        try { window.localStorage.setItem("ai-lib-theme", themeOverride); } catch (e) {}
         applyTheme();
       });
       if (themeMedia) {
