@@ -17,6 +17,7 @@
         --fav-on-bg: #fdf0cd;
         --overlay: rgba(15,15,15,.45);
         --close-bg: rgba(55,53,47,.055);
+        --font-small: "Noto Sans Bengali", "Hind Siliguri", ui-sans-serif, system-ui, sans-serif;
       }
       @media (prefers-color-scheme: dark) {
         :root {
@@ -67,6 +68,7 @@
         --overlay: rgba(0,0,0,.6);
         --close-bg: rgba(255,255,255,.07);
         --check: #7cc78d;
+        --count-run: #f2d98c;
         --act-bg: #2a5a33;
         --act-border: #478254;
         --lesson-bg: #38300f;
@@ -107,6 +109,7 @@
         --overlay: rgba(15,15,15,.45);
         --close-bg: rgba(55,53,47,.055);
         --check: #1e7a34;
+        --count-run: #7a5410;
         --act-bg: #c9ecd4;
         --act-border: #9ed3ab;
         --lesson-bg: #fbf3da;
@@ -1360,3 +1363,141 @@
 }
 /* A card-level text example shown in the example slot. */
 .example-text { font-size: 14px; line-height: 1.65; margin: 0; }
+
+/* ================================================================
+   Parity port from the Muse page (2026-12-01): the menu's আপডেট
+   tab, the example-request countdown, the built-example button
+   colours, the one-line full-width prompt-tools row and the menu
+   controls' standard (never-pill) corners. Ported from the
+   artifact's current build — same rules, same values.
+   ================================================================ */
+
+/* ---------- Updates tab entries (Muse page format) ---------- */
+.upd-list { display: flex; flex-direction: column; gap: 10px; }
+.mi-sheet .upd-item {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  padding: 11px 14px;
+  margin: 0;
+  font-size: 14px; line-height: 1.5; color: var(--text);
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+#masterOverlay .upd-item:hover { background: var(--bg-hover); }
+#masterOverlay .upd-item:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.mi-sheet .upd-item .upd-main { display: block; font-family: var(--font-small); font-weight: 600; font-size: 15.5px; }
+.mi-sheet .upd-item .upd-meta {
+  display: block; margin-top: 3px;
+  font-family: var(--font-small);
+  font-size: 12.5px; line-height: 1.45; color: var(--muted);
+}
+.mi-sheet .upd-item .upd-count {
+  display: block; margin-top: 3px;
+  font-family: var(--font-small);
+  font-size: 12.5px; line-height: 1.45; color: var(--count-run);
+}
+.mi-sheet .upd-item .upd-count.count-done { color: var(--check, #1e7a34); }
+/* A completed entry: ONLY its status line turns green — no
+   checkmark, no green background (user's final format). */
+#masterOverlay .upd-item.upd-done .upd-meta { color: var(--check, #1e7a34); }
+
+/* ---------- Updates entries: swipe right-to-left to delete ---------- */
+.upd-swipe {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #c2434e;
+  box-shadow: var(--shadow);
+}
+.upd-swipe .upd-item {
+  position: relative; z-index: 1;
+  box-shadow: none;
+  touch-action: pan-y;
+  transition: transform .18s ease;
+}
+.upd-swipe .upd-item.swiping { transition: none; }
+.upd-swipe.open .upd-item { transform: translateX(-92px); }
+.upd-del {
+  position: absolute; top: 0; right: 0; bottom: 0;
+  width: 92px; z-index: 0;
+  border: 0; border-radius: 0;
+  background: transparent; color: #ffffff;
+  font-size: 14.5px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .upd-swipe .upd-item { transition: none; }
+}
+
+/* ---------- Example caption + load countdown + request countdown ---------- */
+.example-cap { display: flex; align-items: baseline; gap: 10px; }
+.example-load { margin-left: auto; flex: 0 0 auto; font-size: 12.5px; font-weight: 600; color: var(--faint); white-space: nowrap; }
+.example-count { margin: 6px 0 0; font-size: 13.5px; font-weight: 600; color: var(--count-run); }
+.example-count.count-done { color: var(--check, #1e7a34); }
+
+/* ---------- Built-example button colours (Muse page rules) ----------
+   hidden, reading "উদাহরণ দেখুন": GREEN; open, reading
+   "উদাহরণ বন্ধ করুন": DEEP TEAL-GREEN. The label/colour flip only
+   once the example has actually arrived (showBuiltExample's
+   onReady), never at the click itself. */
+.tool-btn.has-example { background: #1d5c33; border-color: #1d5c33; color: #ffffff; font-weight: 600; }
+.tool-btn.has-example:hover { background: #17492a; border-color: #17492a; color: #ffffff; }
+.tool-btn.has-example[aria-pressed="true"] { background: #0b4f45; border-color: #0b4f45; color: #ffffff; }
+.tool-btn.has-example[aria-pressed="true"]:hover { background: #083d35; border-color: #083d35; color: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  .tool-btn.has-example { background: #166534; border-color: #166534; color: #bbf7d0; }
+  .tool-btn.has-example:hover { background: #14532d; border-color: #14532d; color: #bbf7d0; }
+  .tool-btn.has-example[aria-pressed="true"] { background: #0e5f54; border-color: #0e5f54; color: #ffffff; }
+  .tool-btn.has-example[aria-pressed="true"]:hover { background: #0a463d; border-color: #0a463d; color: #ffffff; }
+}
+:root[data-theme="dark"] .tool-btn.has-example { background: #166534; border-color: #166534; color: #bbf7d0; }
+:root[data-theme="dark"] .tool-btn.has-example:hover { background: #14532d; border-color: #14532d; color: #bbf7d0; }
+:root[data-theme="dark"] .tool-btn.has-example[aria-pressed="true"] { background: #0e5f54; border-color: #0e5f54; color: #ffffff; }
+:root[data-theme="dark"] .tool-btn.has-example[aria-pressed="true"]:hover { background: #0a463d; border-color: #0a463d; color: #ffffff; }
+:root[data-theme="light"] .tool-btn.has-example { background: #1d5c33; border-color: #1d5c33; color: #ffffff; }
+:root[data-theme="light"] .tool-btn.has-example:hover { background: #17492a; border-color: #17492a; color: #ffffff; }
+:root[data-theme="light"] .tool-btn.has-example[aria-pressed="true"] { background: #0b4f45; border-color: #0b4f45; color: #ffffff; }
+:root[data-theme="light"] .tool-btn.has-example[aria-pressed="true"]:hover { background: #083d35; border-color: #083d35; color: #ffffff; }
+
+/* ---------- Prompt tools row: always ONE line, full-width spread ---------- */
+.prompt-tools { flex-wrap: nowrap; }
+.tool-btn { white-space: nowrap; }
+.tool-btn span { white-space: nowrap; }
+.prompt-tools { width: 100%; }
+.prompt-tools .tool-btn { flex: 1 1 0; min-width: 0; justify-content: center; }
+@media (max-width: 720px) {
+  .prompt-tools { gap: 5px; }
+  .prompt-tools .tool-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+    padding: 4px 8px;
+    font-size: 12.5px;
+    gap: 4px;
+  }
+  .prompt-tools .tool-btn svg { width: 14px; height: 14px; }
+  .prompt-head { flex-direction: column; align-items: stretch; }
+  .prompt-head .prompt-tools { margin: 8px 0 0; width: 100%; }
+}
+
+/* ---------- Menu controls: standard corners, never pill ----------
+   Inside the menu (#masterOverlay) no control is pill-shaped:
+   every menu button, chip and segmented control wears the
+   standard control radius, 12px — the tab buttons included.
+   The segments INSIDE a segmented control keep square inner
+   corners (radius 0). */
+#masterOverlay .mi-tab { border-radius: 12px; }
+#masterOverlay .seg,
+#masterOverlay .fav-filter,
+#masterOverlay .filter-reset,
+#masterOverlay .filter-reset-btn,
+#masterOverlay .chip { border-radius: 12px; }
+#masterOverlay .filter-status .status-picker { border-radius: 12px; }
+#masterOverlay .seg button,
+#masterOverlay .filter-status .status-picker button { border-radius: 0; }
+#masterOverlay .upd-item { border-radius: 12px; }
+#masterOverlay .upd-swipe { border-radius: 12px; }
