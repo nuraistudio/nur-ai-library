@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Firestore Import — AI লাইব্রেরি</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  .import-wrap { max-width: 640px; margin: 40px auto; padding: 0 16px 60px; }
+  .import-wrap h1 { font-size: 1.3rem; }
+  .import-wrap p { line-height: 1.55; color: var(--muted); }
+  #log { background: var(--surface-2); border-radius: 12px; padding: 12px 14px; white-space: pre-wrap; font-size: .9rem; line-height: 1.5; min-height: 60px; }
+</style>
+</head>
+<body>
+<main class="import-wrap">
+  <h1>AI লাইব্রেরি — Firestore-এ কার্ড import</h1>
+  <p>এই পেজটা শুধু মালিকের জন্য। কোনো service-account key লাগে না — Google সাইন ইন
+     (nurmohammod346@gmail.com) করলেই Firestore rules অনুযায়ী লেখা যাবে।
+     ১৮টি launch কার্ড <code>cards</code> collection-এ বসানো হবে (doc id = কার্ডের নম্বর)।
+     সাইটের কনটেন্ট এমনিতেই static ফাইল থেকে আসে — এই import শুধু Firestore-এ
+     backup/seed হিসেবে কার্ডগুলো রাখার জন্য।</p>
+  <p>
+    <button type="button" class="auth-btn" id="signInBtn">Google দিয়ে সাইন ইন</button>
+    <button type="button" class="auth-btn" id="importBtn" disabled>১৮টি কার্ড import করুন</button>
+  </p>
+  <div id="log">সাইন ইন-এর অপেক্ষায়…</div>
+  <p><a href="index.html">← লাইব্রেরিতে ফিরুন</a></p>
+</main>
+
+<script type="module">
+import { CARDS } from './cards-data.js';
+
+const OWNER_EMAIL = 'nurmohammod346@gmail.com';
+const logEl = document.getElementById('log');
+const log = (m) => { logEl.textContent += '\n' + m; };
+
+let auth, db, fsMod, authMod, user = null;
+
+try {
+  const { firebaseConfig } = await import('./firebase-config.js');
+  const appMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+  authMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
+  fsMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+  const app = appMod.initializeApp(firebaseConfig);
+  auth = authMod.getAuth(app);
+  db = fsMod.getFirestore(app);
+} catch (e) {
+  log('Firebase চালু হয়নি: ' + e.message);
+}
+
+if (auth) {
+  document.getElementById('signInBtn').addEventListener('click', async () => {
+    try { await authMod.signInWithPopup(auth, new authMod.GoogleAuthProvider()); }
+    catch (e) { log('সাইন ইন হয়নি: ' + e.message); }
+  });
+  authMod.onAuthStateChanged(auth, (u) => {
+    user = u;
+    const ok = !!(u && u.email === OWNER_EMAIL);
+    document.getElementById('importBtn').disabled = !ok;
+    log(u ? `সাইন ইন হয়েছে: ${u.email}${ok ? ' (মালিক ✓)' : ' — মালিকের অ্যাকাউন্ট নয়, import করা যাবে না'}` : 'সাইন আউট অবস্থা');
+  });
+  document.getElementById('importBtn').addEventListener('click', async () => {
+    if (!user || user.email !== OWNER_EMAIL) return;
+    const btn = document.getElementById('importBtn');
+    btn.disabled = true;
+    try {
+      let n = 0;
+      for (const c of CARDS) {
+        const { bodyHtml, promptText, aiThumbsAll, ...rest } = c;
+        await fsMod.setDoc(fsMod.doc(db, 'cards', String(c.id)), {
+          ...rest, bodyHtml, promptText,
+          inLaunchSet: true,
+          updatedAt: fsMod.serverTimestamp()
+        }, { merge: true });
+        n++;
+        log(`✓ ${n}/${CARDS.length} — ${c.title}`);
+      }
+      log(`শেষ — মোট ${n}টি কার্ড cards collection-এ বসানো হয়েছে।`);
+    } catch (e) {
+      log('import ব্যর্থ: ' + e.message + ' (firestore.rules Console-এ বসানো আছে তো?)');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+// AI লাইব্রেরি — Firestore security rules (খসড়া, Step 1-এর পর Console-এ বসাতে হবে)
+// নীতি: কার্ড সবাই পড়তে পারবে (public লিংক); লিখতে পারবেন শুধু মালিক
+// (nurmohammod346@gmail.com দিয়ে Google sign-in করা অবস্থায়)।
+// OWNER_EMAIL জায়গাটা Firebase প্রজেক্ট তৈরি হলে যাচাই করে বসাতে হবে।
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email == 'nurmohammod346@gmail.com';
+    }
+
+    // কার্ডের কনটেন্ট — public read, owner-only write
+    match /cards/{cardId} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    // ব্যবহারকারীর নিজের অবস্থা (status, ★, নিজের উদাহরণ, cover পছন্দ)
+    match /userState/{cardId} {
+      allow read, write: if isOwner();
+    }
+
+    // ম্যাজিক থাম্বনেইলের অনুরোধ — owner জমা দেবেন, Mini পড়ে done করবে
+    match /thumbRequests/{reqId} {
+      allow read, write: if isOwner();
+    }
+  }
+}

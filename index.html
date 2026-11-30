@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI লাইব্রেরি ✨</title>
+<meta name="description" content="Facebook-এর ৩টা প্রোফাইল থেকে সংগ্রহ করা AI পোস্টের সাজানো লাইব্রেরি — প্রম্পট, টুল, টিপস আর করণীয়সহ।">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="site-header" id="siteHeader">
+  <div class="header-inner">
+    <button type="button" class="site-title" id="homeBtn" title="হোম">AI লাইব্রেরি ✨</button>
+    <div class="header-actions">
+      <span class="auth-area" id="authArea">
+        <button type="button" class="auth-btn" id="signInBtn">Google দিয়ে সাইন ইন</button>
+        <span class="auth-user" id="authUser" hidden>
+          <span class="auth-name" id="authName"></span>
+          <button type="button" class="auth-btn ghost" id="signOutBtn">সাইন আউট</button>
+        </span>
+      </span>
+      <button type="button" class="icon-btn" id="themeBtn" aria-label="ডার্ক/লাইট থিম বদলান">🌙</button>
+      <button type="button" class="icon-btn" id="menuBtn" aria-label="মেনু খুলুন" aria-haspopup="dialog">☰</button>
+    </div>
+  </div>
+  <p class="result-count" id="resultCount" aria-live="polite"></p>
+</header>
+
+<main class="page" id="pageMain">
+  <section id="galleryView" aria-label="গ্যালারি"></section>
+  <section id="boardView" aria-label="বোর্ড" hidden></section>
+  <p class="empty-note" id="emptyNote" hidden>এই ফিল্টারে কোনো কার্ড নেই।</p>
+</main>
+
+<!-- Menu sheet: ফিল্টার (প্রথম) + মূল উৎস -->
+<div class="overlay" id="menuOverlay" role="dialog" aria-modal="true" aria-labelledby="menuTitle" hidden>
+  <div class="sheet">
+    <div class="close-row">
+      <h3 id="menuTitle">মেনু</h3>
+      <button type="button" class="close-btn" id="closeMenu" aria-label="বন্ধ করুন">✕</button>
+    </div>
+    <div class="mi-tabs" role="tablist" aria-label="মেনু ট্যাব">
+      <button type="button" class="mi-tab" id="tabBtnFilter" role="tab" aria-selected="true" aria-controls="tabPanelFilter">ফিল্টার</button>
+      <button type="button" class="mi-tab" id="tabBtnIndex" role="tab" aria-selected="false" aria-controls="tabPanelIndex">মূল উৎস</button>
+    </div>
+
+    <div class="mi-panel" id="tabPanelFilter" role="tabpanel" aria-labelledby="tabBtnFilter">
+      <div class="controls">
+        <div class="seg" role="group" aria-label="ভিউ বদলান">
+          <button type="button" id="viewGallery" aria-pressed="true">গ্যালারি</button>
+          <button type="button" id="viewBoard" aria-pressed="false">বোর্ড</button>
+        </div>
+        <button type="button" id="favFilterBtn" class="fav-filter" aria-pressed="false" aria-label="শুধু পছন্দের কার্ডগুলো দেখুন" title="পছন্দ"><span class="st" aria-hidden="true">★</span></button>
+        <select id="statusSelect" aria-label="অবস্থা অনুযায়ী ফিল্টার">
+          <option value="all">সব</option>
+          <option value="নতুন" selected>নতুন</option>
+          <option value="পরে দেখব">পরে দেখব</option>
+          <option value="দেখা শেষ">দেখা শেষ</option>
+        </select>
+      </div>
+      <div class="filter-cat">
+        <p class="filter-cat-label">ক্যাটাগরি</p>
+        <div class="chips" id="chips" role="group" aria-label="ক্যাটাগরি ফিল্টার"></div>
+      </div>
+      <button type="button" class="reset-btn" id="resetFilters">ফিল্টার রিসেট</button>
+    </div>
+
+    <div class="mi-panel" id="tabPanelIndex" role="tabpanel" aria-labelledby="tabBtnIndex" hidden>
+      <div class="src-summary">
+        <span class="src-summary-num">১৮টা এন্ট্রি</span>
+        <span class="src-summary-sub">৩টা প্রোফাইল থেকে সংগ্রহ</span>
+      </div>
+      <div class="src-list">
+        <div class="src-card">
+          <span class="src-avatar src-av-1" aria-hidden="true">N</span>
+          <div class="src-main">
+            <p class="src-name">Nasir Uddin Shamim</p>
+            <p class="src-meta">৫৭টা পোস্ট দেখা (১৯–৩০ নভেম্বর ২০২৬), তা থেকে এই সেটে <strong>৭টা এন্ট্রি</strong></p>
+            <a class="src-link" href="https://www.facebook.com/NasirUShamim" target="_blank" rel="noopener">facebook.com/NasirUShamim</a>
+          </div>
+        </div>
+        <div class="src-card">
+          <span class="src-avatar src-av-2" aria-hidden="true">A</span>
+          <div class="src-main">
+            <p class="src-name">Ashib AI &amp; Web Academy</p>
+            <p class="src-meta">৩৪টা পোস্ট দেখা (২৪–২৯ নভেম্বর ২০২৬), এই সেটে <strong>১১টা এন্ট্রি</strong></p>
+            <a class="src-link" href="https://www.facebook.com/ashib.ai.academy" target="_blank" rel="noopener">facebook.com/ashib.ai.academy</a>
+          </div>
+        </div>
+        <div class="src-card">
+          <span class="src-avatar src-av-3" aria-hidden="true">M</span>
+          <div class="src-main">
+            <p class="src-name">Md Asaduzzaman</p>
+            <p class="src-meta">এই শুরুর সেটে এখনো <strong>কোনো এন্ট্রি নেই</strong> — ধাপে ধাপে যোগ হবে (২৪–২৮ নভেম্বর ২০২৬)</p>
+            <a class="src-link" href="https://www.facebook.com/rajmeem" target="_blank" rel="noopener">facebook.com/rajmeem</a>
+          </div>
+        </div>
+      </div>
+      <p class="src-rule"><span class="k">নিয়ম:</span> যে পোস্ট একবার নেওয়া হয়েছে তা আর নেওয়া হবে না।</p>
+    </div>
+  </div>
+</div>
+
+<!-- Detail view -->
+<div class="overlay" id="detailOverlay" role="dialog" aria-modal="true" aria-labelledby="detailTitle" hidden>
+  <div class="sheet detail-sheet">
+    <div class="close-row">
+      <h3 id="detailTitle"></h3>
+      <button type="button" class="close-btn" id="closeDetail" aria-label="বন্ধ করুন">✕</button>
+    </div>
+    <div class="detail-scroll" id="detailBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
