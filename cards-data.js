@@ -12,8 +12,10 @@ export const CARDS = [
   "postDate": "2026-11-28",
   "postDateLabel": "২৮ নভেম্বর ২০২৬",
   "collectedTimeLabel": "",
-  "cover": "assets-launch/nasir-brand-poster.jpg",
-  "aiThumbs": [],
+  "cover": "assets-launch/card-06-ai.webp",
+  "aiThumbs": [
+   "assets-launch/card-06-ai.webp"
+  ],
   "aiThumbsAll": [
    "card-06-ai.webp"
   ],
@@ -36,8 +38,10 @@ export const CARDS = [
   "postDate": "2026-11-28",
   "postDateLabel": "২৮ নভেম্বর ২০২৬",
   "collectedTimeLabel": "দুপুর ২:৩৪",
-  "cover": "assets-launch/nasir-github-tools.jpg",
-  "aiThumbs": [],
+  "cover": "assets-launch/card-05-ai.webp",
+  "aiThumbs": [
+   "assets-launch/card-05-ai.webp"
+  ],
   "aiThumbsAll": [
    "card-05-ai.webp"
   ],
@@ -60,8 +64,10 @@ export const CARDS = [
   "postDate": "2026-11-28",
   "postDateLabel": "২৮ নভেম্বর ২০২৬",
   "collectedTimeLabel": "",
-  "cover": "assets-launch/nasir-first-income.jpg",
-  "aiThumbs": [],
+  "cover": "assets-launch/card-04-ai.webp",
+  "aiThumbs": [
+   "assets-launch/card-04-ai.webp"
+  ],
   "aiThumbsAll": [
    "card-04-ai.webp"
   ],
@@ -84,8 +90,10 @@ export const CARDS = [
   "postDate": "2026-11-28",
   "postDateLabel": "২৮ নভেম্বর ২০২৬",
   "collectedTimeLabel": "সন্ধ্যা ৭:৪০",
-  "cover": "assets-launch/nasir-google-photos.jpg",
-  "aiThumbs": [],
+  "cover": "assets-launch/card-01-ai.webp",
+  "aiThumbs": [
+   "assets-launch/card-01-ai.webp"
+  ],
   "aiThumbsAll": [
    "card-01-ai.webp"
   ],
@@ -186,8 +194,10 @@ export const CARDS = [
   "postDate": "2026-11-27",
   "postDateLabel": "২৭ নভেম্বর ২০২৬",
   "collectedTimeLabel": "রাত ৮:০৯",
-  "cover": "assets-launch/nasir-best-post-time.jpg",
-  "aiThumbs": [],
+  "cover": "assets-launch/card-14-ai.webp",
+  "aiThumbs": [
+   "assets-launch/card-14-ai.webp"
+  ],
   "aiThumbsAll": [
    "card-14-ai.webp"
   ],
@@ -262,8 +272,10 @@ export const CARDS = [
   "postDate": "2026-11-25",
   "postDateLabel": "২৫ নভেম্বর ২০২৬",
   "collectedTimeLabel": "",
-  "cover": "assets-launch/ashib-free-alternatives.jpg",
-  "aiThumbs": [],
+  "cover": "assets-launch/card-40-ai.webp",
+  "aiThumbs": [
+   "assets-launch/card-40-ai.webp"
+  ],
   "aiThumbsAll": [
    "card-40-ai.webp"
   ],
@@ -417,8 +429,10 @@ export const CARDS = [
   "postDate": "2026-11-23",
   "postDateLabel": "২৩ নভেম্বর ২০২৬",
   "collectedTimeLabel": "সকাল ১১:০৭",
-  "cover": "assets-launch/nasir-notebooklm-pdf.jpg",
-  "aiThumbs": [],
+  "cover": "assets-launch/card-13-ai.webp",
+  "aiThumbs": [
+   "assets-launch/card-13-ai.webp"
+  ],
   "aiThumbsAll": [
    "card-13-ai.webp"
   ],
