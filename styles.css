@@ -2156,3 +2156,21 @@ button, button * { font-family: var(--font-button); }
 .mi-sheet p.src-meta { font-size: 12.5px; margin: 0 0 3px; }
 #masterOverlay .src-link { font-size: 12.5px; }
 .mi-sheet p.src-rule { margin-top: 12px; padding-top: 10px; font-size: 12.5px; }
+
+/* Collapsible সোর্স section at the very bottom of the panel
+   (user's update, 2026-12-01): by default only the heading
+   line with a chevron shows; a tap opens/closes the body. */
+.mi-sec-toggle {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%; padding: 0; margin: 0;
+  background: none; border: 0; cursor: pointer;
+  color: inherit; font: inherit; text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+.mi-sec-toggle .mi-sec-label { margin: 0 2px !important; }
+.mi-sec-chev { flex: 0 0 auto; color: var(--muted); transition: transform .18s ease; }
+.mi-sec-toggle[aria-expanded="true"] .mi-sec-chev { transform: rotate(180deg); }
+.mi-sec-body { margin-top: 8px; }
+@media (prefers-reduced-motion: reduce) {
+  .mi-sec-chev { transition: none; }
+}

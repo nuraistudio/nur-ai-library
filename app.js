@@ -3511,22 +3511,18 @@ var BN = "০১২৩৪৫৬৭৮৯";
           render();
         });
       });
-      // রিসেট (user's request, 2026-11-30): every filter back to
-      // its default in one tap — category সব, প্রিয় off, status
-      // নতুন, view গ্যালারি.
-      document.getElementById("filterResetBtn").addEventListener("click", function () {
-        state.cat = "সব";
-        state.status = "নতুন";
-        state.favOnly = false;
-        state.view = "gallery";
-        viewBtns.gallery.setAttribute("aria-pressed", "true");
-        viewBtns.board.setAttribute("aria-pressed", "false");
-        syncStatusSeg();
-        buildChips();
-        render();
-        showToast("ফিল্টার রিসেট হয়েছে");
-      });
-
+      // সোর্স section at the panel's very bottom is collapsible
+      // (user's update, 2026-12-01): only its heading line with a
+      // chevron shows by default; a tap opens/closes the body.
+      var srcToggle = document.getElementById("srcToggle");
+      var srcBody = document.getElementById("srcBody");
+      if (srcToggle && srcBody) {
+        srcToggle.addEventListener("click", function () {
+          var open = srcToggle.getAttribute("aria-expanded") === "true";
+          srcToggle.setAttribute("aria-expanded", open ? "false" : "true");
+          srcBody.hidden = open;
+        });
+      }
       // ---------- Theme: automatic from the system setting, with a
       // session-only manual override from the toggle in front of the
       // menu icon. On load the system preference (prefers-color-scheme)
