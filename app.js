@@ -1759,7 +1759,18 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // NOT change at the click or while this countdown is
       // still running).
       var EXAMPLE_LOAD_SECONDS = 3;
-      function showBuiltExample(slot, built, onReady) {
+      // The "ডিলিট" text at the caption line's right end (user's
+      // request, 2026-12-02): present only when the caller hands
+      // over an onDelete — i.e. only on a BUILT example's caption
+      // line, never on a pending/request state. It is a plain
+      // clickable word, no box or border of its own.
+      function wireExampleDelete(slot, onDelete) {
+        if (!onDelete) return;
+        var delEl = slot.querySelector(".example-del");
+        if (delEl) delEl.addEventListener("click", function (ev) { ev.stopPropagation(); onDelete(); });
+      }
+      function showBuiltExample(slot, built, onReady, onDelete) {
+        var delHtml = onDelete ? '<button type="button" class="example-del">ডিলিট</button>' : "";
         // Creation time (user's flow, 2026-12-01): caption line
         // first, then the image, then — BELOW the image, on the
         // left — "তৈরির সময় · তারিখ · সময়" in small green text
@@ -1768,14 +1779,16 @@ var BN = "০১২৩৪৫৬৭৮৯";
         // with no recorded time show no time line.
         var timeLine = built.ts ? '<p class="example-time-line">তৈরির সময় · ' + esc(bnDateTime(built.ts)) + "</p>" : "";
         if (built.video || built.type === "video") {
-          slot.innerHTML = '<p class="example-cap"><span>উদাহরণ — এই ধাপের প্রম্পট দিয়ে বানানো</span></p>' +
+          slot.innerHTML = '<p class="example-cap"><span>উদাহরণ — এই ধাপের প্রম্পট দিয়ে বানানো</span>' + delHtml + '</p>' +
             '<video controls preload="metadata" src="' + built.video + '" aria-label="' + esc(built.alt || "") + '"></video>' + timeLine;
+          wireExampleDelete(slot, onDelete);
           slot.hidden = false;
           if (onReady) onReady();
           return;
         }
         if (slot._loadTimer) { clearInterval(slot._loadTimer); slot._loadTimer = null; }
-        slot.innerHTML = '<p class="example-cap"><span>উদাহরণ — এই ধাপের প্রম্পট দিয়ে বানানো</span><span class="example-load" hidden></span></p>';
+        slot.innerHTML = '<p class="example-cap"><span>উদাহরণ — এই ধাপের প্রম্পট দিয়ে বানানো</span><span class="example-load" hidden></span>' + delHtml + '</p>';
+        wireExampleDelete(slot, onDelete);
         var loadEl = slot.querySelector(".example-load");
         var img = document.createElement("img");
         img.alt = built.alt;
@@ -2418,6 +2431,73 @@ var BN = "০১২৩৪৫৬৭৮৯";
           if (w) w.remove(); else itemEl.remove();
         }
       }
+      // In-card twin of the entry delete above (user's request,
+      // 2026-12-02): the "ডিলিট" text at the right end of a built
+      // example's caption line removes that step's example, so
+      // the step returns to its never-built state — the SAME undo
+      // the Updates list's swipe-delete performs, over the SAME
+      // store (library-example-undone-v1). Where the step has an
+      // entry in the list, that entry's own delete runs
+      // (deleteUpdateEntry), so the two places can never
+      // disagree; the store operations in the else-branch only
+      // cover a built example that has no entry at all.
+      function deleteBuiltExample(key, meta, slot, btn) {
+        var cardId = meta && meta.cardId != null ? +meta.cardId : +String(key).split(":")[0];
+        var heading = (meta && meta.match) || "";
+        var blist0 = BUILT_STEP_EXAMPLES[cardId];
+        var matches = [];
+        if (blist0 && heading) {
+          (Array.isArray(blist0) ? blist0 : [blist0]).forEach(function (b) {
+            if (b && heading.indexOf(b.match) !== -1) matches.push(b.match);
+          });
+        }
+        var entryEl = null;
+        Array.prototype.forEach.call(document.querySelectorAll("#masterOverlay .upd-item"), function (el) {
+          if (entryEl) return;
+          if (+el.getAttribute("data-card-id") !== cardId) return;
+          var k = el.getAttribute("data-upd-key") || "";
+          var m = el.getAttribute("data-step-match") || "";
+          if ((k && k === key) || (m && (m === heading || matches.indexOf(m) !== -1))) entryEl = el;
+        });
+        if (entryEl) {
+          deleteUpdateEntry(entryEl);
+        } else {
+          var before = updEntries.length;
+          updEntries = updEntries.filter(function (e) {
+            if (key && e.key === key) return false;
+            if (e.cardId === cardId && heading && e.match === heading) return false;
+            return true;
+          });
+          if (updEntries.length !== before) saveUpdEntries();
+          if (exampleRequests[key]) {
+            delete exampleRequests[key];
+            saveStore("library-example-requests-v1", exampleRequests);
+            syncExampleRequestToState(key);
+            setExampleRequestDocStatus(key, "cancelled");
+          }
+          if (matches.length) {
+            matches.forEach(function (m) { undoneBuilt[cardId + "|" + m] = 1; });
+            saveStore("library-example-undone-v1", undoneBuilt);
+          }
+          renderUpdateEntries();
+        }
+        // The card side of the undo: any shown state goes, the
+        // example box empties and hides, and the button returns
+        // to its plain, never-built form — just "উদাহরণ", ready
+        // to be requested again.
+        if (exampleShown[key]) { delete exampleShown[key]; saveStore("library-example-shown-v1", exampleShown); }
+        if (slot) {
+          if (slot._loadTimer) { clearInterval(slot._loadTimer); slot._loadTimer = null; }
+          slot.innerHTML = "";
+          slot.hidden = true;
+        }
+        if (btn) {
+          btn.classList.remove("has-example");
+          btn.setAttribute("aria-pressed", "false");
+          var bs = btn.querySelector("span");
+          if (bs) bs.textContent = "উদাহরণ";
+        }
+      }
       function setupUpdSwipe() {
         var list = updListEl();
         if (!list) return;
@@ -2508,7 +2588,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
               if (!exampleShown[key]) return;
               btn.setAttribute("aria-pressed", "true");
               if (bs) bs.textContent = "উদাহরণ বন্ধ করুন";
-            });
+            }, function () { deleteBuiltExample(key, meta, slot, btn); });
           }
           saveStore("library-example-shown-v1", exampleShown);
         } else if (exampleRequests[key] && canToggle) {
@@ -2640,6 +2720,23 @@ var BN = "০১২৩৪৫৬৭৮৯";
         }
       }
 
+      // The BUILT example object behind one step of a card, or
+      // null — an undone (deleted) example never counts, exactly
+      // as the setup loop below has always treated it. Read
+      // fresh at click time so an example deleted moments ago —
+      // from its caption line or from the Updates list — stays
+      // deleted instead of reappearing from a stale closure.
+      function builtObjForStep(cardId, headingText) {
+        var list = BUILT_STEP_EXAMPLES[cardId];
+        if (!list || !headingText) return null;
+        list = Array.isArray(list) ? list : [list];
+        for (var i = 0; i < list.length; i++) {
+          if (undoneBuilt[cardId + "|" + list[i].match]) continue;
+          if (headingText.indexOf(list[i].match) !== -1) return list[i];
+        }
+        return null;
+      }
+
       function setupPromptTools(it) {
         var preview = isPreview(it);
         // Prompt divider lines (user's rule, 2026-11-30): the plain
@@ -2674,14 +2771,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
             // (.prompt-tools.prompt-divided) — no line between the
             // heading and the buttons.
             if (sec) sec.classList.add("prompt-divided");
-            var built = null;
-            if (builtForItem && h) {
-              var builtList = Array.isArray(builtForItem) ? builtForItem : [builtForItem];
-              for (var bi = 0; bi < builtList.length; bi++) {
-                if (undoneBuilt[it.id + "|" + builtList[bi].match]) continue;
-                if (headingText.indexOf(builtList[bi].match) !== -1) { built = builtList[bi]; break; }
-              }
-            }
+            var built = h ? builtObjForStep(it.id, headingText) : null;
             var tools = document.createElement("div");
             tools.className = "prompt-tools";
             lastTools = tools;
@@ -2706,7 +2796,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
             // so a request made here can appear as its own entry
             // in the আপডেট tab the moment it is made.
             var ebMeta = { cardId: it.id, title: it.title, stepLabel: stepLabelOf(String(headingText || "").trim()), match: String(headingText || "").trim() };
-            if (eb) eb.addEventListener("click", function () { toggleExample(key, slot, eb, built, preview, ebMeta, headingText); });
+            if (eb) eb.addEventListener("click", function () { toggleExample(key, slot, eb, builtObjForStep(it.id, headingText), preview, ebMeta, headingText); });
             if (preview) {
               // Preview cards (user's decision, 2026-11-29 — the
               // full-width Option-4 bar is reverted to the earlier
@@ -2777,7 +2867,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
                   if (!exampleShown[key]) return;
                   eb.setAttribute("aria-pressed", "true");
                   if (ebs) ebs.textContent = "উদাহরণ বন্ধ করুন";
-                });
+                }, function () { deleteBuiltExample(key, ebMeta, slot, eb); });
               }
             } else if (eb && exampleRequests[key]) {
               markRequested(eb);

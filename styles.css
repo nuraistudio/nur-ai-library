@@ -1462,8 +1462,26 @@
 /* ---------- Example caption + load countdown + request countdown ---------- */
 .example-cap { display: flex; align-items: baseline; gap: 10px; }
 .example-load { margin-left: auto; flex: 0 0 auto; font-size: 12.5px; font-weight: 600; color: var(--faint); white-space: nowrap; }
+/* "ডিলিট" at the caption line's straight right end (user,
+   2026-12-02): a plain clickable word in the site's soft red
+   — no box, no border. While the load countdown is visible it
+   owns the auto margin and the pair sits together at the end;
+   once it hides, ডিলিট takes the auto margin itself, so it is
+   always the last thing on the line. */
+.example-del { margin-left: auto; flex: 0 0 auto; background: none; border: 0; padding: 0; cursor: pointer; font-family: var(--font-small); font-size: 13px; font-weight: 600; color: #c2434e; opacity: .8; white-space: nowrap; }
+.example-load:not([hidden]) ~ .example-del { margin-left: 0; }
+.example-del:hover { opacity: 1; }
 .example-count { margin: 6px 0 0; font-size: 13.5px; font-weight: 600; color: var(--count-run); }
 .example-count.count-done { color: var(--check, #1e7a34); }
+
+/* ---------- Detail content box, dark only (user, 2026-12-02):
+   under বিস্তারিত / সোর্স the content box (.sheet .prompt-box)
+   sat on --bg-soft (#202020 in dark), too close to the sheet
+   behind it — one step darker, #1b1b1b, and only slightly.
+   Scoped to this box alone: --bg-soft keeps its value for
+   everything else, and the light theme is untouched. */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .sheet .prompt-box { background: #1b1b1b; } }
+:root[data-theme="dark"] .sheet .prompt-box { background: #1b1b1b; }
 
 /* ---------- Built-example button colours (Muse page rules) ----------
    hidden, reading "উদাহরণ দেখুন": GREEN; open, reading
@@ -1560,7 +1578,7 @@
 .src-summary-sub,
 .mi-sheet p.src-meta, .src-link, .mi-sheet p.src-rule,
 .mi-sheet .upd-item,
-.example-cap, .example-load, .example-note,
+.example-cap, .example-load, .example-note, .example-count,
 .chat-hint, .chat-pending, .chat-note,
 .chat-msg .who,
 #sheetPrompt.preview .step-act .act-text,
@@ -1796,6 +1814,24 @@ button, button * { font-family: var(--font-button); }
 #masterOverlay .src-summary,
 #masterOverlay .src-card,
 #masterOverlay .upd-item { background: var(--mi-card-bg); border-radius: 16px; }
+/* লাইভ উদাহরণ তালিকা — ফ্ল্যাট, লাইন-আলাদা (user's update,
+   2026-12-02): এন্ট্রিগুলো আগে আলাদা কার্ড ছিল — চারপাশে বর্ডার,
+   শ্যাডো আর নিজস্ব গা — সব মিলিয়ে হিজিবিজি লাগত। এখন এন্ট্রি
+   বিশ্রামে একদম ক্লিন: বর্ডার নেই, শ্যাডো নেই (এন্ট্রির নিজেরটাও,
+   সোয়াইপ-মোড়কেরটাও), নিজস্ব ব্যাকগ্রাউন্ড নেই — সরাসরি সেকশনের
+   গায়ে বসে। দুটো এন্ট্রির মাঝে শুধু একটা পাতলা ডিভাইডার লাইন:
+   পুরো প্রস্থ জুড়ে, মেনুর বাকি লাইনেরই রঙ ও পুরুত্ব (1px,
+   var(--border)) — যেন তালিকাটা একটাই ধারাবাহিক লাইন-বাঁধা
+   তালিকা; শেষ এন্ট্রির নিচে কোনো লাইন নেই। তালিকার gap তুলে
+   দেওয়া হলো, নইলে লাইনগুলো কাটা-কাটা দেখাত। হোভারের হাইলাইট
+   (#masterOverlay .upd-item:hover-এর var(--bg-hover)) আগের মতোই
+   থাকে — শুধু মাউস নিলেই আসে; সোয়াইপের লাল স্তরও আগের মতো
+   শুধু স্লাইড/খোলা অবস্থায়ই রঙ ধরে। */
+#masterOverlay .upd-list { gap: 0; }
+#masterOverlay .upd-item { background: transparent; border: 0; box-shadow: none; }
+#masterOverlay .upd-swipe { box-shadow: none; }
+#masterOverlay .upd-list > .upd-swipe + .upd-swipe { border-top: 1px solid var(--border); }
+#masterOverlay .upd-list > .upd-item + .upd-item { border-top: 1px solid var(--border); }
 #masterOverlay .filter-status .status-picker { border-radius: 12px; box-shadow: var(--sb-sh); }
 /* লাইট থিমে অবস্থা সেগমেন্টের পেছনের শ্যাডো নেই (user's update,
    2026-12-02): ওপরের rule-এর --sb-sh ছায়াটা লাইটে সেগমেন্টগুলোর
@@ -1972,7 +2008,12 @@ button, button * { font-family: var(--font-button); }
 .status-picker { border-radius: 10px; }
 .controls select { border-radius: 10px; }
 .chat-mic, .chat-send, .chat-row input { border-radius: 10px; }
-#masterOverlay .chip, #masterOverlay .chip * { font-family: var(--font-button); }
+/* Category chips are TAGS, not buttons (user's rule, 2026-12-02):
+   like every other small non-button text they take Noto Sans
+   Bengali (--font-small) — the same font as the card summaries —
+   NOT the Hind Siliguri button font. This restates the font
+   section's own assignment above at this later cascade point. */
+#masterOverlay .chip, #masterOverlay .chip * { font-family: var(--font-small); }
 @media (max-width: 400px) {
   .prompt-tools .tool-btn { padding: 4px 7px; font-size: 12px; }
   .prompt-tools .tool-btn svg { width: 13px; height: 13px; }
