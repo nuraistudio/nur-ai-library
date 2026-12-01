@@ -5420,7 +5420,53 @@ function initFirebase() {
               .catch(function (e2) { console.warn('সাইন ইন হয়নি:', e2); showToast('সাইন ইন হয়নি — আবার চেষ্টা করুন।'); });
           });
       });
-      signOutBtn.addEventListener('click', function () { authMod.signOut(auth); });
+      // সাইন আউট (batch -50, ব্যবহারকারী, 2026-12-02): আইকনে
+      // ক্লিক করলেই সঙ্গে সঙ্গে সাইন আউট নয় — আগে কার্ড-ডিলিটের
+      // মতো একই চেহারার হ্যাঁ/না নিশ্চিতকরণ আসবে, শুধু হ্যাঁ
+      // চাপলেই সাইন আউট হবে। নিজের আলাদা ওভারলে (একই
+      // .confirm-* ক্লাস), স্ক্রল-লকের ওপর নির্ভর নেই — নিচের
+      // মেনু নিজের অবস্থা নিজেই ধরে রাখে।
+      var signOutConfirmEl = null;
+      var signOutConfirmTimer = null;
+      function hideSignOutConfirm() {
+        if (!signOutConfirmEl || signOutConfirmEl.hidden || signOutConfirmEl._closing) return;
+        signOutConfirmEl._closing = true;
+        signOutConfirmEl.classList.add('confirm-closing');
+        signOutConfirmTimer = setTimeout(function () {
+          signOutConfirmTimer = null;
+          if (!signOutConfirmEl) return;
+          signOutConfirmEl._closing = false;
+          signOutConfirmEl.classList.remove('confirm-closing');
+          signOutConfirmEl.hidden = true;
+        }, 160);
+      }
+      function askSignOut() {
+        if (!signOutConfirmEl) {
+          signOutConfirmEl = document.createElement('div');
+          signOutConfirmEl.className = 'confirm-overlay';
+          signOutConfirmEl.innerHTML =
+            '<div class="confirm-box" role="alertdialog" aria-modal="true" aria-label="সাইন আউট নিশ্চিত করুন">' +
+              '<p class="confirm-title">সাইন আউট করবেন?</p>' +
+              '<p class="confirm-sub">সাইন আউট করলে আবার সাইন ইন করে ঢুকতে হবে।</p>' +
+              '<div class="confirm-row">' +
+                '<button type="button" class="confirm-btn confirm-no">না</button>' +
+                '<button type="button" class="confirm-btn confirm-yes">হ্যাঁ</button>' +
+              '</div>' +
+            '</div>';
+          document.body.appendChild(signOutConfirmEl);
+          signOutConfirmEl.addEventListener('click', function (ev) { if (ev.target === signOutConfirmEl) hideSignOutConfirm(); });
+          signOutConfirmEl.querySelector('.confirm-no').addEventListener('click', hideSignOutConfirm);
+          signOutConfirmEl.querySelector('.confirm-yes').addEventListener('click', function () {
+            hideSignOutConfirm();
+            authMod.signOut(auth);
+          });
+        }
+        if (signOutConfirmTimer) { clearTimeout(signOutConfirmTimer); signOutConfirmTimer = null; }
+        signOutConfirmEl._closing = false;
+        signOutConfirmEl.classList.remove('confirm-closing');
+        signOutConfirmEl.hidden = false;
+      }
+      signOutBtn.addEventListener('click', askSignOut);
       // লাইভ সিঙ্কের (batch -43) listener unsubscribe হ্যান্ডল —
       // auth বদলালে পুরনো listener বন্ধ করে নতুন বসে।
       var unsubUserState = null;
