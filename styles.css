@@ -1643,18 +1643,18 @@ button, button * { font-family: var(--font-button); }
 @media (prefers-color-scheme: dark) {
   :root {
     --mi-box-bg: #242424; --mi-box-bd: #3d3d3d;
-    --mi-box-open-bd: #3d3d3d;
-    --mi-box-open-shadow: 0 12px 30px rgba(0,0,0,.5), 0 3px 8px rgba(0,0,0,.35);
-    --mi-box-open-head: #e9e9e7;
-    --mi-chev-bg: #e9e9e7; --mi-chev-fg: #191919;
+    --mi-box-open-bd: #000000;
+    --mi-box-open-shadow: 0 12px 30px rgba(0,0,0,.65), 0 3px 8px rgba(0,0,0,.45);
+    --mi-box-open-head: #ffffff;
+    --mi-chev-bg: #e9e9e7; --mi-chev-fg: #0a0a0c;
   }
 }
 :root[data-theme="dark"] {
   --mi-box-bg: #242424; --mi-box-bd: #3d3d3d;
-  --mi-box-open-bd: #3d3d3d;
-  --mi-box-open-shadow: 0 12px 30px rgba(0,0,0,.5), 0 3px 8px rgba(0,0,0,.35);
-  --mi-box-open-head: #e9e9e7;
-  --mi-chev-bg: #e9e9e7; --mi-chev-fg: #191919;
+  --mi-box-open-bd: #000000;
+  --mi-box-open-shadow: 0 12px 30px rgba(0,0,0,.65), 0 3px 8px rgba(0,0,0,.45);
+  --mi-box-open-head: #ffffff;
+  --mi-chev-bg: #e9e9e7; --mi-chev-fg: #0a0a0c;
 }
 :root[data-theme="light"] {
   --mi-box-bg: #f7f7f5; --mi-box-bd: #d9d9d6;
@@ -2299,6 +2299,37 @@ button, button * { font-family: var(--font-button); }
   background: var(--mi-chev-bg);
   color: var(--mi-chev-fg);
 }
+/* ডার্ক থিমে খোলা বক্সের প্রায়-কালো চিকিৎসা (মকআপ darknow-2,
+   user's pick, 2026-12-02): খোলা .mi-box-এর গা #0a0a0c —
+   প্যানেলের গায়ে স্পষ্ট কালো ব্লক হিসেবে চোখে পড়ে; ভেতরের
+   নিরপেক্ষ সারফেসগুলো #17171a, লাইন #2e2e33, যাতে সব লেখা/
+   চিপ/সেগমেন্ট পরিষ্কার পড়া যায়। বর্ডার (কালো), গাঢ় ছায়া,
+   সাদা হেডিং আর chevron-গ্লিফের মান ওপরের dark ভেরিয়েবল
+   ব্লকেই বদলানো আছে। শুধু ডার্ক কনটেক্সটে — লাইট থিম হুবহু
+   আগের মতো। সিলেক্টেড সেগমেন্ট/স্ট্যাটাস/চিপের নিজের রঙ
+   আগের মতোই থাকে; এখানে শুধু অনির্বাচিত সারফেসগুলো বদলায়। */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) { background: #0a0a0c; }
+  :root:not([data-theme="light"]) #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .seg { background: #17171a; border-color: #2e2e33; }
+  :root:not([data-theme="light"]) #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .seg button { color: #b9b9b4; }
+  :root:not([data-theme="light"]) #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .seg button + button { border-left-color: #2e2e33; }
+  :root:not([data-theme="light"]) #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .seg button[aria-pressed="true"] { background: #e9e9e7; color: #0a0a0c; }
+  :root:not([data-theme="light"]) #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .fav-filter:not([aria-pressed="true"]) { background: #17171a; border-color: #2e2e33; color: #e9e9e7; }
+  :root:not([data-theme="light"]) #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .filter-status .status-picker button:not([aria-pressed="true"]) { background: #17171a; border-color: #2e2e33; }
+  :root:not([data-theme="light"]) #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .chip:not([aria-pressed="true"]) { background: #17171a; }
+  :root:not([data-theme="light"]) #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .src-summary,
+  :root:not([data-theme="light"]) #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .src-card { background: #17171a; }
+}
+:root[data-theme="dark"] #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) { background: #0a0a0c; }
+:root[data-theme="dark"] #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .seg { background: #17171a; border-color: #2e2e33; }
+:root[data-theme="dark"] #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .seg button { color: #b9b9b4; }
+:root[data-theme="dark"] #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .seg button + button { border-left-color: #2e2e33; }
+:root[data-theme="dark"] #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .seg button[aria-pressed="true"] { background: #e9e9e7; color: #0a0a0c; }
+:root[data-theme="dark"] #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .fav-filter:not([aria-pressed="true"]) { background: #17171a; border-color: #2e2e33; color: #e9e9e7; }
+:root[data-theme="dark"] #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .filter-status .status-picker button:not([aria-pressed="true"]) { background: #17171a; border-color: #2e2e33; }
+:root[data-theme="dark"] #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .chip:not([aria-pressed="true"]) { background: #17171a; }
+:root[data-theme="dark"] #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .src-summary,
+:root[data-theme="dark"] #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .src-card { background: #17171a; }
 @media (prefers-reduced-motion: reduce) {
   .mi-box { transition: none; }
   .mi-box .mi-sec-toggle { transition: none; }
