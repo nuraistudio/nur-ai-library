@@ -1905,6 +1905,33 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // button reads "উদাহরণ" again.
       var undoneBuilt = loadStore("library-example-undone-v1");
       if (!undoneBuilt || typeof undoneBuilt !== "object") undoneBuilt = {};
+      // Batch -40 (2026-12-02): an undone mark is tied to the
+      // VERSION of the built example that was deleted. A delete
+      // records the entry's own ts as the mark's value; a mark
+      // that arrives from another device through userState
+      // carries no version and is stored as 1 (it blocks every
+      // version on this device until this device's own fresh
+      // request for the step completes). A built entry whose
+      // ts DIFFERS from the recorded mark is a NEWER placement
+      // by Mini: it replaces the deleted example, the stale
+      // mark is dropped (and the drop is mirrored to userState
+      // through syncUndoneToState), and the entry counts as
+      // built again. Every "is this built example undone?"
+      // question goes through this one helper.
+      function builtIsUndone(cardId, b) {
+        if (!b || !b.match) return false;
+        var k = cardId + "|" + b.match;
+        var v = undoneBuilt[k];
+        if (!v) return false;
+        if (typeof v !== "number" || v === 1) return true;
+        if (b.ts && +b.ts !== v) {
+          delete undoneBuilt[k];
+          saveStore("library-example-undone-v1", undoneBuilt);
+          syncUndoneToState(cardId);
+          return false;
+        }
+        return true;
+      }
       // Background preload (user's request, 2026-11-30): the
       // moment a card's detail view opens, that card's BUILT
       // example images start loading in the background, so by
@@ -1917,7 +1944,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         if (!list) return;
         (Array.isArray(list) ? list : [list]).forEach(function (b) {
           if (!b || !b.img || preloadedExampleImgs[b.img]) return;
-          if (undoneBuilt[cardId + "|" + b.match]) return;
+          if (builtIsUndone(cardId, b)) return;
           preloadedExampleImgs[b.img] = true;
           var im = new Image();
           im.src = b.img;
@@ -2441,7 +2468,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
           heading = (rec && typeof rec === "object") ? (rec.heading || "") : "";
         }
         for (var i = 0; i < list.length; i++) {
-          if (undoneBuilt[it.id + "|" + list[i].match]) continue;
+          if (builtIsUndone(it.id, list[i])) continue;
           if (heading && heading.indexOf(list[i].match) !== -1) return list[i];
         }
         return null;
@@ -2465,18 +2492,81 @@ var BN = "০১২৩৪৫৬৭৮৯";
         for (var i = 0; i < list.length; i++) {
           if (heading.indexOf(list[i].match) === -1) continue;
           found = true;
-          if (!undoneBuilt[cid + "|" + list[i].match]) return false;
+          if (!builtIsUndone(cid, list[i])) return false;
         }
         return found;
       }
+      // Batch -40 (2026-12-02): fsDoneRequests maps a request
+      // key to the NEWEST requestedAt (millis) among its
+      // Firestore documents Mini marked "done" — NOT a bare
+      // boolean. A done document only completes a local request
+      // when it belongs to that request's own moment: a step
+      // that was built once, deleted, and then deliberately
+      // re-requested carries an old done document from the
+      // FIRST build, and that stale document used to clear the
+      // brand-new request instantly (no countdown, no new
+      // image — the deleted example simply came back). A done
+      // moment older than the request's own moment (beyond a
+      // 5-minute slack for device-clock skew; an adopted
+      // request's moment IS its document's moment, so it always
+      // matches) never completes it. No moment on either side
+      // keeps the old behaviour.
+      function fsDoneCoversRequest(key) {
+        if (!fsDoneRequests || !(key in fsDoneRequests)) return false;
+        var doneTs = fsDoneRequests[key];
+        if (doneTs === true) return true;
+        doneTs = +doneTs || 0;
+        if (!doneTs) return true;
+        var reqTs = 0;
+        try { reqTs = tsOfRequest(key) || 0; } catch (e) {}
+        if (!reqTs) return true;
+        return doneTs >= reqTs - 300000;
+      }
+      // Batch -40: when Mini's "done" for a request is what
+      // completes it (fsDoneCoversRequest), the step's undone
+      // marks retire with it: Mini has just placed a NEW image
+      // for this very request, and a deleted older version
+      // must not keep the new one hidden — least of all the
+      // version-less (value 1) marks written before marks
+      // carried a ts, which no ts comparison can retire. Only
+      // the fsDone path clears marks; a completion through
+      // builtForRequestKey means the visible built example
+      // itself satisfied the request, so nothing was deleted-
+      // and-replaced and no mark is touched.
+      function clearUndoneForRequestKey(key) {
+        var parts = String(key).split(":");
+        var cid = parts[0];
+        if (parts.slice(1).join(":") === "box") return;
+        var list = BUILT_STEP_EXAMPLES[cid];
+        if (!list) return;
+        var meta = stepMetaForKey(key);
+        var heading = (meta && meta.match) || "";
+        if (!heading) {
+          var rec = exampleRequests[key];
+          heading = (rec && typeof rec === "object") ? (rec.heading || "") : "";
+        }
+        if (!heading) return;
+        var changed = false;
+        (Array.isArray(list) ? list : [list]).forEach(function (b) {
+          var k = cid + "|" + b.match;
+          if (undoneBuilt[k] && heading.indexOf(b.match) !== -1) { delete undoneBuilt[k]; changed = true; }
+        });
+        if (changed) {
+          saveStore("library-example-undone-v1", undoneBuilt);
+          syncUndoneToState(cid);
+        }
+      }
       function checkExampleRequestsDone() {
         var doneKeys = [];
+        var fsDoneKeys = {};
         Object.keys(exampleRequests).forEach(function (key) {
-          if (builtForRequestKey(key) || fsDoneRequests[key]) doneKeys.push(key);
+          if (builtForRequestKey(key)) doneKeys.push(key);
+          else if (fsDoneCoversRequest(key)) { doneKeys.push(key); fsDoneKeys[key] = true; }
         });
         if (!doneKeys.length) return;
         var cardsTouched = {};
         doneKeys.forEach(function (key) {
+          if (fsDoneKeys[key]) clearUndoneForRequestKey(key);
           markUpdateBuilt(key);
           delete exampleRequests[key];
           setExampleRequestDocStatus(key, "done");
@@ -2868,7 +2958,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         var meta = stepMetaForKey(key);
         if (!meta || !meta.match) return null;
         for (var i = 0; i < list.length; i++) {
-          if (undoneBuilt[cardId + "|" + list[i].match]) continue;
+          if (builtIsUndone(cardId, list[i])) continue;
           if (meta.match.indexOf(list[i].match) !== -1) {
             return { match: list[i].match, ts: BUILT_EXAMPLE_TIMES[cardId + "|" + list[i].match] || 0 };
           }
@@ -3054,7 +3144,15 @@ var BN = "০১২৩৪৫৬৭৮৯";
         Array.prototype.forEach.call(document.querySelectorAll("#masterOverlay .upd-item:not(.dyn)"), function (el) {
           var cid = el.getAttribute("data-card-id");
           var m = el.getAttribute("data-step-match") || "";
-          if (cid && m && undoneBuilt[cid + "|" + m]) el.remove();
+          if (!cid || !m || !undoneBuilt[cid + "|" + m]) return;
+          // Batch -40: a NEWER built version of this step is
+          // not undone (builtIsUndone drops the stale mark) —
+          // its entry must stay.
+          var bl = BUILT_STEP_EXAMPLES[cid];
+          var be = null;
+          if (bl) (Array.isArray(bl) ? bl : [bl]).forEach(function (x) { if (x && x.match === m) be = x; });
+          if (be && !builtIsUndone(cid, be)) return;
+          el.remove();
         });
       }
       sweepUndoneStaticEntries();
@@ -3112,7 +3210,10 @@ var BN = "০১২৩৪৫৬৭৮৯";
         var blist = BUILT_STEP_EXAMPLES[cardId];
         if (blist && heading) {
           (Array.isArray(blist) ? blist : [blist]).forEach(function (b) {
-            if (b && heading.indexOf(b.match) !== -1) undoneBuilt[cardId + "|" + b.match] = 1;
+            // Batch -40: the mark records WHICH version was
+            // deleted (its ts), so a newer placement by Mini
+            // replaces it instead of staying hidden.
+            if (b && heading.indexOf(b.match) !== -1) undoneBuilt[cardId + "|" + b.match] = b.ts || 1;
           });
           saveStore("library-example-undone-v1", undoneBuilt);
           syncUndoneToState(cardId);
@@ -3138,9 +3239,10 @@ var BN = "০১২৩৪৫৬৭৮৯";
         var heading = (meta && meta.match) || "";
         var blist0 = BUILT_STEP_EXAMPLES[cardId];
         var matches = [];
+        var matchTs = {};
         if (blist0 && heading) {
           (Array.isArray(blist0) ? blist0 : [blist0]).forEach(function (b) {
-            if (b && heading.indexOf(b.match) !== -1) matches.push(b.match);
+            if (b && heading.indexOf(b.match) !== -1) { matches.push(b.match); matchTs[b.match] = b.ts || 1; }
           });
         }
         var entryEl = null;
@@ -3168,7 +3270,9 @@ var BN = "০১২৩৪৫৬৭৮৯";
             setExampleRequestDocStatus(key, "cancelled");
           }
           if (matches.length) {
-            matches.forEach(function (m) { undoneBuilt[cardId + "|" + m] = 1; });
+            // Batch -40: record the deleted version's ts (see
+            // deleteUpdateEntry) — a newer placement replaces it.
+            matches.forEach(function (m) { undoneBuilt[cardId + "|" + m] = matchTs[m] || 1; });
             saveStore("library-example-undone-v1", undoneBuilt);
             syncUndoneToState(cardId);
           }
@@ -3267,21 +3371,20 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // headingText still travels to Firestore with the request
       // so Mini knows which prompt it belongs to.
       function toggleExample(key, slot, btn, built, canToggle, meta, headingText) {
-        if (!built) {
-          // A deliberate press on a step whose built example
-          // was deleted earlier (batch -38): the example still
-          // exists in the baked data, so the press REVIVES it
-          // and the built branch below simply shows it — no
-          // request is sent and no countdown starts for an
-          // example that already exists. (Navigation never
-          // reaches this branch: the Updates-entry handler now
-          // presses only .has-example buttons.)
-          var ub = undoneBuiltObjForStep(meta, headingText);
-          if (ub) {
-            built = ub;
-            btn.classList.add("has-example");
-          }
-        }
+        // Batch -40 (2026-12-02): NO revive. Batch -38 made a
+        // press on a deleted (undone) step clear the undone
+        // mark and instantly re-show the OLD baked image — so
+        // the user who deleted card 78's examples, attached his
+        // own selfie in "Mini-কে বলুন" and pressed উদাহরণ again
+        // just got the old pictures back: no request was sent,
+        // no countdown ran, and Mini never made a new example
+        // from his photo. Now such a press falls through to
+        // the request branch below exactly like a never-built
+        // step: a genuine new pending request (local record +
+        // Firestore document) with its countdown, and the
+        // undone mark STAYS in place — it retires only when
+        // Mini places a NEW image for the step (builtIsUndone:
+        // the newer ts supersedes the recorded one).
         if (built) {
           var bs = btn.querySelector("span");
           if (exampleShown[key]) {
@@ -3428,38 +3531,9 @@ var BN = "০১২৩৪৫৬৭৮৯";
         }
       }
 
-      // The built example behind one step IGNORING the undone
-      // store, reviving it in place (batch -38): when a step's
-      // only built example is currently undone (deleted), a
-      // deliberate উদাহরণ press brings it back — the undone
-      // flags for its matching entries clear locally and mirror
-      // to userState (syncUndoneToState), so the example counts
-      // as built again on every device instead of being
-      // re-requested from Mini as if it had never existed.
-      // Returns the example object when a revive happened,
-      // null when there was nothing undone to revive.
-      function undoneBuiltObjForStep(meta, headingText) {
-        var cardId = meta && meta.cardId != null ? +meta.cardId : null;
-        if (cardId == null || !headingText) return null;
-        var list = BUILT_STEP_EXAMPLES[cardId];
-        if (!list) return null;
-        list = Array.isArray(list) ? list : [list];
-        var found = null, cleared = false;
-        for (var i = 0; i < list.length; i++) {
-          if (headingText.indexOf(list[i].match) === -1) continue;
-          if (undoneBuilt[cardId + "|" + list[i].match]) {
-            delete undoneBuilt[cardId + "|" + list[i].match];
-            cleared = true;
-            if (!found) found = list[i];
-          } else if (!found) {
-            found = list[i];
-          }
-        }
-        if (!cleared) return null;
-        saveStore("library-example-undone-v1", undoneBuilt);
-        syncUndoneToState(cardId);
-        return found;
-      }
+      // (Batch -40: undoneBuiltObjForStep — the batch -38
+      // revive — is GONE. A deleted example is never brought
+      // back by a press; see toggleExample above.)
 
       // The BUILT example object behind one step of a card, or
       // null — an undone (deleted) example never counts, exactly
@@ -3467,12 +3541,14 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // fresh at click time so an example deleted moments ago —
       // from its caption line or from the Updates list — stays
       // deleted instead of reappearing from a stale closure.
+      // Batch -40: "undone" is version-aware (builtIsUndone) —
+      // a placement NEWER than the deleted version counts.
       function builtObjForStep(cardId, headingText) {
         var list = BUILT_STEP_EXAMPLES[cardId];
         if (!list || !headingText) return null;
         list = Array.isArray(list) ? list : [list];
         for (var i = 0; i < list.length; i++) {
-          if (undoneBuilt[cardId + "|" + list[i].match]) continue;
+          if (builtIsUndone(cardId, list[i])) continue;
           if (headingText.indexOf(list[i].match) !== -1) return list[i];
         }
         return null;
@@ -4956,7 +5032,15 @@ function initFirebase() {
               if (!v || !v.cardId) return;
               var key = String(v.cardId) + ':' + (v.promptKey || '');
               if (v.status === 'done') {
-                doneMap[key] = true;
+                // Batch -40: keep the document's own request
+                // moment (newest wins) — the completion check
+                // only lets a done document complete a local
+                // request from the same moment, so a stale done
+                // document from a step's first build can never
+                // clear a later deliberate re-request.
+                var dts = 0;
+                try { dts = v.requestedAt && v.requestedAt.toMillis ? v.requestedAt.toMillis() : 0; } catch (e) {}
+                if (!(key in doneMap) || dts > doneMap[key]) doneMap[key] = dts;
               } else if (v.status === 'cancelled') {
                 cancelledList.push({ key: key, docId: d.id });
               } else if (v.status === 'pending') {
