@@ -2098,6 +2098,61 @@ var BN = "০১২৩৪৫৬৭৮৯";
         fsDoneRequests = map || {};
         checkExampleRequestsDone();
       };
+      // ---------- Pending-request adoption (batch -36,
+      // 2026-12-02): a request's Firestore document is written
+      // by whichever device asked, but the pending DISPLAY used
+      // to live only in that device's local store — a request
+      // made on the desktop never showed its countdown on the
+      // phone. The owner sign-in read of the `exampleRequests`
+      // collection (initFirebase below) now also hands every
+      // "pending" document here, and each one this device does
+      // not already track is ADOPTED: a local record is created
+      // from the document itself — heading from the document,
+      // request moment from its server timestamp — and the
+      // document's id is registered in exampleRequestDocs, so
+      // cancelling here marks THAT document "cancelled" and no
+      // duplicate document is ever written for the same key.
+      // The countdown's total length needs no adopting: it is
+      // waitMsForKey(key) — the same per-step STEP_WAIT_MS
+      // estimate (FALLBACK_WAIT_MS when a key has none) the
+      // requesting device counts with — so from the same start
+      // moment both devices show the same remaining time, digit
+      // for digit. A record restored from userState as a plain
+      // `true` (no moment — it read as time-up) is UPGRADED in
+      // place to the document's real moment; a record already
+      // carrying its own moment is never touched. Signed out,
+      // or the read failed: this simply never runs and the
+      // local behaviour is exactly as before.
+      window.__adoptFsPendingRequests = function (list) {
+        var changedReq = false, changedDocs = false, seen = {};
+        var touchedCards = {};
+        (list || []).forEach(function (p) {
+          if (!p || !p.key || !p.docId || seen[p.key]) return;
+          seen[p.key] = true;
+          if (exampleRequestDocs[p.key] !== p.docId) {
+            exampleRequestDocs[p.key] = p.docId;
+            changedDocs = true;
+          }
+          var rec = exampleRequests[p.key];
+          var docTs = (typeof p.ts === "number" && isFinite(p.ts) && p.ts > 0) ? p.ts : 0;
+          if (!rec) {
+            exampleRequests[p.key] = { heading: p.heading || "", ts: docTs };
+            changedReq = true;
+            touchedCards[String(p.key).split(":")[0]] = true;
+          } else if (docTs && !tsOfRequest(p.key)) {
+            var oldHeading = (rec && typeof rec === "object") ? (rec.heading || "") : "";
+            exampleRequests[p.key] = { heading: oldHeading || p.heading || "", ts: docTs };
+            changedReq = true;
+            touchedCards[String(p.key).split(":")[0]] = true;
+          }
+        });
+        if (changedDocs) saveStore("library-example-request-docs-v1", exampleRequestDocs);
+        if (!changedReq) return;
+        saveStore("library-example-requests-v1", exampleRequests);
+        Object.keys(touchedCards).forEach(function (cid) { syncExampleRequestToState(cid + ":sync"); });
+        if (window.__syncUpdateEntries) window.__syncUpdateEntries();
+        checkExampleRequestsDone();
+      };
       // ---------- Request countdown (user's FINAL rule,
       // 2026-11-30, ported from the Muse page 2026-12-01):
       // there is NO single wait time. Every step that carries
@@ -4274,16 +4329,33 @@ function initFirebase() {
             snap.forEach(function (d) { userState[d.id] = d.data(); });
             done();
           }).catch(function (e) { console.warn('userState পড়া যায়নি:', e); done(); });
-          // Example requests Mini has marked "done" in Firestore:
-          // hand them to the completion check. Fully defensive —
+          // Example requests in Firestore: documents Mini has
+          // marked "done" go to the completion check, and
+          // documents still "pending" are adopted (batch -36) —
+          // a request made on another device gets its pending
+          // entry + countdown on this one too. Fully defensive —
           // until the exampleRequests rule is published this read
           // simply fails and nothing changes.
           fsMod.getDocs(fsMod.collection(db, 'exampleRequests')).then(function (snap) {
             var doneMap = {};
+            var pendingList = [];
             snap.forEach(function (d) {
               var v = d.data();
-              if (v && v.status === 'done' && v.cardId) doneMap[String(v.cardId) + ':' + (v.promptKey || '')] = true;
+              if (!v || !v.cardId) return;
+              var key = String(v.cardId) + ':' + (v.promptKey || '');
+              if (v.status === 'done') {
+                doneMap[key] = true;
+              } else if (v.status === 'pending') {
+                var ts = 0;
+                try { ts = v.requestedAt && v.requestedAt.toMillis ? v.requestedAt.toMillis() : 0; } catch (e) {}
+                pendingList.push({ key: key, docId: d.id, heading: v.heading || '', ts: ts });
+              }
             });
+            // Adoption runs FIRST, so the completion check below
+            // sees the full request set (an adopted request whose
+            // example already exists clears through the usual
+            // path, marking its document "done").
+            if (window.__adoptFsPendingRequests) window.__adoptFsPendingRequests(pendingList);
             if (window.__setFsDoneRequests) window.__setFsDoneRequests(doneMap);
           }).catch(function () { /* collection rule not published yet — ignore */ });
         } else {
