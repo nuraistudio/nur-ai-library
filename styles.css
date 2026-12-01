@@ -1876,8 +1876,18 @@ button, button * { font-family: var(--font-button); }
    var(--mi-sheet-bg) ব্যবহার করে: ডার্কে প্যানেল #1d1d1f
    (বক্স #2e2e30-এর ওপর), লাইটে প্যানেল #ecece9 (সাদা
    বক্সের ওপর) — দুই থিমেই লাইনটা প্যানেলের রঙের। */
-#masterOverlay .upd-list { margin-left: 0; margin-right: 0; }
-#masterOverlay .upd-item { border-radius: 0; padding-left: 14px; padding-right: 14px; }
+/* লাইভ উদাহরণ — লাইন বক্সের কিনারা পর্যন্ত (user's correction,
+   2026-12-02, সর্বশেষ স্ক্রিনশট দেখে): ওপরের অবস্থায় লাইন
+   বক্সের ভেতরে থাকলেও ডানে-বামে সামান্য ফাঁকা রয়ে গিয়েছিল —
+   কারণ বক্সের (.mi-box) নিজের হরিজন্টাল প্যাডিং 13px আর
+   বর্ডার 1px, মোট 14px করে দুই পাশে। এবার তালিকায় ঠিক ওই
+   14px নেগেটিভ মার্জিন দেওয়া হলো: লাইন এখন বক্সের
+   ব্যাকগ্রাউন্ডের দুই কিনারা ছোঁয় — বক্সের বাইরে (প্যানেলে)
+   যায় না, ভেতরে ফাঁকাও থাকে না। লেখা যেন এক চুলও না সরে,
+   এন্ট্রির হরিজন্টাল প্যাডিং 14px থেকে বাড়িয়ে 28px
+   (14 + 14) করা হলো। */
+#masterOverlay .upd-list { margin-left: -14px; margin-right: -14px; }
+#masterOverlay .upd-item { border-radius: 0; padding-left: 28px; padding-right: 28px; }
 #masterOverlay .upd-swipe { border-radius: 0; }
 #masterOverlay .filter-status .status-picker { border-radius: 12px; box-shadow: var(--sb-sh); }
 /* লাইট থিমে অবস্থা সেগমেন্টের পেছনের শ্যাডো নেই (user's update,
