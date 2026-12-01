@@ -1628,6 +1628,10 @@ var BN = "০১২৩৪৫৬৭৮৯";
         ],
         "78": [
           { match: "Parallel Universe", img: "assets/example-card78-step1.webp", alt: "ধাপ ১-এর উদাহরণ — লাইব্রেরিতে একই মুখের ৫ রূপ: নভোচারী, উদ্ভাবক, বিলিয়নেয়ার, এজেন্ট, সামুরাই" },
+          { match: "Miniature Empire", img: "assets/example-card78-step2.webp", alt: "ধাপ ২-এর উদাহরণ — কাঠের ডেস্কে বসা মানুষের চারপাশে ক্ষুদে 3D ভার্সন: ক্যামেরা, কিবোর্ড, কফির মগে চড়ছে" },
+          { match: "Reality Breaker", img: "assets/example-card78-step3.webp", alt: "ধাপ ৩-এর উদাহরণ — ভাঙা কাঁচের স্মার্টফোন স্ক্রিন ভেঙে বেরিয়ে আসা মানুষ, চারপাশে রিঅ্যাকশন আইকন" },
+          { match: "Living Action Figure", img: "assets/example-card78-step4.webp", alt: "ধাপ ৪-এর উদাহরণ — লাক্সারি ব্লিস্টার প্যাকেজিংয়ে ডিজিটাল ক্রিয়েটর অ্যাকশন ফিগার, ল্যাপটপ-ফোন-ক্যামেরা-কফি কাপসহ" },
+          { match: "Giant in the City", img: "assets/example-card78-step5.webp", alt: "ধাপ ৫-এর উদাহরণ — ফিউচারিস্টিক শহরের কাঁচের টাওয়ারের মাঝে বসা দৈত্যাকার মানুষ, নিচে হলুদ ট্যাক্সি" },
           { match: "গোপন টিপস", img: "assets/example-card78-bonus.webp", alt: "বোনাস টিপসের উদাহরণ — সরাসরি আলোয় তোলা পরিষ্কার মুখের পোর্ট্রেট" }
         ],
         "39": [
