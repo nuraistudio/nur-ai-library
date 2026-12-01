@@ -1462,15 +1462,25 @@
 /* ---------- Example caption + load countdown + request countdown ---------- */
 .example-cap { display: flex; align-items: baseline; gap: 10px; }
 .example-load { margin-left: auto; flex: 0 0 auto; font-size: 12.5px; font-weight: 600; color: var(--faint); white-space: nowrap; }
-/* "ডিলিট" at the caption line's straight right end (user,
-   2026-12-02): a plain clickable word in the site's soft red
-   — no box, no border. While the load countdown is visible it
-   owns the auto margin and the pair sits together at the end;
-   once it hides, ডিলিট takes the auto margin itself, so it is
-   always the last thing on the line. */
-.example-del { margin-left: auto; flex: 0 0 auto; background: none; border: 0; padding: 0; cursor: pointer; font-family: var(--font-small); font-size: 13px; font-weight: 600; color: #c2434e; opacity: .8; white-space: nowrap; }
-.example-load:not([hidden]) ~ .example-del { margin-left: 0; }
-.example-del:hover { opacity: 1; }
+/* Caption-line action menu (user's update, 2026-12-02): the
+   plain "ডিলিট" word became a single ⋮ icon at the line's
+   straight right end, opening a small popup — শেয়ার /
+   ডাউনলোড / ডিলিট. The wrap owns the auto margin exactly as
+   the old word did: while the load countdown is visible it
+   owns the auto margin and the pair sits together at the
+   end; once it hides, the wrap takes the auto margin itself,
+   so the icon is always the last thing on the line. The
+   popup is told apart by its panel background with the
+   site's soft shadow and light border — nothing heavy. */
+.example-menu-wrap { position: relative; margin-left: auto; flex: 0 0 auto; display: inline-flex; }
+.example-load:not([hidden]) ~ .example-menu-wrap { margin-left: 0; }
+.example-menu-btn { background: none; border: 0; padding: 2px; margin: 0; cursor: pointer; color: var(--muted); display: inline-flex; align-items: center; line-height: 0; }
+.example-menu-btn:hover { color: var(--text); }
+.example-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 80; min-width: 138px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); padding: 4px; display: flex; flex-direction: column; }
+.example-menu[hidden] { display: none; }
+.example-menu button { background: none; border: 0; padding: 8px 10px; margin: 0; text-align: left; cursor: pointer; font-family: var(--font-small); font-size: 13.5px; font-weight: 500; color: var(--text); border-radius: 6px; white-space: nowrap; }
+.example-menu button:hover { background: var(--bg-hover); }
+.example-menu button.example-menu-del { color: #c2434e; }
 .example-count { margin: 6px 0 0; font-size: 13.5px; font-weight: 600; color: var(--count-run); }
 .example-count.count-done { color: var(--check, #1e7a34); }
 
@@ -1826,9 +1836,10 @@ button, button * { font-family: var(--font-button); }
    বিশ্রামে একদম ক্লিন: বর্ডার নেই, শ্যাডো নেই (এন্ট্রির নিজেরটাও,
    সোয়াইপ-মোড়কেরটাও), নিজস্ব ব্যাকগ্রাউন্ড নেই — সরাসরি সেকশনের
    গায়ে বসে। দুটো এন্ট্রির মাঝে শুধু একটা পাতলা ডিভাইডার লাইন:
-   পুরো প্রস্থ জুড়ে, মেনুর বাকি লাইনেরই রঙ ও পুরুত্ব (1px,
-   var(--border)) — যেন তালিকাটা একটাই ধারাবাহিক লাইন-বাঁধা
-   তালিকা; শেষ এন্ট্রির নিচে কোনো লাইন নেই। তালিকার gap তুলে
+   পুরো প্রস্থ জুড়ে, 1px পুরু — যেন তালিকাটা একটাই ধারাবাহিক লাইন-বাঁধা
+   তালিকা; শেষ এন্ট্রির নিচে কোনো লাইন নেই। (লাইনের রঙ পরে
+   প্যানেলের রঙে বদলেছে — নিচের "-29 সংশোধন" ব্লক দেখো।)
+   তালিকার gap তুলে
    দেওয়া হলো, নইলে লাইনগুলো কাটা-কাটা দেখাত। হোভারের হাইলাইট
    (#masterOverlay .upd-item:hover-এর var(--bg-hover)) আগের মতোই
    থাকে — শুধু মাউস নিলেই আসে; সোয়াইপের লাল স্তরও আগের মতো
@@ -1836,22 +1847,27 @@ button, button * { font-family: var(--font-button); }
 #masterOverlay .upd-list { gap: 0; }
 #masterOverlay .upd-item { background: transparent; border: 0; box-shadow: none; }
 #masterOverlay .upd-swipe { box-shadow: none; }
-#masterOverlay .upd-list > .upd-swipe + .upd-swipe { border-top: 1px solid var(--border); }
-#masterOverlay .upd-list > .upd-item + .upd-item { border-top: 1px solid var(--border); }
-/* লাইভ উদাহরণ — রাউন্ডহীন সারি, প্যানেল-প্রস্থের লাইন (user's
-   update, 2026-12-02, স্ক্রিনশট দেখে): এন্ট্রিগুলো এখনো রাউন্ডেড
-   বাটনের মতো দেখাত আর বিভাজক লাইনটা সেকশন-বক্সের প্যাডিংয়ে
-   আটকে থাকত। এখন এন্ট্রি মানে শুধু সারি — রাউন্ড কোণ সম্পূর্ণ
-   বাদ (এন্ট্রি ও সোয়াইপ-মোড়ক দুটোরই), স্ট্রোকের আভাসও নেই;
-   বিভাজক লাইন ডানে-বামে প্যানেলের একদম কিনারা পর্যন্ত, পাশে
-   কোনো ফাঁকা নেই। তাই তালিকাটা বক্সের প্যাডিং (13px) আর
-   প্যানেল-ভেতরের প্যাডিং (22px) — মোট 35px — দুই পাশে নেগেটিভ
-   মার্জিনে ব্লিড করে; লেখা যাতে হুবহু আগের জায়গাতেই থাকে,
-   এন্ট্রির হরিজন্টাল প্যাডিং 14px + 35px = 49px। হোভার
-   হাইলাইট এখন পূর্ণ-প্রস্থের সারিতেই বসে; সোয়াইপের লাল স্তর
-   (ডিলিট) আগের মতোই শুধু স্লাইড/খোলা অবস্থায় রঙ ধরে। */
-#masterOverlay .upd-list { margin-left: -35px; margin-right: -35px; }
-#masterOverlay .upd-item { border-radius: 0; padding-left: 49px; padding-right: 49px; }
+#masterOverlay .upd-list > .upd-swipe + .upd-swipe { border-top: 1px solid var(--mi-sheet-bg); }
+#masterOverlay .upd-list > .upd-item + .upd-item { border-top: 1px solid var(--mi-sheet-bg); }
+/* লাইভ উদাহরণ — রাউন্ডহীন সারি (user's update, 2026-12-02,
+   স্ক্রিনশট দেখে): এন্ট্রি মানে শুধু সারি — রাউন্ড কোণ সম্পূর্ণ
+   বাদ (এন্ট্রি ও সোয়াইপ-মোড়ক দুটোরই), স্ট্রোকের আভাসও নেই।
+   হোভার হাইলাইট সারিতেই বসে; সোয়াইপের লাল স্তর (ডিলিট)
+   আগের মতোই শুধু স্লাইড/খোলা অবস্থায় রঙ ধরে। */
+/* লাইভ উদাহরণ — বিভাজক লাইন সংশোধন (user's correction,
+   2026-12-02, স্ক্রিনশট দেখে): আগের সংস্করণে লাইন প্যানেলের
+   কিনারা পর্যন্ত ব্লিড করত (-35px নেগেটিভ মার্জিন) — সেটা
+   বাতিল। লাইন এখন সেকশন-বক্সের ভেতরেই থাকে: বক্সের ভেতরের
+   পুরো প্রস্থ জুড়ে, বক্সের বাইরে/প্যানেলে যায় না। তাই
+   ব্লিডের মার্জিন তুলে দেওয়া হলো আর এন্ট্রির হরিজন্টাল
+   প্যাডিং বক্সের স্বাভাবিক 14px-এ ফিরল। লাইনের রঙও বদলে
+   মেনুর পেছনের (প্যানেলের) রঙ করা হয়েছে — ওপরের -23
+   ডিভাইডার rule দুটো এখন var(--border)-এর বদলে
+   var(--mi-sheet-bg) ব্যবহার করে: ডার্কে প্যানেল #1d1d1f
+   (বক্স #2e2e30-এর ওপর), লাইটে প্যানেল #ecece9 (সাদা
+   বক্সের ওপর) — দুই থিমেই লাইনটা প্যানেলের রঙের। */
+#masterOverlay .upd-list { margin-left: 0; margin-right: 0; }
+#masterOverlay .upd-item { border-radius: 0; padding-left: 14px; padding-right: 14px; }
 #masterOverlay .upd-swipe { border-radius: 0; }
 #masterOverlay .filter-status .status-picker { border-radius: 12px; box-shadow: var(--sb-sh); }
 /* লাইট থিমে অবস্থা সেগমেন্টের পেছনের শ্যাডো নেই (user's update,

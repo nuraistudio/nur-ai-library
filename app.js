@@ -1759,18 +1759,112 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // NOT change at the click or while this countdown is
       // still running).
       var EXAMPLE_LOAD_SECONDS = 3;
-      // The "ডিলিট" text at the caption line's right end (user's
-      // request, 2026-12-02): present only when the caller hands
-      // over an onDelete — i.e. only on a BUILT example's caption
-      // line, never on a pending/request state. It is a plain
-      // clickable word, no box or border of its own.
-      function wireExampleDelete(slot, onDelete) {
+      // The caption line's right end (user's update, 2026-12-02):
+      // the plain "ডিলিট" word is gone — in its place a single
+      // ⋮ icon, present only when the caller hands over an
+      // onDelete — i.e. only on a BUILT example's caption line,
+      // never on a pending/request state. Tapping the icon opens
+      // a small popup with three options — শেয়ার, ডাউনলোড,
+      // ডিলিট. Share goes through the Web Share API with the
+      // example file itself where the browser supports it, and
+      // falls back to copying the file's link with a toast;
+      // Download saves the asset; Delete is the exact same
+      // onDelete undo as before. Only one menu is open at a
+      // time, and a tap anywhere outside closes it.
+      var EXAMPLE_MENU_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>';
+      function exampleMenuHtml(onDelete) {
+        if (!onDelete) return "";
+        return '<span class="example-menu-wrap">' +
+          '<button type="button" class="example-menu-btn" aria-label="উদাহরণের অপশন" aria-haspopup="true">' + EXAMPLE_MENU_ICON + '</button>' +
+          '<span class="example-menu" hidden>' +
+          '<button type="button" data-act="share">শেয়ার</button>' +
+          '<button type="button" data-act="download">ডাউনলোড</button>' +
+          '<button type="button" data-act="delete" class="example-menu-del">ডিলিট</button>' +
+          '</span></span>';
+      }
+      function closeExampleMenus() {
+        Array.prototype.forEach.call(document.querySelectorAll(".example-menu"), function (m) { m.hidden = true; });
+      }
+      var exampleMenuDocWired = false;
+      function wireExampleMenuDoc() {
+        if (exampleMenuDocWired) return;
+        exampleMenuDocWired = true;
+        document.addEventListener("click", function (ev) {
+          if (!ev.target || !ev.target.closest || !ev.target.closest(".example-menu-wrap")) closeExampleMenus();
+        });
+        document.addEventListener("keydown", function (ev) {
+          if (ev.key === "Escape") closeExampleMenus();
+        });
+      }
+      function exampleFileName(url) {
+        var seg = String(url || "").split("/").pop() || "example";
+        try { seg = decodeURIComponent(seg); } catch (e) {}
+        return seg;
+      }
+      function copyExampleLink(url, isVideo) {
+        var abs = new URL(url, location.href).href;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(abs).then(function () {
+            showToast(isVideo ? "ভিডিওর লিংক কপি হয়েছে" : "ছবির লিংক কপি হয়েছে");
+          }, function () { showToast("লিংক কপি হয়নি"); });
+        } else { showToast("লিংক কপি হয়নি"); }
+      }
+      function shareBuiltExample(built) {
+        var url = built.video || built.img;
+        if (!url) return;
+        var isVideo = !!(built.video || built.type === "video");
+        if (navigator.share && navigator.canShare) {
+          fetch(url).then(function (r) { return r.blob(); }).then(function (blob) {
+            var mime = blob.type || (isVideo ? "video/mp4" : "image/jpeg");
+            var file = new File([blob], exampleFileName(url), { type: mime });
+            if (navigator.canShare({ files: [file] })) {
+              return navigator.share({ files: [file], title: built.alt || "উদাহরণ" });
+            }
+            throw new Error("files-share-unsupported");
+          }).catch(function (err) {
+            if (err && err.name === "AbortError") return;
+            copyExampleLink(url, isVideo);
+          });
+        } else {
+          copyExampleLink(url, isVideo);
+        }
+      }
+      function downloadBuiltExample(built) {
+        var url = built.video || built.img;
+        if (!url) return;
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = exampleFileName(url);
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+      function wireExampleMenu(slot, built, onDelete) {
         if (!onDelete) return;
-        var delEl = slot.querySelector(".example-del");
-        if (delEl) delEl.addEventListener("click", function (ev) { ev.stopPropagation(); onDelete(); });
+        var wrap = slot.querySelector(".example-menu-wrap");
+        if (!wrap) return;
+        wireExampleMenuDoc();
+        var btn = wrap.querySelector(".example-menu-btn");
+        var menu = wrap.querySelector(".example-menu");
+        btn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          var willOpen = menu.hidden;
+          closeExampleMenus();
+          menu.hidden = !willOpen;
+        });
+        Array.prototype.forEach.call(menu.querySelectorAll("button[data-act]"), function (b) {
+          b.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            var act = b.getAttribute("data-act");
+            closeExampleMenus();
+            if (act === "share") shareBuiltExample(built);
+            else if (act === "download") downloadBuiltExample(built);
+            else if (act === "delete") onDelete();
+          });
+        });
       }
       function showBuiltExample(slot, built, onReady, onDelete) {
-        var delHtml = onDelete ? '<button type="button" class="example-del">ডিলিট</button>' : "";
+        var menuHtml = exampleMenuHtml(onDelete);
         // Creation time (user's flow, 2026-12-01): caption line
         // first, then the image, then — BELOW the image, on the
         // left — "তৈরির সময় · তারিখ · সময়" in small green text
@@ -1779,16 +1873,16 @@ var BN = "০১২৩৪৫৬৭৮৯";
         // with no recorded time show no time line.
         var timeLine = built.ts ? '<p class="example-time-line">তৈরির সময় · ' + esc(bnDateTime(built.ts)) + "</p>" : "";
         if (built.video || built.type === "video") {
-          slot.innerHTML = '<p class="example-cap"><span>উদাহরণ — এই ধাপের প্রম্পট দিয়ে বানানো</span>' + delHtml + '</p>' +
+          slot.innerHTML = '<p class="example-cap"><span>প্রম্পট দিয়ে বানানো</span>' + menuHtml + '</p>' +
             '<video controls preload="metadata" src="' + built.video + '" aria-label="' + esc(built.alt || "") + '"></video>' + timeLine;
-          wireExampleDelete(slot, onDelete);
+          wireExampleMenu(slot, built, onDelete);
           slot.hidden = false;
           if (onReady) onReady();
           return;
         }
         if (slot._loadTimer) { clearInterval(slot._loadTimer); slot._loadTimer = null; }
-        slot.innerHTML = '<p class="example-cap"><span>উদাহরণ — এই ধাপের প্রম্পট দিয়ে বানানো</span><span class="example-load" hidden></span>' + delHtml + '</p>';
-        wireExampleDelete(slot, onDelete);
+        slot.innerHTML = '<p class="example-cap"><span>প্রম্পট দিয়ে বানানো</span><span class="example-load" hidden></span>' + menuHtml + '</p>';
+        wireExampleMenu(slot, built, onDelete);
         var loadEl = slot.querySelector(".example-load");
         var img = document.createElement("img");
         img.alt = built.alt;
@@ -2432,8 +2526,8 @@ var BN = "০১২৩৪৫৬৭৮৯";
         }
       }
       // In-card twin of the entry delete above (user's request,
-      // 2026-12-02): the "ডিলিট" text at the right end of a built
-      // example's caption line removes that step's example, so
+      // 2026-12-02): the ডিলিট option in a built example's
+      // caption-line menu removes that step's example, so
       // the step returns to its never-built state — the SAME undo
       // the Updates list's swipe-delete performs, over the SAME
       // store (library-example-undone-v1). Where the step has an
