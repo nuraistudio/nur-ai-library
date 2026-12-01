@@ -1911,9 +1911,10 @@ button, button * { font-family: var(--font-button); }
 #masterOverlay .mi-tab, .mi-tab { border-radius: 6px 6px 0 0; }
 
 /* ---------- Mini-কে বলুন: green dot, attach, timestamps (2026-12-01) ---------- */
-/* Green dot beside the heading: shown only while this card's
-   conversation has at least one message, so a collapsed section
-   still signals that a conversation exists inside. */
+/* Green dot beside the heading: lit while this card has an
+   UNREAD Mini reply inside (chatReplies merged while the chat
+   was closed), so a collapsed section still signals that an
+   answer has arrived; opening the chat puts it out. */
 .chat-dot {
   display: inline-block;
   width: 9px; height: 9px;
@@ -1923,6 +1924,22 @@ button, button * { font-family: var(--font-button); }
   vertical-align: middle;
 }
 .chat-dot[hidden] { display: none; }
+/* Pending-request countdown line inside the chat (2026-12-01):
+   sits under the user's own message while Mini works on the
+   request — yellow (--count-run) while the estimate runs,
+   green (.count-done) once the time is up, mirroring the
+   example-request countdown's colours. */
+.chat-pend-line {
+  align-self: flex-end;
+  font-family: var(--font-small);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--count-run);
+  margin: -2px 2px 2px;
+  text-align: right;
+}
+.chat-pend-line.count-done { color: var(--check, #1e7a34); }
 /* Attached-image preview strip above the chat input row. */
 .chat-attach-preview {
   position: relative;

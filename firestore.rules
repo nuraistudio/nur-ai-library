@@ -45,5 +45,16 @@ service cloud.firestore {
     match /chatRequests/{reqId} {
       allow read, write: if isOwner();
     }
+
+    // Mini-র আসল জবাব (2026-12-01 যোগ) — Mini cron দিক থেকে
+    // chatRequest সম্পন্ন করে chatReplies-এ জবাব লিখবে
+    // ({ cardId, text, createdAt, chatRequestId }), সাইট owner
+    // সাইন-ইনে পড়ে চ্যাটে Mini-র মেসেজ হিসেবে দেখাবে এবং
+    // ওই অনুরোধের countdown লাইন সরিয়ে দেবে। এই ব্লক
+    // Console-এ publish না হওয়া পর্যন্ত জবাব পড়া যাবে না —
+    // চ্যাট তখন আগের মতোই চলবে, শুধু জবাব আসবে না।
+    match /chatReplies/{replyId} {
+      allow read, write: if isOwner();
+    }
   }
 }
