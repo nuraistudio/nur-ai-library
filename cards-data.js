@@ -730,5 +730,31 @@ export const CARDS = [
   "example": "",
   "hideExample": true,
   "defaultStatus": "নতুন"
+ },
+ {
+  "id": 82,
+  "title": "Claude Code-এর ২,০৯৪টি ফ্রি রেডি টেমপ্লেট — এক কমান্ডেই ইনস্টল",
+  "summary": "Claude Code ব্যবহারকারীদের জন্য ২,০৯৪টি রেডি টেমপ্লেট — ৯৯০ স্কিল, ৪২৪ এজেন্ট, ২৮৮ স্ল্যাশ কমান্ড, ১৭০ MCP সার্ভারসহ সবকিছু ১০০% ফ্রি, এক কমান্ডেই ইনস্টল",
+  "category": "টুল",
+  "sourceProfile": "Nasir Uddin Shamim",
+  "sourceKey": "nasir",
+  "sourceUrl": "https://www.facebook.com/NasirUShamim/posts/pfbid02N36oUqC7rW9P5fXHXB1uZxDFczY8BhwfeCjMNBogkqXwEcQBRMKDjaTptTzBVxqKl",
+  "postDate": "2026-12-01",
+  "postDateLabel": "১ ডিসেম্বর ২০২৬",
+  "collectedTimeLabel": "সকাল ৬:০০",
+  "cover": "assets/card-82-ai.webp",
+  "aiThumbs": [
+   "assets/card-82-ai.webp"
+  ],
+  "aiThumbsAll": [
+   "card-82-ai.webp"
+  ],
+  "useCases": "",
+  "boxLabel": "তালিকা",
+  "bodyHtml": "<p class='steps-intro'>Claude Code ব্যবহারকারীদের জন্য ২,০৯৪টি রেডি টেমপ্লেট — সবগুলোই ১০০% ফ্রি; নিজে বানানোর ঝামেলা নেই, এক কমান্ডেই ইনস্টল হয়ে যাবে।</p><div class='step-sec'><h4>ভেতরে যা যা আছে</h4><ul class='step-list'><li class='chk'>৯৯০টা রেডি স্কিল</li><li class='chk'>৪২৪টা AI এজেন্ট</li><li class='chk'>২৮৮টা স্ল্যাশ কমান্ড</li><li class='chk'>১৭০টা MCP সার্ভার</li><li class='chk'>৮৮টা সেটিংস</li><li class='chk'>৬৫টা হুক</li><li class='chk'>৫১টা মোড</li><li class='chk'>১৮টা লুপ</li></ul></div><div class='step-sec'><h4>কীভাবে পাবেন</h4><ul class='step-list'><li>লিংকটা পোস্টের কমেন্টে দেওয়া আছে — aitmpl.com।</li></ul></div><div class='steps-final'><p style='margin:0'>দ্রষ্টব্য: পোস্টে মোট ২,০৯৪টি বলা হলেও সাইটের শিরোনামে ১,৯৮০+ লেখা — সংখ্যাটা পোস্ট অনুযায়ী রাখা হয়েছে।</p></div>",
+  "promptText": "মূল কথা\nClaude Code ব্যবহারকারীদের জন্য ২,০৯৪টি রেডি টেমপ্লেট — সবগুলোই ১০০% ফ্রি; নিজে বানানোর ঝামেলা নেই, এক কমান্ডেই ইনস্টল হয়ে যাবে।\n\nভেতরে যা যা আছে\n✓ ৯৯০টা রেডি স্কিল\n✓ ৪২৪টা AI এজেন্ট\n✓ ২৮৮টা স্ল্যাশ কমান্ড\n✓ ১৭০টা MCP সার্ভার\n✓ ৮৮টা সেটিংস\n✓ ৬৫টা হুক\n✓ ৫১টা মোড\n✓ ১৮টা লুপ\n\nকীভাবে পাবেন\nলিংকটা পোস্টের কমেন্টে দেওয়া আছে — aitmpl.com।\n\nদ্রষ্টব্য\nপোস্টে মোট ২,০৯৪টি বলা হলেও সাইটের শিরোনামে ১,৯৮০+ লেখা — সংখ্যাটা পোস্ট অনুযায়ী রাখা হয়েছে।",
+  "example": "",
+  "hideExample": true,
+  "defaultStatus": "নতুন"
  }
 ];
