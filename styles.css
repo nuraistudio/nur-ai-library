@@ -1616,7 +1616,7 @@ button, button * { font-family: var(--font-button); }
 @media (prefers-color-scheme: dark) {
   :root {
     --sb-sh: 0 -12px 30px -6px rgba(0,0,0,.55);
-    --mi-sheet-bg: #2e2e30;
+    --mi-sheet-bg: #1d1d1f;
     --mi-panel-bg: var(--bg-soft);
     --mi-card-bg: var(--panel);
     --mi-s1-bg: #2563eb; --mi-s1-fg: #ffffff; --mi-s1-bd: #2563eb;
@@ -1626,7 +1626,7 @@ button, button * { font-family: var(--font-button); }
 }
 :root[data-theme="dark"] {
   --sb-sh: 0 -12px 30px -6px rgba(0,0,0,.55);
-  --mi-sheet-bg: #2e2e30;
+  --mi-sheet-bg: #1d1d1f;
   --mi-panel-bg: var(--bg-soft);
   --mi-card-bg: var(--panel);
   --mi-s1-bg: #2563eb; --mi-s1-fg: #ffffff; --mi-s1-bd: #2563eb;
@@ -1664,7 +1664,13 @@ button, button * { font-family: var(--font-button); }
    ভেরিয়েবল ব্লকে), ভাঁজ বক্স #1d1d1f ও বর্ডারহীন, খোলা
    বক্স #0a0a0c-ই থাকল তবে বর্ডার ও ছায়া দুটোই বাদ
    (ভেরিয়েবলে transparent/none); অ্যাক্টিভ বোঝা যায় কালো
-   গা + বোল্ড সাদা হেডিং + হালকা ভরা বৃত্তের chevron দিয়ে। */
+   গা + বোল্ড সাদা হেডিং + হালকা ভরা বৃত্তের chevron দিয়ে।
+   হালনাগাদ (মকআপ darkswap-1, user's screenshot-verified pick,
+   2026-12-02): dark-এ প্যানেল আর বক্সের রঙ এবার উল্টো —
+   প্যানেল --mi-sheet-bg #1d1d1f (ডিপ), ভাঁজ বক্স --mi-box-bg
+   #2e2e30 (হালকা); খোলা বক্স #0a0a0c আগের মতোই সবচেয়ে গাঢ়।
+   প্যানেল ডিপ হয়ে যাওয়ায় "সাইন আউট" পিলের গা dark-এ
+   #2e2e30 (নিচে .mi-acct #signOutBtn-এর dark rule-এ)। */
 :root {
   --mi-box-bg: #fcfcfa; --mi-box-bd: transparent;
   --mi-box-open-bd: transparent;
@@ -1674,7 +1680,7 @@ button, button * { font-family: var(--font-button); }
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --mi-box-bg: #1d1d1f; --mi-box-bd: transparent;
+    --mi-box-bg: #2e2e30; --mi-box-bd: transparent;
     --mi-box-open-bd: transparent;
     --mi-box-open-shadow: none;
     --mi-box-open-head: #ffffff;
@@ -1682,7 +1688,7 @@ button, button * { font-family: var(--font-button); }
   }
 }
 :root[data-theme="dark"] {
-  --mi-box-bg: #1d1d1f; --mi-box-bd: transparent;
+  --mi-box-bg: #2e2e30; --mi-box-bd: transparent;
   --mi-box-open-bd: transparent;
   --mi-box-open-shadow: none;
   --mi-box-open-head: #ffffff;
@@ -1832,6 +1838,21 @@ button, button * { font-family: var(--font-button); }
 #masterOverlay .upd-swipe { box-shadow: none; }
 #masterOverlay .upd-list > .upd-swipe + .upd-swipe { border-top: 1px solid var(--border); }
 #masterOverlay .upd-list > .upd-item + .upd-item { border-top: 1px solid var(--border); }
+/* লাইভ উদাহরণ — রাউন্ডহীন সারি, প্যানেল-প্রস্থের লাইন (user's
+   update, 2026-12-02, স্ক্রিনশট দেখে): এন্ট্রিগুলো এখনো রাউন্ডেড
+   বাটনের মতো দেখাত আর বিভাজক লাইনটা সেকশন-বক্সের প্যাডিংয়ে
+   আটকে থাকত। এখন এন্ট্রি মানে শুধু সারি — রাউন্ড কোণ সম্পূর্ণ
+   বাদ (এন্ট্রি ও সোয়াইপ-মোড়ক দুটোরই), স্ট্রোকের আভাসও নেই;
+   বিভাজক লাইন ডানে-বামে প্যানেলের একদম কিনারা পর্যন্ত, পাশে
+   কোনো ফাঁকা নেই। তাই তালিকাটা বক্সের প্যাডিং (13px) আর
+   প্যানেল-ভেতরের প্যাডিং (22px) — মোট 35px — দুই পাশে নেগেটিভ
+   মার্জিনে ব্লিড করে; লেখা যাতে হুবহু আগের জায়গাতেই থাকে,
+   এন্ট্রির হরিজন্টাল প্যাডিং 14px + 35px = 49px। হোভার
+   হাইলাইট এখন পূর্ণ-প্রস্থের সারিতেই বসে; সোয়াইপের লাল স্তর
+   (ডিলিট) আগের মতোই শুধু স্লাইড/খোলা অবস্থায় রঙ ধরে। */
+#masterOverlay .upd-list { margin-left: -35px; margin-right: -35px; }
+#masterOverlay .upd-item { border-radius: 0; padding-left: 49px; padding-right: 49px; }
+#masterOverlay .upd-swipe { border-radius: 0; }
 #masterOverlay .filter-status .status-picker { border-radius: 12px; box-shadow: var(--sb-sh); }
 /* লাইট থিমে অবস্থা সেগমেন্টের পেছনের শ্যাডো নেই (user's update,
    2026-12-02): ওপরের rule-এর --sb-sh ছায়াটা লাইটে সেগমেন্টগুলোর
@@ -2258,8 +2279,13 @@ button, button * { font-family: var(--font-button); }
 .mi-acct #signOutBtn { background: var(--panel); color: #b3261e; }
 @media (prefers-color-scheme: dark) {
   .mi-acct #signOutBtn { color: #f2b8bd; }
+  /* ডার্ক প্যানেল এখন ডিপ #1d1d1f (darkswap হালনাগাদ,
+     2026-12-02): পিলের গা var(--panel) #202020 প্যানেলে প্রায়
+     মিশে যেত — ডেমোর মতো গা #2e2e30, যাতে আগের মতোই আলাদা
+     দেখায়। */
+  :root:not([data-theme="light"]) .mi-acct #signOutBtn { background: #2e2e30; }
 }
-:root[data-theme="dark"] .mi-acct #signOutBtn { color: #f2b8bd; }
+:root[data-theme="dark"] .mi-acct #signOutBtn { color: #f2b8bd; background: #2e2e30; }
 :root[data-theme="light"] .mi-acct #signOutBtn { color: #b3261e; }
 
 /* সোর্স section, compact (menu idea 1): the same summary, cards
