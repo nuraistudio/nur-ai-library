@@ -2244,11 +2244,11 @@ button, button * { font-family: var(--font-button); }
   /* Batch -44 (ব্যবহারকারী, 2026-12-02): কার্ডের থাম্বনেইলের
      দুই বাটনই উদাহরণের ছবির বাটনের মতো ছোট — 38px থেকে 30px,
      ভিতরের ★ গ্লিফও অনুপাতে ছোট (19px → 15px)। */
-  width: 30px; height: 30px;
+  width: 40px; height: 40px;
   border: 0; border-radius: 50%;
   background: rgba(0,0,0,.25); box-shadow: none;
   color: #fff;
-  font-size: 15px; line-height: 1;
+  font-size: 18px; line-height: 1;
   display: flex; align-items: center; justify-content: center;
   padding: 0;
   transform: none; transition: none; animation: none;
@@ -2258,8 +2258,8 @@ button, button * { font-family: var(--font-button); }
 /* Batch -44 (cont.): কার্ডের থাম্বনেইলের ⋮ বাটনও ★-এর মতো
    30px, ভিতরের আইকন 18px → 14px। Lightbox-এর বাটন আগের
    38px-ই থাকে — ওটাই ব্যবহারকারীর রেফারেন্স। */
-#sheetThumb .example-menu-btn { width: 30px; height: 30px; }
-#sheetThumb .example-menu-btn svg { width: 14px; height: 14px; }
+#sheetThumb .example-menu-btn { width: 40px; height: 40px; }
+#sheetThumb .example-menu-btn svg { width: 18px; height: 18px; }
 
 /* ================================================================
    Menu idea 1 (user's pick, 2026-12-01): the three menu tabs are
