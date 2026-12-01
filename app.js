@@ -3703,9 +3703,29 @@ var BN = "০১২৩৪৫৬৭৮৯";
             if (!h || h.textContent.indexOf(match) === -1) continue;
             var slot = secs[i].querySelector(".example-slot");
             if (!slot) return;
+            // Only the TARGET step's example stays open
+            // (navigation fix, 2026-12-02): every OTHER step
+            // whose BUILT example is currently shown is closed
+            // through its own উদাহরণ button — the canonical
+            // toggle, so the shown-store, the button label and
+            // aria-pressed all stay consistent. A step whose
+            // button lacks .has-example has no built example
+            // (its slot, when visible at all, holds a pending
+            // request note) and is NEVER pressed here: pressing
+            // it would cancel that step's request.
+            for (var j = 0; j < secs.length; j++) {
+              if (j === i) continue;
+              var oSlot = secs[j].querySelector(".example-slot");
+              if (!oSlot || oSlot.hidden) continue;
+              var oEb = secs[j].querySelector('button[aria-label="এই ধাপের উদাহরণ"]');
+              if (oEb && oEb.classList.contains("has-example")) oEb.click();
+            }
             // The example must be SHOWN when the reader
             // arrives: if its slot is still hidden, press that
-            // step's own উদাহরণ button.
+            // step's own উদাহরণ button. (A pending step's slot
+            // is already open on its request note, so it is not
+            // pressed — pressing would cancel the request; the
+            // scroll below lands on the note, as intended.)
             if (slot.hidden) {
               var eb = secs[i].querySelector('button[aria-label="এই ধাপের উদাহরণ"]');
               if (eb) eb.click();
@@ -3717,9 +3737,27 @@ var BN = "০১২৩৪৫৬৭৮৯";
             // a gallery-opened card and returns to this tab.
             if (window.__resetSheetTapState) window.__resetSheetTapState();
             var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            window.requestAnimationFrame(function () {
-              slot.scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" });
-            });
+            // Scroll to the target slot — then scroll AGAIN,
+            // instantly, the moment its image actually arrives.
+            // The first scroll is computed while the image may
+            // still be loading, and an example image reserves
+            // no height until it lands (.example-slot img is
+            // height:auto with no aspect-ratio), so anything
+            // still settling above the slot can leave the
+            // smooth scroll resting short of the target — the
+            // live bug where the প্রম্পট ৫ entry stopped on
+            // প্রম্পট ৩'s example (2026-12-02). The arrival
+            // scroll lands exactly on the image.
+            var scrollToSlot = function (instant) {
+              slot.scrollIntoView({ block: "start", behavior: instant || reduceMotion ? "auto" : "smooth" });
+            };
+            window.requestAnimationFrame(function () { scrollToSlot(false); });
+            var tImg = slot.querySelector("img");
+            if (tImg && !tImg.complete) {
+              var onArrive = function () { scrollToSlot(true); };
+              tImg.addEventListener("load", onArrive);
+              tImg.addEventListener("error", onArrive);
+            }
             return;
           }
         }
