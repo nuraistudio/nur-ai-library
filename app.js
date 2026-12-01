@@ -1695,6 +1695,9 @@ var BN = "০১২৩৪৫৬৭৮৯";
           { match: "Reality Breaker", ts: Date.UTC(2026, 11, 1, 15, 17, 0), img: "assets/example-card78-step3.webp", alt: "ধাপ ৩-এর উদাহরণ — ভাঙা কাঁচের স্মার্টফোন স্ক্রিন ভেঙে বেরিয়ে আসা মানুষ, চারপাশে রিঅ্যাকশন আইকন" },
           { match: "Living Action Figure", ts: Date.UTC(2026, 11, 1, 15, 17, 0), img: "assets/example-card78-step4.webp", alt: "ধাপ ৪-এর উদাহরণ — লাক্সারি ব্লিস্টার প্যাকেজিংয়ে ডিজিটাল ক্রিয়েটর অ্যাকশন ফিগার, ল্যাপটপ-ফোন-ক্যামেরা-কফি কাপসহ" },
           { match: "Giant in the City", ts: Date.UTC(2026, 11, 1, 15, 17, 0), img: "assets/example-card78-step5.webp", alt: "ধাপ ৫-এর উদাহরণ — ফিউচারিস্টিক শহরের কাঁচের টাওয়ারের মাঝে বসা দৈত্যাকার মানুষ, নিচে হলুদ ট্যাক্সি" },
+          { match: "Cartoon Doppelgänger", ts: Date.UTC(2026, 11, 1, 18, 42, 0), img: "assets/example-card78-step6.webp", alt: "ধাপ ৬-এর উদাহরণ — বাস্তব মানুষের পাশে একই পোশাকে তার 3D কার্টুন ভার্সন, কাঁধে হাত রেখে হাসছে" },
+          { match: "Time Traveller", ts: Date.UTC(2026, 11, 1, 18, 42, 0), img: "assets/example-card78-step7.webp", alt: "ধাপ ৭-এর উদাহরণ — একই মুখের ৫ যুগ: প্রাচীন রাজা, মধ্যযুগীয় যোদ্ধা, ১৯২০-এর ভদ্রলোক, আধুনিক উদ্যোক্তা ও সাইবারপাঙ্ক লিডার" },
+          { match: "Impossible Selfie", ts: Date.UTC(2026, 11, 1, 18, 42, 0), img: "assets/example-card78-step8.webp", alt: "ধাপ ৮-এর উদাহরণ — মহাকাশ স্টেশনের বাইরে ভাসমান নভোচারীর সেলফি, পেছনে নীল পৃথিবী" },
           { match: "গোপন টিপস", ts: Date.UTC(2026, 10, 30, 19, 51, 0), img: "assets/example-card78-bonus.webp", alt: "বোনাস টিপসের উদাহরণ — সরাসরি আলোয় তোলা পরিষ্কার মুখের পোর্ট্রেট" }
         ],
         "39": [
@@ -2092,6 +2095,9 @@ var BN = "০১২৩৪৫৬৭৮৯";
         "78|Reality Breaker": Date.UTC(2026, 11, 1, 15, 17, 0),
         "78|Living Action Figure": Date.UTC(2026, 11, 1, 15, 17, 0),
         "78|Giant in the City": Date.UTC(2026, 11, 1, 15, 17, 0),
+        "78|Cartoon Doppelgänger": Date.UTC(2026, 11, 1, 18, 42, 0),
+        "78|Time Traveller": Date.UTC(2026, 11, 1, 18, 42, 0),
+        "78|Impossible Selfie": Date.UTC(2026, 11, 1, 18, 42, 0),
         "39|ভাঁজ, ছেঁড়া": Date.UTC(2026, 10, 30, 19, 51, 36),
         "39|সাদা-কালো": Date.UTC(2026, 11, 1, 16, 46, 0),
         "39|Lighting": Date.UTC(2026, 10, 30, 20, 0, 8),
