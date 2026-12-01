@@ -1685,12 +1685,14 @@ var BN = "০১২৩৪৫৬৭৮৯";
         ],
         "39": [
           { match: "ভাঁজ, ছেঁড়া", img: "assets/example-card39-step1.webp", alt: "ধাপ ১-এর উদাহরণ — উঠোনে ১৯৮০-র পরিবারের পরিষ্কার ছবি" },
+          { match: "সাদা-কালো", ts: Date.UTC(2026, 11, 1, 16, 46, 0), img: "assets/example-card39-step4.webp", alt: "ধাপ ৪-এর উদাহরণ — রঙিন করা পুরনো পারিবারিক ছবি: উঠোনে বাবা-মা ও দুই সন্তান" },
           { match: "Lighting", img: "assets/example-card39-step5.webp", alt: "ধাপ ৫-এর উদাহরণ — সুষম প্রাকৃতিক আলোয় তোলা ঘরের ভেতরের পারিবারিক ছবি" },
           { match: "Print-ready master", img: "assets/example-card39-step7.webp", alt: "ধাপ ৭-এর উদাহরণ — ঘরের ভেতরে ফরমাল পারিবারিক পোর্ট্রেট" }
         ],
         "50": [
           { match: "50 Viral Ideas", img: "assets/example-card50-prompt3.webp", alt: "প্রম্পট ৩-এর উদাহরণ — নোটবুকে ভাইরাল কনটেন্ট আইডিয়ার তালিকা, ফোনে ফেসবুক ফিড" },
-          { match: "Audit & Rewrite", img: "assets/example-card50-prompt5.webp", alt: "প্রম্পট ৫-এর উদাহরণ — ফোন ও ল্যাপটপে পোস্ট অডিট ও নতুন করে লেখা" }
+          { match: "Audit & Rewrite", img: "assets/example-card50-prompt5.webp", alt: "প্রম্পট ৫-এর উদাহরণ — ফোন ও ল্যাপটপে পোস্ট অডিট ও নতুন করে লেখা" },
+          { match: "Content That Converts", ts: Date.UTC(2026, 11, 1, 16, 46, 0), img: "assets/example-card50-prompt6.webp", alt: "প্রম্পট ৬-এর উদাহরণ — ফোনে কাস্টমারের কমেন্ট ও মেসেজ, পাশে নোটবুকে কনটেন্ট আইডিয়া ও মধুর জার" }
         ],
         "26": [
           { match: "Documentary & Suspense", img: "assets/example-card26-prompt2.webp", alt: "Prompt ২-এর উদাহরণ — কুয়াশা-ভোরে নদীতে নৌকায় জেলে, ডকুমেন্টারি মুড" },
