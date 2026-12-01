@@ -1625,6 +1625,30 @@ button, button * { font-family: var(--font-button); }
   --mi-s3-bg: #1d5c33; --mi-s3-fg: #ffffff; --mi-s3-bd: #1d5c33;
 }
 
+/* ---------- Menu section boxes (four theme contexts) ----------
+   ফিল্টার / সোর্স collapsible অংশ আর লাইভ উদাহরণ অংশের হালকা বক্স
+   (user's update, 2026-12-02): ভাঁজ অবস্থায় হালকা বক্স; খোলা
+   অবস্থায় স্পষ্ট accent-টিন্ট (নীল) — এক নজরেই অ্যাক্টিভ বোঝা
+   যায়। রঙগুলো সাইটের নিজের নীল accent পরিবার থেকে নেওয়া। */
+:root {
+  --mi-box-bg: #f7f7f5; --mi-box-bd: #d9d9d6;
+  --mi-box-open-bg: #dbeafe; --mi-box-open-bd: #1e4f9c;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --mi-box-bg: #242424; --mi-box-bd: #3d3d3d;
+    --mi-box-open-bg: #1d3557; --mi-box-open-bd: #2563eb;
+  }
+}
+:root[data-theme="dark"] {
+  --mi-box-bg: #242424; --mi-box-bd: #3d3d3d;
+  --mi-box-open-bg: #1d3557; --mi-box-open-bd: #2563eb;
+}
+:root[data-theme="light"] {
+  --mi-box-bg: #f7f7f5; --mi-box-bd: #d9d9d6;
+  --mi-box-open-bg: #dbeafe; --mi-box-open-bd: #1e4f9c;
+}
+
 /* ---------- করণীয় / সতর্কতা very-light tints (four theme contexts) ---------- */
 :root {
   --act-bg-vlight: #edf7ef;
@@ -2210,4 +2234,48 @@ button, button * { font-family: var(--font-button); }
 }
 @media (prefers-reduced-motion: reduce) {
   .live-dot { animation: none; }
+}
+
+/* Menu section boxes (user's update, 2026-12-02): ফিল্টার, সোর্স
+   আর লাইভ উদাহরণ — তিনটি অংশই এখন হালকা বক্সে, যাতে প্যানেলের
+   গা থেকে আলাদা ব্লক হিসেবে স্পষ্ট বোঝা যায় আর চাপ দেওয়া যায়
+   বলে মনে হয়। বক্সটা পুরো অংশটাকে (হেডিং + খুললে বডি) ঘিরে
+   থাকে। */
+.mi-box {
+  background: var(--mi-box-bg);
+  border: 1px solid var(--mi-box-bd);
+  border-radius: 16px;
+  padding: 12px 13px;
+  transition: background .18s ease, border-color .18s ease;
+}
+/* খোলা/অ্যাক্টিভ অবস্থা: হালকা নয় — স্পষ্ট accent-টিন্ট গা আর
+   শক্ত accent বর্ডার, হেডিংয়ের লেখা ও chevron-ও accent রঙে,
+   যাতে ভাঁজ অবস্থার সঙ্গে তফাতটা এক নজরেই ধরা পড়ে। */
+.mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) {
+  background: var(--mi-box-open-bg);
+  border-color: var(--mi-box-open-bd);
+}
+.mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .mi-sec-label,
+.mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .mi-sec-chev,
+.mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .mi-sec-ico {
+  color: var(--mi-box-open-bd);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mi-box { transition: none; }
+}
+/* Heading icons (ফিল্টার = funnel, সোর্স = link): ছোট inline SVG,
+   লেখার আগে, muted রঙে লেখার সঙ্গে সারিবদ্ধ। লাইভ উদাহরণের
+   আইকন তার মিটমিটে লাল বিন্দুটাই — ওখানে নতুন আইকন নেই। */
+.mi-sec-head { display: inline-flex; align-items: center; gap: 7px; }
+.mi-sec-ico { flex: none; color: var(--muted); }
+/* তিন হেডিংয়ের ফন্ট হুবহু এক (user's update, 2026-12-02):
+   Hind Siliguri (--font-button), 13px, 600। আগে টগলের লেবেল
+   ছিল 13px, কিন্তু লাইভ উদাহরণের <p> লেবেলে .mi-sheet p-র
+   15px জিতে যাচ্ছিল — এই rule নির্দিষ্টভাবে তিনটাকেই এক
+   মাপে বেঁধে দেয়। */
+.mi-sec-toggle .mi-sec-label,
+.mi-sheet p.mi-sec-label-live {
+  font-family: var(--font-button);
+  font-size: 13px;
+  font-weight: 600;
 }
