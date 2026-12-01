@@ -3511,9 +3511,9 @@ var BN = "০১২৩৪৫৬৭৮৯";
           render();
         });
       });
-      // সোর্স section at the panel's very bottom is collapsible
-      // (user's update, 2026-12-01): only its heading line with a
-      // chevron shows by default; a tap opens/closes the body.
+      // সোর্স section is collapsible (user's update, 2026-12-01):
+      // only its heading line with a chevron shows by default;
+      // a tap opens/closes the body.
       var srcToggle = document.getElementById("srcToggle");
       var srcBody = document.getElementById("srcBody");
       if (srcToggle && srcBody) {
@@ -3521,6 +3521,22 @@ var BN = "০১২৩৪৫৬৭৮৯";
           var open = srcToggle.getAttribute("aria-expanded") === "true";
           srcToggle.setAttribute("aria-expanded", open ? "false" : "true");
           srcBody.hidden = open;
+        });
+      }
+      // ফিল্টার section (দেখা / অবস্থা / ক্যাটাগরি together) is
+      // collapsible on the exact same pattern as সোর্স (user's
+      // update, 2026-12-01): the three filter sections took too
+      // much room, so only the "ফিল্টার" heading line with a
+      // chevron shows by default; a tap opens/closes the body.
+      // The controls inside keep their own ids and wiring —
+      // goHome's reset reaches them by id, folded or not.
+      var fltToggle = document.getElementById("fltToggle");
+      var fltBody = document.getElementById("fltBody");
+      if (fltToggle && fltBody) {
+        fltToggle.addEventListener("click", function () {
+          var open = fltToggle.getAttribute("aria-expanded") === "true";
+          fltToggle.setAttribute("aria-expanded", open ? "false" : "true");
+          fltBody.hidden = open;
         });
       }
       // ---------- Theme: automatic from the system setting, with a

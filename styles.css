@@ -824,7 +824,12 @@
       .prop { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 15px; }
       .prop .pk { flex: 0 0 80px; color: var(--muted); align-self: center; }
       .prop .pv { flex: 1 1 auto; min-width: 0; }
-      .sheet .sum { font-size: 15.5px; margin: 14px 0 0; }
+      /* The detail sheet's summary (সারাংশ): regular weight and the
+         normal small size (13.5px), like the site's other small
+         texts — NOT bold or large (user's request, 2026-12-01).
+         Any strong/b inside it stays regular too. */
+      .sheet .sum { font-size: 13.5px; font-weight: 400; margin: 14px 0 0; }
+      .sheet .sum strong, .sheet .sum b { font-weight: 400; }
       .prompt-box {
         background: var(--bg-soft);
         border: 1px solid var(--border);
@@ -847,7 +852,14 @@
       :root { --check: #1e7a34; }
       @media (prefers-color-scheme: dark) { :root { --check: #7cc78d; } }
       .prompt-box.rich { white-space: normal; }
-      .steps-intro { font-weight: 600; font-size: 15.5px; line-height: 1.5; margin: 0; }
+      /* The intro/summary line at the top of the detail box, directly
+         under the "বিস্তারিত / সোর্স" header: regular weight and the
+         normal small size (13.5px) — NOT bold or large (user's
+         request, 2026-12-01). Any strong/b inside it stays regular
+         too. Section headings, prompts and the bands below keep
+         their own styling. */
+      .steps-intro { font-weight: 400; font-size: 13.5px; line-height: 1.5; margin: 0; }
+      .steps-intro strong, .steps-intro b { font-weight: 400; }
       .step-sec { margin-top: 16px; }
       .step-sec h4 { font-size: 15.5px; font-weight: 700; line-height: 1.45; margin: 0 0 6px; }
       .step-list { list-style: none; margin: 0; padding: 0; }
@@ -2171,6 +2183,13 @@ button, button * { font-family: var(--font-button); }
 .mi-sec-chev { flex: 0 0 auto; color: var(--muted); transition: transform .18s ease; }
 .mi-sec-toggle[aria-expanded="true"] .mi-sec-chev { transform: rotate(180deg); }
 .mi-sec-body { margin-top: 8px; }
+/* ফিল্টার section is collapsible on the same pattern (user's
+   update, 2026-12-01): inside its body, the first nested section
+   sits directly under the heading line — the body's own
+   margin-top is its gap, the same rhythm as the সোর্স body.
+   The nested sections keep their usual 20px rhythm between
+   themselves. */
+#fltBody > .mi-sec:first-child { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) {
   .mi-sec-chev { transition: none; }
 }
