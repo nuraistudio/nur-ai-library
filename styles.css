@@ -2193,3 +2193,21 @@ button, button * { font-family: var(--font-button); }
 @media (prefers-reduced-motion: reduce) {
   .mi-sec-chev { transition: none; }
 }
+/* "লাইভ উদাহরণ" section label: a small live-style red dot before
+   the text (user's request, 2026-12-02) — a CSS dot, no emoji.
+   The modifier class scopes the flex alignment to this one label
+   only; every other .mi-sec-label stays exactly as it was. */
+.mi-sec-label-live { display: inline-flex; align-items: center; gap: 6px; }
+.live-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: #e5484d;
+  flex: none;
+  animation: live-dot-pulse 1.6s ease-in-out infinite;
+}
+@keyframes live-dot-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .45; transform: scale(.82); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-dot { animation: none; }
+}
