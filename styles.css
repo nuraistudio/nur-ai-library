@@ -2297,6 +2297,7 @@ button, button * { font-family: var(--font-button); }
   flex: 0 0 auto;
   width: 42px; height: 42px; border-radius: 50%;
   background: #c9c9cf; color: #8f8f98;
+  box-shadow: 0 0 0 2px var(--mi-sheet-bg), 0 2px 8px rgba(0,0,0,.18);
   display: flex; align-items: center; justify-content: center;
   overflow: hidden;
   font-family: var(--font-button); font-weight: 700; font-size: 18px; line-height: 1;
@@ -2344,6 +2345,30 @@ button, button * { font-family: var(--font-button); }
 .mi-sheet p.src-meta { font-size: 12.5px; margin: 0 0 3px; }
 #masterOverlay .src-link { font-size: 12.5px; }
 .mi-sheet p.src-rule { margin-top: 12px; padding-top: 10px; font-size: 12.5px; }
+
+/* সোর্স তালিকা — ফ্ল্যাট, লাইন-আলাদা (user's update, 2026-12-02,
+   লাইভ উদাহরণের -23/-31 প্যাটার্নে): সোর্স খুললে প্রোফাইল
+   আইটেমগুলো (.src-card) আলাদা আলাদা বক্সে ছিল — নিজস্ব গা,
+   বর্ডার, রেডিয়াস। এবার খোলস গেল: সরাসরি খোলা বক্সের গায়ে
+   ফ্ল্যাট সারি, দুই থিমেই (ডার্কের #17171a open-rule দুটো
+   নিচে transparent করা হয়েছে)। সামারি স্ট্রিপটাও
+   (.src-summary — সেকশনের মাথায় মোট এন্ট্রি আর প্রোফাইলের
+   হিসাবের লাইন, একই group rule-এ বক্স আকারে ছিল) ফ্ল্যাট
+   প্লেইন টেক্সট হলো। আইটেমের মাঝের বিভাজক লাইন নিচের
+   "নিয়ম" নোটের লাইনের স্টাইলেই (user's follow-up
+   correction): 1px solid var(--border) — প্যানেল-রঙের
+   হেয়ারলাইন নয়। লাইন বক্সের ব্যাকগ্রাউন্ডের কিনারা
+   পর্যন্ত যায় (-31 প্যাটার্ন): তালিকায় -14px নেগেটিভ
+   মার্জিন (বক্সের হরিজন্টাল প্যাডিং 13px + বর্ডার 1px),
+   কার্ডের হরিজন্টাল প্যাডিং 12px থেকে 26px (12 + 14) —
+   অ্যাভাটার/লেখা এক চুলও সরেনি। প্রথম আইটেমের উপরে লাইন
+   নেই; তালিকার gap 0, নইলে লাইন কাটা-কাটা দেখাত।
+   .src-rule ও তার লাইন হুবহু আগের মতো। */
+#masterOverlay .src-summary,
+#masterOverlay .src-card { background: transparent; border: 0; box-shadow: none; border-radius: 0; }
+#masterOverlay .src-list { gap: 0; margin-left: -14px; margin-right: -14px; }
+#masterOverlay .src-card { padding-left: 26px; padding-right: 26px; }
+#masterOverlay .src-list > .src-card + .src-card { border-top: 1px solid var(--border); }
 
 /* Collapsible সোর্স section at the very bottom of the panel
    (user's update, 2026-12-01): by default only the heading
@@ -2457,7 +2482,7 @@ button, button * { font-family: var(--font-button); }
   :root:not([data-theme="light"]) #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .filter-status .status-picker button:not([aria-pressed="true"]) { background: #17171a; border-color: #2e2e33; }
   :root:not([data-theme="light"]) #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .chip:not([aria-pressed="true"]) { background: #17171a; }
   :root:not([data-theme="light"]) #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .src-summary,
-  :root:not([data-theme="light"]) #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .src-card { background: #17171a; }
+  :root:not([data-theme="light"]) #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .src-card { background: transparent; }
 }
 :root[data-theme="dark"] #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) { background: #252527; }
 :root[data-theme="dark"] #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .seg { background: #17171a; border-color: #2e2e33; }
@@ -2468,7 +2493,7 @@ button, button * { font-family: var(--font-button); }
 :root[data-theme="dark"] #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .filter-status .status-picker button:not([aria-pressed="true"]) { background: #17171a; border-color: #2e2e33; }
 :root[data-theme="dark"] #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .chip:not([aria-pressed="true"]) { background: #17171a; }
 :root[data-theme="dark"] #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .src-summary,
-:root[data-theme="dark"] #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .src-card { background: #17171a; }
+:root[data-theme="dark"] #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .src-card { background: transparent; }
 /* ডার্কে ক্যাটাগরি চিপ (মকআপ darkmatch-1 + ব্যবহারকারীর চূড়ান্ত
    সিদ্ধান্ত, 2026-12-02): ইনঅ্যাক্টিভ চিপের হালকা গা (#17171a,
    ওপরের খোলা-বক্স rule-এ) থাকবে, শুধু বর্ডার থাকবে না।
