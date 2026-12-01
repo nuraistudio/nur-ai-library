@@ -2034,3 +2034,125 @@ button, button * { font-family: var(--font-button); }
   -webkit-tap-highlight-color: transparent;
 }
 #sheetThumb > .fav.on { color: #ffd94d; }
+
+/* ================================================================
+   Menu idea 1 (user's pick, 2026-12-01): the three menu tabs are
+   replaced by ONE panel — the account card on top, then দেখা /
+   অবস্থা / ক্যাটাগরি / সোর্স / উদাহরণ sections in a single
+   scroll, রিসেট full-width at the very bottom. The top bar's
+   menu button is the profile photo itself. The sheet's own
+   plain background is the one surface; the old per-tab panel
+   boxes (.mi-panel) no longer exist.
+   ================================================================ */
+
+/* The theme toggle now leads the right-hand pair in the heading
+   row: the auth area that used to push the pair to the right is
+   gone (the account lives inside the menu now), so the toggle
+   takes the auto margin itself. Same specificity as the older
+   .page-head .theme-toggle rule — this later one wins. */
+.page-head .theme-toggle { margin-left: auto; }
+
+/* Top-bar menu button: a round profile photo. Signed in with a
+   Google photo, the <img> covers the button; otherwise the
+   fallback shows — the account's initial on the brand blue
+   while signed in, the grey silhouette while signed out. */
+.menu-avatar-btn {
+  flex: 0 0 auto;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: 0; padding: 0;
+  background: #c9c9cf; color: #8f8f98;
+  display: inline-flex; align-items: center; justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 0 0 2px var(--panel), 0 2px 8px rgba(0,0,0,.18);
+  font-family: var(--font-button); font-weight: 700; font-size: 17px;
+  -webkit-appearance: none; appearance: none;
+}
+.menu-avatar-btn.avatar-letter { background: #1e4f9c; color: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  .menu-avatar-btn.avatar-letter { background: #2563eb; }
+}
+:root[data-theme="dark"] .menu-avatar-btn.avatar-letter { background: #2563eb; }
+:root[data-theme="light"] .menu-avatar-btn.avatar-letter { background: #1e4f9c; }
+.menu-avatar-btn:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.menu-avatar-btn .menu-avatar-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.menu-avatar-btn .menu-avatar-img[hidden] { display: none; }
+.menu-avatar-btn .menu-avatar-fallback[hidden] { display: none; }
+.menu-avatar-fallback { display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+
+/* The menu sheet keeps its capped height; the single panel's
+   .inner is now the scroller (the per-tab panels that used to
+   scroll individually are gone). */
+#masterOverlay .mi-sheet .inner {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Section rhythm inside the one panel. */
+.mi-sec { margin-top: 20px; }
+.mi-sec-label {
+  font-family: var(--font-button);
+  font-weight: 600; font-size: 13px;
+  color: var(--muted);
+  margin: 0 2px 8px !important;
+}
+/* The status row no longer needs the old in-panel separator
+   spacing — its section label sits directly above it. */
+#masterOverlay .filter-status { margin-top: 0; padding-top: 0; }
+
+/* Account card at the very top of the panel. */
+.mi-acct {
+  display: flex; align-items: center; gap: 11px;
+  margin-top: 14px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 12px 13px;
+}
+.mi-acct-avatar {
+  flex: 0 0 auto;
+  width: 42px; height: 42px; border-radius: 50%;
+  background: #c9c9cf; color: #8f8f98;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+  font-family: var(--font-button); font-weight: 700; font-size: 18px; line-height: 1;
+}
+.mi-acct-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mi-acct-avatar.is-letter { background: #1e4f9c; color: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  .mi-acct-avatar.is-letter { background: #2563eb; }
+}
+:root[data-theme="dark"] .mi-acct-avatar.is-letter { background: #2563eb; }
+:root[data-theme="light"] .mi-acct-avatar.is-letter { background: #1e4f9c; }
+.mi-acct-main { flex: 1 1 auto; min-width: 0; }
+.mi-sheet p.mi-acct-name {
+  font-family: var(--font-button); font-weight: 600; font-size: 15px; line-height: 1.3;
+  margin: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mi-sheet p.mi-acct-email {
+  font-family: var(--font-small); font-size: 12px; color: var(--muted);
+  margin: 2px 0 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mi-acct .auth-btn { flex: 0 0 auto; min-height: 38px; }
+.mi-acct #signOutBtn { background: var(--panel); color: #b3261e; }
+@media (prefers-color-scheme: dark) {
+  .mi-acct #signOutBtn { color: #f2b8bd; }
+}
+:root[data-theme="dark"] .mi-acct #signOutBtn { color: #f2b8bd; }
+:root[data-theme="light"] .mi-acct #signOutBtn { color: #b3261e; }
+
+/* সোর্স section, compact (menu idea 1): the same summary, cards
+   and rule as the old সোর্স tab, tightened — smaller avatars,
+   smaller text, no card shadow. All the information stays. */
+#masterOverlay .src-summary { padding: 10px 12px; margin-bottom: 10px; box-shadow: none; }
+.mi-sheet .src-summary-num { font-size: 16px; }
+.mi-sheet .src-summary-sub { font-size: 12.5px; }
+#masterOverlay .src-card { padding: 10px 12px; gap: 10px; box-shadow: none; }
+#masterOverlay .src-avatar { width: 30px; height: 30px; font-size: 13px; }
+.mi-sheet p.src-name { font-size: 14.5px; margin: 0 0 2px; }
+.mi-sheet p.src-meta { font-size: 12.5px; margin: 0 0 3px; }
+#masterOverlay .src-link { font-size: 12.5px; }
+.mi-sheet p.src-rule { margin-top: 12px; padding-top: 10px; font-size: 12.5px; }

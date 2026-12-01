@@ -2122,7 +2122,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
       var updEntries = loadStore("library-updates-v1");
       if (!Array.isArray(updEntries)) updEntries = [];
       function saveUpdEntries() { saveStore("library-updates-v1", updEntries); }
-      function updListEl() { return document.querySelector("#tabPanelUpdates .upd-list"); }
+      function updListEl() { return document.querySelector("#masterOverlay .upd-list"); }
       function stepLabelOf(htext) {
         var m = String(htext || "").match(/(?:ধাপ|টেকনিক|প্রম্পট|Prompt)\s*[০-৯0-9]+/);
         return m ? m[0].replace(/\s+/g, " ") : "";
@@ -2168,7 +2168,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // A hand-written (static) entry already covers this built
       // example — no dynamic twin is created for it.
       function staticCovers(cardId, builtMatch) {
-        var items = document.querySelectorAll("#tabPanelUpdates .upd-item:not(.dyn)");
+        var items = document.querySelectorAll("#masterOverlay .upd-item:not(.dyn)");
         for (var i = 0; i < items.length; i++) {
           if (+items[i].getAttribute("data-card-id") === cardId &&
               items[i].getAttribute("data-step-match") === builtMatch) return true;
@@ -2326,7 +2326,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // a static entry whose built example the reader undid is
       // removed before the first reconciliation, so it stays
       // deleted across reloads.
-      Array.prototype.forEach.call(document.querySelectorAll("#tabPanelUpdates .upd-item:not(.dyn)"), function (el) {
+      Array.prototype.forEach.call(document.querySelectorAll("#masterOverlay .upd-item:not(.dyn)"), function (el) {
         var cid = el.getAttribute("data-card-id");
         var m = el.getAttribute("data-step-match") || "";
         if (cid && m && undoneBuilt[cid + "|" + m]) el.remove();
@@ -3585,46 +3585,40 @@ var BN = "০১২৩৪৫৬৭৮৯";
       }
       applyTheme();
 
-      // ---------- Master index popup: icon beside the heading opens it;
-      // outside click, × or Escape closes ----------
+      // ---------- Menu popup: the profile-photo button beside the
+      // heading opens it; outside click, × or Escape closes ----------
+      // Menu idea 1 (user's pick, 2026-12-01): the three tabs are
+      // gone — ONE panel holds everything in a single scroll:
+      // the account card, দেখা, অবস্থা, ক্যাটাগরি, সোর্স, উদাহরণ and রিসেট
+      // at the very bottom. Nothing hides behind a tab any more,
+      // so there is no tab state and no sheet-height pinning: the
+      // sheet is capped by its max-height and the panel's .inner
+      // scrolls (see styles.css).
       var masterOverlay = document.getElementById("masterOverlay");
       var masterOpenBtn = document.getElementById("masterOpenBtn");
-      function openMaster(tab) {
+      var miScroll = masterOverlay.querySelector(".mi-sheet .inner");
+      function openMaster() {
         masterOverlay.classList.add("open");
         lockScroll();
-        // Default tab whenever the menu opens: ফিল্টার (first tab).
-        // A caller may pass one specific tab instead — the
-        // return-from-a-card path passes the আপডেট tab so the
-        // reader lands back on it (see reopenMenuAtUpdates). The
-        // heading icon's click passes the event object, which is
-        // not a tab entry, so it keeps the default.
-        selectMenuTab((tab && tab.btn && tab.panel) ? tab : menuTabs[0]);
-        // Pin the sheet to the tallest tab's height, so switching
-        // tabs never shrinks or grows the card (see fitMenuSheet).
-        fitMenuSheet();
         document.getElementById("closeMaster").focus();
       }
       function closeMaster() {
         if (!masterOverlay.classList.contains("open")) return;
         masterOverlay.classList.remove("open");
-        // Drop the pinned sheet height; the next open re-measures.
-        miSheet.style.height = "";
         // Forget any half-finished double-tap pair, so the tap that
         // closed the menu can never pair with a tap on the next one.
         if (typeof resetMasterTapState === "function") resetMasterTapState();
         unlockScroll();
         masterOpenBtn.focus();
       }
-      // Return path for a card opened from the আপডেট tab
+      // Return path for a card opened from the উদাহরণ section
       // (user's rule, 2026-11-30): closeSheet calls this when its
-      // sheetReturn marker is set — the menu reopens on the
-      // আপডেট tab through the same openMaster / fitMenuSheet
-      // path as a normal open and the Updates list is scrolled
-      // back to where the reader left it.
+      // sheetReturn marker is set — the menu reopens through the
+      // same openMaster path as a normal open and the panel is
+      // scrolled back to where the reader left it.
       function reopenMenuAtUpdates(scrollTop) {
-        openMaster(menuTabs[2]);
-        var panel = document.getElementById("tabPanelUpdates");
-        if (panel) panel.scrollTop = scrollTop || 0;
+        openMaster();
+        if (miScroll) miScroll.scrollTop = scrollTop || 0;
       }
       masterOpenBtn.addEventListener("click", openMaster);
       document.getElementById("closeMaster").addEventListener("click", closeMaster);
@@ -3641,57 +3635,12 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // Menu popup: double-tap / double-click to close as well — the
       // same shared gesture, tolerances and interactive exclusion as
       // the detail sheet (see setupDoubleTapToClose). The menu's
-      // controls (tab buttons, গ্যালারি/বোর্ড buttons, the ★ favourite
-      // toggle, the status dropdown, the category chips) are all
-      // buttons or a select, so the shared exclusion keeps
-      // double-taps on them from closing the panel; the × button, a
-      // backdrop tap and Escape keep working exactly as before.
+      // controls (the account buttons, the গ্যালারি/বোর্ড buttons, the ★ favourite
+      // toggle, the status segments, the category chips, the reset
+      // button) are all buttons or links, so the shared exclusion
+      // keeps double-taps on them from closing the panel; the ×
+      // button, a backdrop tap and Escape keep working as before.
       var resetMasterTapState = setupDoubleTapToClose(masterOverlay, closeMaster);
-
-      // ---------- Menu popup tabs: ফিল্টার / মূল উৎস / আপডেট ----------
-      var menuTabs = [
-        { btn: document.getElementById("tabBtnFilter"), panel: document.getElementById("tabPanelFilter") },
-        { btn: document.getElementById("tabBtnIndex"), panel: document.getElementById("tabPanelIndex") },
-        { btn: document.getElementById("tabBtnUpdates"), panel: document.getElementById("tabPanelUpdates") }
-      ];
-      function selectMenuTab(active) {
-        menuTabs.forEach(function (t) {
-          var on = t === active;
-          t.btn.setAttribute("aria-selected", on ? "true" : "false");
-          t.panel.hidden = !on;
-        });
-      }
-      menuTabs.forEach(function (t) {
-        t.btn.addEventListener("click", function () { selectMenuTab(t); });
-      });
-
-      // ---------- Menu sheet: one height for all three tabs ----------
-      // (User's fix, 2026-11-30, ported from the Muse page
-      // 2026-12-01): when the menu opens, every tab is measured
-      // at its natural height and the sheet is pinned to the
-      // tallest one; tab switches then never grow or shrink the
-      // card. The pin is cleared on close (see closeMaster),
-      // re-measured on the next open, and re-measured on any
-      // resize while the menu is open.
-      var miSheet = masterOverlay.querySelector(".mi-sheet");
-      function fitMenuSheet() {
-        if (!masterOverlay.classList.contains("open")) return;
-        var active = menuTabs[0];
-        menuTabs.forEach(function (t) {
-          if (t.btn.getAttribute("aria-selected") === "true") active = t;
-        });
-        miSheet.style.height = "";
-        var max = 0;
-        menuTabs.forEach(function (t) {
-          selectMenuTab(t);
-          if (miSheet.offsetHeight > max) max = miSheet.offsetHeight;
-        });
-        selectMenuTab(active);
-        if (max > 0) miSheet.style.height = max + "px";
-      }
-      window.addEventListener("resize", function () {
-        if (masterOverlay.classList.contains("open")) fitMenuSheet();
-      });
 
       // ---------- Updates tab entries: click goes to the example ----------
       // Every entry names its card in data-card-id and its step
@@ -3724,11 +3673,10 @@ var BN = "০১২৩৪৫৬৭৮৯";
           var id = +el.getAttribute("data-card-id");
           var match = el.getAttribute("data-step-match") || "";
           // Mark the return before leaving: closing this card
-          // must land back HERE — menu open, আপডেট tab active,
-          // list scrolled to this same spot — not on the
-          // gallery (see sheetReturn in closeSheet).
-          var updPanel = document.getElementById("tabPanelUpdates");
-          sheetReturn = { scrollTop: updPanel ? updPanel.scrollTop : 0 };
+          // must land back HERE — menu open, panel scrolled to
+          // this same spot — not on the gallery (see
+          // sheetReturn in closeSheet).
+          sheetReturn = { scrollTop: miScroll ? miScroll.scrollTop : 0 };
           closeMaster();
           openSheet(id);
           // If the card did not actually open, drop the marker
@@ -3883,8 +3831,79 @@ function syncItemsFromState() {
 // ---------- Firebase (ঐচ্ছিক স্তর — ব্যর্থ হলে static মোড) ----------
 var signInBtn = document.getElementById('signInBtn');
 var signOutBtn = document.getElementById('signOutBtn');
-var authUserEl = document.getElementById('authUser');
-var authNameEl = document.getElementById('authName');
+// Account display (menu idea 1, 2026-12-01): the top bar's menu
+// button IS the profile photo, and the full account card (photo,
+// name, email, sign-in / sign-out) lives at the top of the menu
+// panel — the heading row carries no separate auth area any more.
+var menuAvatarImg = document.getElementById('menuAvatarImg');
+var menuAvatarFallback = document.getElementById('menuAvatarFallback');
+var menuAcctAvatar = document.getElementById('menuAcctAvatar');
+var menuAcctName = document.getElementById('menuAcctName');
+var menuAcctEmail = document.getElementById('menuAcctEmail');
+var AVATAR_SILHOUETTE = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12a4.2 4.2 0 1 0-4.2-4.2A4.2 4.2 0 0 0 12 12zm0 2.1c-3.5 0-8.4 1.8-8.4 5.4v2.7h16.8v-2.7c0-3.6-4.9-5.4-8.4-5.4z"/></svg>';
+var authAvatarUser = null;
+function avatarInitial(user) {
+  var label = user ? (user.displayName || user.email || '') : '';
+  return label ? label.charAt(0).toUpperCase() : '';
+}
+function syncAuthUI(user) {
+  authAvatarUser = user || null;
+  signInBtn.hidden = !!user;
+  signOutBtn.hidden = !user;
+  var photo = user && user.photoURL ? user.photoURL : '';
+  var initial = avatarInitial(user);
+  var btn = document.getElementById('masterOpenBtn');
+  // Top-bar avatar button: the Google photo when there is one,
+  // else the account initial on brand blue (signed in), else
+  // the default grey silhouette (signed out).
+  if (photo) {
+    menuAvatarImg.src = photo;
+    menuAvatarImg.hidden = false;
+    menuAvatarFallback.hidden = true;
+    if (btn) btn.classList.remove('avatar-letter');
+  } else {
+    menuAvatarImg.hidden = true;
+    menuAvatarImg.removeAttribute('src');
+    menuAvatarFallback.hidden = false;
+    menuAvatarFallback.innerHTML = initial || AVATAR_SILHOUETTE;
+    if (btn) btn.classList.toggle('avatar-letter', !!initial);
+  }
+  // The menu's account card mirrors the same state.
+  menuAcctAvatar.innerHTML = '';
+  menuAcctAvatar.classList.remove('has-photo', 'is-letter');
+  if (photo) {
+    var im = document.createElement('img');
+    im.alt = '';
+    im.src = photo;
+    menuAcctAvatar.appendChild(im);
+    menuAcctAvatar.classList.add('has-photo');
+  } else if (initial) {
+    menuAcctAvatar.textContent = initial;
+    menuAcctAvatar.classList.add('is-letter');
+  } else {
+    menuAcctAvatar.innerHTML = AVATAR_SILHOUETTE;
+  }
+  if (user) {
+    menuAcctName.textContent = user.displayName || user.email || '';
+    // With a display name the email gets its own line; without
+    // one the name line already IS the email, so no duplicate.
+    menuAcctEmail.textContent = user.displayName ? (user.email || '') : '';
+  } else {
+    menuAcctName.textContent = 'সাইন ইন করা নেই';
+    menuAcctEmail.textContent = '';
+  }
+}
+if (menuAvatarImg) menuAvatarImg.addEventListener('error', function () {
+  // A photo URL that fails to load falls back to the initial /
+  // silhouette instead of leaving a broken-image hole.
+  menuAvatarImg.hidden = true;
+  menuAvatarImg.removeAttribute('src');
+  menuAvatarFallback.hidden = false;
+  var initial = avatarInitial(authAvatarUser);
+  menuAvatarFallback.innerHTML = initial || AVATAR_SILHOUETTE;
+  var btn = document.getElementById('masterOpenBtn');
+  if (btn) btn.classList.toggle('avatar-letter', !!initial);
+});
 
 function initFirebase() {
   import('./firebase-config.js').then(function (cfg) {
@@ -3929,9 +3948,7 @@ function initFirebase() {
       authMod.onAuthStateChanged(auth, function (user) {
         fb.user = user;
         fb.isOwner = !!(user && user.email === OWNER_EMAIL);
-        signInBtn.hidden = !!user;
-        authUserEl.hidden = !user;
-        if (user) authNameEl.textContent = user.email || user.displayName || '';
+        syncAuthUI(user);
         userState = {};
         var done = function () {
           syncItemsFromState();
