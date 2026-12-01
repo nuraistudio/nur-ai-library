@@ -1501,3 +1501,447 @@
 #masterOverlay .filter-status .status-picker button { border-radius: 0; }
 #masterOverlay .upd-item { border-radius: 12px; }
 #masterOverlay .upd-swipe { border-radius: 12px; }
+
+/* =====================================================================
+   PARITY PORT — Muse page → website (2026-12-01)
+   Everything below ports the Muse page's current design rules
+   (artifact option-1-notion-style-library) into the website sheet,
+   in the same cascade order the Muse page uses, so the website
+   renders identically. Website-only rules above (auth, Firestore
+   states, example images) are untouched.
+   ===================================================================== */
+
+/* ---------- Fonts: Hind Siliguri vs Noto Sans Bengali ---------- */
+:root {
+  --font-button: "Hind Siliguri", "Noto Sans Bengali", ui-sans-serif, system-ui, sans-serif;
+}
+.fmt,
+.tag, .status,
+.card .date, .card .src,
+.card-time, .tmatch,
+.sheet-meta .date, .sheet-meta .src,
+.col .mini .d,
+.ai-thumb-note,
+.db-head .count,
+.src-summary-sub,
+.mi-sheet p.src-meta, .src-link, .mi-sheet p.src-rule,
+.mi-sheet .upd-item,
+.example-cap, .example-load, .example-note,
+.chat-hint, .chat-pending, .chat-note,
+.chat-msg .who,
+#sheetPrompt.preview .step-act .act-text,
+.step-prompt,
+.sheet .close-row .tag,
+.col .empty-note,
+.card .sum,
+.sheet .sum,
+.prompt-box,
+.steps-intro,
+.step-list li,
+.steps-final,
+.step-act,
+.chat-msg,
+.source-link, .toast {
+  font-family: var(--font-small);
+}
+button, button * { font-family: var(--font-button); }
+#masterOverlay .chip, #masterOverlay .chip * { font-family: var(--font-small); }
+.rm-label, .rm-arrow { font-family: var(--font-button); }
+.rm-chip { font-family: var(--font-small); }
+.steps-lesson .lesson-label, .steps-lesson .lesson-text { font-family: var(--font-button); }
+.step-sec h4, .step-act .act-label { font-family: var(--font-button); }
+
+/* ---------- Menu surface variables (four theme contexts) ---------- */
+:root {
+  --sb-sh: 0 -12px 30px -6px rgba(15,15,15,.14);
+  --mi-sheet-bg: var(--panel);
+  --mi-panel-bg: var(--bg-soft);
+  --mi-card-bg: var(--panel);
+  --mi-s1-bg: #1e4f9c; --mi-s1-fg: #ffffff; --mi-s1-bd: #1e4f9c;
+  --mi-s2-bg: #7a5410; --mi-s2-fg: #ffffff; --mi-s2-bd: #7a5410;
+  --mi-s3-bg: #1d5c33; --mi-s3-fg: #ffffff; --mi-s3-bd: #1d5c33;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --sb-sh: 0 -12px 30px -6px rgba(0,0,0,.55);
+    --mi-sheet-bg: var(--panel);
+    --mi-panel-bg: var(--bg-soft);
+    --mi-card-bg: var(--panel);
+    --mi-s1-bg: #2563eb; --mi-s1-fg: #ffffff; --mi-s1-bd: #2563eb;
+    --mi-s2-bg: #b45309; --mi-s2-fg: #ffffff; --mi-s2-bd: #b45309;
+    --mi-s3-bg: #166534; --mi-s3-fg: #bbf7d0; --mi-s3-bd: #166534;
+  }
+}
+:root[data-theme="dark"] {
+  --sb-sh: 0 -12px 30px -6px rgba(0,0,0,.55);
+  --mi-sheet-bg: var(--panel);
+  --mi-panel-bg: var(--bg-soft);
+  --mi-card-bg: var(--panel);
+  --mi-s1-bg: #2563eb; --mi-s1-fg: #ffffff; --mi-s1-bd: #2563eb;
+  --mi-s2-bg: #b45309; --mi-s2-fg: #ffffff; --mi-s2-bd: #b45309;
+  --mi-s3-bg: #166534; --mi-s3-fg: #bbf7d0; --mi-s3-bd: #166534;
+}
+:root[data-theme="light"] {
+  --sb-sh: 0 -12px 30px -6px rgba(15,15,15,.14);
+  --mi-sheet-bg: var(--panel);
+  --mi-panel-bg: var(--bg-soft);
+  --mi-card-bg: var(--panel);
+  --mi-s1-bg: #1e4f9c; --mi-s1-fg: #ffffff; --mi-s1-bd: #1e4f9c;
+  --mi-s2-bg: #7a5410; --mi-s2-fg: #ffffff; --mi-s2-bd: #7a5410;
+  --mi-s3-bg: #1d5c33; --mi-s3-fg: #ffffff; --mi-s3-bd: #1d5c33;
+}
+
+/* ---------- করণীয় / সতর্কতা very-light tints (four theme contexts) ---------- */
+:root {
+  --act-bg-vlight: #edf7ef;
+  --warn-bg-vlight: #fbf0f0;
+  --warn-fg: #8f2d33;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --act-bg-vlight: #223829;
+    --warn-bg-vlight: #382426;
+    --warn-fg: #f2b8bd;
+  }
+}
+:root[data-theme="dark"] {
+  --act-bg-vlight: #223829;
+  --warn-bg-vlight: #382426;
+  --warn-fg: #f2b8bd;
+}
+:root[data-theme="light"] {
+  --act-bg-vlight: #edf7ef;
+  --warn-bg-vlight: #fbf0f0;
+  --warn-fg: #8f2d33;
+}
+
+/* ---------- Per-category chip colours ---------- */
+.chip[data-cat="সব"] { --cb: linear-gradient(180deg, #ffffff, #f1f1ef); --cf: #37352f; --cbd: #d9d9d6; }
+.chip[data-cat="টুল"] { --cb: #dbeafe; --cf: #1e4f9c; --cbd: rgba(30,79,156,.35); }
+.chip[data-cat="প্রম্পট"] { --cb: #fdebec; --cf: #8f2d33; --cbd: rgba(143,45,51,.32); }
+.chip[data-cat="ফ্রি রিসোর্স"] { --cb: #d9ecdd; --cf: #1d5c33; --cbd: rgba(29,92,51,.32); }
+.chip[data-cat="কনটেন্ট"] { --cb: #d7f0ee; --cf: #14665f; --cbd: rgba(20,102,95,.32); }
+.chip[data-cat="ব্যবসা"] { --cb: #fdf0cd; --cf: #7a5410; --cbd: rgba(122,84,16,.32); }
+.chip[data-cat="AI খবর"] { --cb: #fde8d8; --cf: #8a4b12; --cbd: rgba(138,75,18,.32); }
+.chip[data-cat="ভিডিও"] { --cb: #ede9fe; --cf: #5b21b6; --cbd: rgba(91,33,182,.30); }
+.chip[data-cat="ডিজাইন"] { --cb: #fce7f3; --cf: #9d174d; --cbd: rgba(157,23,77,.30); }
+.chip[data-cat="কোডিং"] { --cb: #e2e8f0; --cf: #1e293b; --cbd: rgba(30,41,59,.30); }
+@media (prefers-color-scheme: dark) {
+  .chip[data-cat="সব"] { --cb: linear-gradient(180deg, #2e2e2e, #242424); --cf: #e9e9e7; --cbd: #3d3d3d; }
+  .chip[data-cat="টুল"] { --cb: #1d3557; --cf: #a9ccf5; --cbd: rgba(169,204,245,.35); }
+  .chip[data-cat="প্রম্পট"] { --cb: #472227; --cf: #f2b8bd; --cbd: rgba(242,184,189,.35); }
+  .chip[data-cat="ফ্রি রিসোর্স"] { --cb: #1e4030; --cf: #9fd8b4; --cbd: rgba(159,216,180,.35); }
+  .chip[data-cat="কনটেন্ট"] { --cb: #173f3a; --cf: #93d5cc; --cbd: rgba(147,213,204,.35); }
+  .chip[data-cat="ব্যবসা"] { --cb: #4d3d10; --cf: #f2d98c; --cbd: rgba(242,217,140,.35); }
+  .chip[data-cat="AI খবর"] { --cb: #472c12; --cf: #f5c48f; --cbd: rgba(245,196,143,.35); }
+  .chip[data-cat="ভিডিও"] { --cb: #322059; --cf: #c9b8fa; --cbd: rgba(201,184,250,.35); }
+  .chip[data-cat="ডিজাইন"] { --cb: #471e33; --cf: #f7a8cd; --cbd: rgba(247,168,205,.35); }
+  .chip[data-cat="কোডিং"] { --cb: #1e293b; --cf: #cbd5e1; --cbd: rgba(203,213,225,.35); }
+}
+:root[data-theme="dark"] .chip[data-cat="সব"] { --cb: linear-gradient(180deg, #2e2e2e, #242424); --cf: #e9e9e7; --cbd: #3d3d3d; }
+:root[data-theme="dark"] .chip[data-cat="টুল"] { --cb: #1d3557; --cf: #a9ccf5; --cbd: rgba(169,204,245,.35); }
+:root[data-theme="dark"] .chip[data-cat="প্রম্পট"] { --cb: #472227; --cf: #f2b8bd; --cbd: rgba(242,184,189,.35); }
+:root[data-theme="dark"] .chip[data-cat="ফ্রি রিসোর্স"] { --cb: #1e4030; --cf: #9fd8b4; --cbd: rgba(159,216,180,.35); }
+:root[data-theme="dark"] .chip[data-cat="কনটেন্ট"] { --cb: #173f3a; --cf: #93d5cc; --cbd: rgba(147,213,204,.35); }
+:root[data-theme="dark"] .chip[data-cat="ব্যবসা"] { --cb: #4d3d10; --cf: #f2d98c; --cbd: rgba(242,217,140,.35); }
+:root[data-theme="dark"] .chip[data-cat="AI খবর"] { --cb: #472c12; --cf: #f5c48f; --cbd: rgba(245,196,143,.35); }
+:root[data-theme="dark"] .chip[data-cat="ভিডিও"] { --cb: #322059; --cf: #c9b8fa; --cbd: rgba(201,184,250,.35); }
+:root[data-theme="dark"] .chip[data-cat="ডিজাইন"] { --cb: #471e33; --cf: #f7a8cd; --cbd: rgba(247,168,205,.35); }
+:root[data-theme="dark"] .chip[data-cat="কোডিং"] { --cb: #1e293b; --cf: #cbd5e1; --cbd: rgba(203,213,225,.35); }
+:root[data-theme="light"] .chip[data-cat="সব"] { --cb: linear-gradient(180deg, #ffffff, #f1f1ef); --cf: #37352f; --cbd: #d9d9d6; }
+:root[data-theme="light"] .chip[data-cat="টুল"] { --cb: #dbeafe; --cf: #1e4f9c; --cbd: rgba(30,79,156,.35); }
+:root[data-theme="light"] .chip[data-cat="প্রম্পট"] { --cb: #fdebec; --cf: #8f2d33; --cbd: rgba(143,45,51,.32); }
+:root[data-theme="light"] .chip[data-cat="ফ্রি রিসোর্স"] { --cb: #d9ecdd; --cf: #1d5c33; --cbd: rgba(29,92,51,.32); }
+:root[data-theme="light"] .chip[data-cat="কনটেন্ট"] { --cb: #d7f0ee; --cf: #14665f; --cbd: rgba(20,102,95,.32); }
+:root[data-theme="light"] .chip[data-cat="ব্যবসা"] { --cb: #fdf0cd; --cf: #7a5410; --cbd: rgba(122,84,16,.32); }
+:root[data-theme="light"] .chip[data-cat="AI খবর"] { --cb: #fde8d8; --cf: #8a4b12; --cbd: rgba(138,75,18,.32); }
+:root[data-theme="light"] .chip[data-cat="ভিডিও"] { --cb: #ede9fe; --cf: #5b21b6; --cbd: rgba(91,33,182,.30); }
+:root[data-theme="light"] .chip[data-cat="ডিজাইন"] { --cb: #fce7f3; --cf: #9d174d; --cbd: rgba(157,23,77,.30); }
+:root[data-theme="light"] .chip[data-cat="কোডিং"] { --cb: #e2e8f0; --cf: #1e293b; --cbd: rgba(30,41,59,.30); }
+
+/* ---------- Menu sheet geometry + surfaces + radii ladder ---------- */
+#masterOverlay { padding: 36px 14px; }
+.mi-sheet { height: auto; max-height: calc(100vh - 72px); max-height: calc(100dvh - 72px); }
+#tabPanelFilter { display: flex; flex-direction: column; }
+#tabPanelFilter > * { flex-shrink: 0; }
+#tabPanelFilter .filter-reset-row { margin-top: auto; padding-top: 16px; }
+#masterOverlay .filter-status .status-picker { width: 100%; }
+#masterOverlay .filter-status .status-picker button {
+  min-height: 42px;
+  height: 42px;
+  padding: 0 14px;
+  font-size: 15px;
+  font-weight: 500;
+}
+#masterOverlay .filter-status .status-picker button[aria-pressed="true"] { font-weight: 600; }
+#masterOverlay .chip { border: 0; box-shadow: none; }
+#masterOverlay .chip:not([aria-pressed="true"]) { background: var(--panel); color: inherit; }
+#masterOverlay .chip:not([aria-pressed="true"]) .n { color: inherit; opacity: .55; }
+#masterOverlay .chip[aria-pressed="true"] { background: var(--cb, var(--panel)); color: var(--cf, inherit); }
+#masterOverlay .chip[aria-pressed="true"] .n { color: inherit; opacity: .65; }
+#masterOverlay .chip[data-cat="সব"][aria-pressed="true"] { background: #1d5c33; color: #ffffff; }
+#masterOverlay .chip[data-cat="সব"][aria-pressed="true"] .n { color: inherit; opacity: .65; }
+#masterOverlay .seg button[aria-pressed="true"] { background: #000000; color: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  #masterOverlay .chip[data-cat="সব"][aria-pressed="true"] { background: #166534; color: #bbf7d0; }
+  #masterOverlay .seg button[aria-pressed="true"] { background: #ffffff; color: #191919; }
+}
+:root[data-theme="dark"] #masterOverlay .chip[data-cat="সব"][aria-pressed="true"] { background: #166534; color: #bbf7d0; }
+:root[data-theme="dark"] #masterOverlay .seg button[aria-pressed="true"] { background: #ffffff; color: #191919; }
+:root[data-theme="light"] #masterOverlay .chip[data-cat="সব"][aria-pressed="true"] { background: #1d5c33; color: #ffffff; }
+:root[data-theme="light"] #masterOverlay .seg button[aria-pressed="true"] { background: #000000; color: #ffffff; }
+#masterOverlay .filter-reset:hover { background: var(--bg-hover); color: var(--text); }
+#masterOverlay .mi-sheet { background: var(--mi-sheet-bg); border-radius: 28px; }
+#masterOverlay .mi-panel { background: var(--mi-panel-bg); border-radius: 22px; }
+#masterOverlay .src-summary,
+#masterOverlay .src-card,
+#masterOverlay .upd-item { background: var(--mi-card-bg); border-radius: 16px; }
+#masterOverlay .filter-status .status-picker { border-radius: 14px; box-shadow: var(--sb-sh); }
+#masterOverlay .seg,
+#masterOverlay .fav-filter,
+#masterOverlay .filter-reset,
+#masterOverlay .chip { border-radius: 12px; }
+.filter-cat { margin: 16px 0 0; padding: 14px 0 0; border-top: 1px solid var(--border); }
+
+/* ---------- Filter tab layout ---------- */
+.controls {
+  display: flex; flex-direction: column; align-items: stretch;
+  margin: 2px 0 4px;
+}
+.filter-row-top { display: flex; gap: 8px; align-items: stretch; width: 100%; }
+.filter-row-top .seg { flex: 3 1 0; display: flex; }
+.filter-row-top .seg button {
+  flex: 1 1 0;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.filter-row-top .seg button svg { flex: 0 0 auto; }
+.filter-row-top .fav-filter { flex: 1 1 0; }
+.filter-status {
+  display: flex; gap: 8px; width: 100%;
+  margin-top: 14px; padding-top: 14px;
+}
+.filter-reset-row { margin-top: 16px; }
+.filter-reset {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid var(--border-strong);
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 15px; font-weight: 500;
+  color: var(--muted);
+}
+.filter-reset:hover { background: var(--bg-hover); color: var(--text); }
+.fav-filter {
+  width: auto; height: auto;
+  min-height: 42px;
+  padding: 0 14px;
+  font-size: 15px; font-weight: 500; line-height: 1;
+  color: var(--muted);
+  gap: 6px;
+}
+.fav-filter .st { font-size: 17px; line-height: 1; color: var(--faint); }
+
+/* ---------- Status picker: ONE shell, selected segment deep ---------- */
+#overlay .sheet { padding-bottom: 62px; }
+.status-bar {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+  width: min(640px, calc(100vw - 28px));
+  background: var(--panel);
+  box-shadow: var(--sb-sh);
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  justify-content: center;
+  z-index: 5;
+}
+@media (max-width: 720px) {
+  .status-bar { left: 0; transform: none; width: 100%; }
+  .sheet .inner { padding: 18px; }
+}
+.status-picker {
+  display: flex; flex-wrap: nowrap;
+  width: 264px; max-width: 100%;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--panel);
+}
+.status-picker button {
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: nowrap;
+  text-align: center;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 0;
+  min-height: 34px;
+  padding: 5px 4px;
+  font-size: 13.5px; font-weight: 500;
+}
+.status-picker button + button { border-left: 1px solid var(--border); }
+.status-picker button.st-new,
+.status-picker button.st-later,
+.status-picker button.st-used { background: transparent; color: var(--muted); }
+.status-picker button[aria-pressed="true"] { font-weight: 700; }
+.status-picker button[aria-pressed="true"].st-new  { background: #1e4f9c; color: #ffffff; }
+.status-picker button[aria-pressed="true"].st-later{ background: #7a5410; color: #ffffff; }
+.status-picker button[aria-pressed="true"].st-used { background: #1d5c33; color: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  .status-picker button.st-new,
+  .status-picker button.st-later,
+  .status-picker button.st-used { background: transparent; color: var(--muted); }
+  .status-picker button[aria-pressed="true"].st-new  { background: #2563eb; color: #ffffff; }
+  .status-picker button[aria-pressed="true"].st-later{ background: #b45309; color: #ffffff; }
+  .status-picker button[aria-pressed="true"].st-used { background: #166534; color: #bbf7d0; }
+}
+@media (max-width: 720px) {
+  .status-picker button { padding: 5px 3px; font-size: 13px; }
+}
+
+/* ---------- Detail fixes ---------- */
+.detail-head { border-top: 1px solid var(--border); padding-top: 14px; }
+.card-time, .tmatch { font-size: 13px; font-weight: 500; }
+.rm-chip { border-radius: 8px; font-weight: 400; }
+.prompt-box { border: 0; }
+.step-prompt { border: 0; }
+
+/* ---------- করণীয় very light green / সতর্কতা very light red ---------- */
+.step-act {
+  margin: 9px 0 0;
+  background: var(--act-bg-vlight);
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-weight: 600; font-size: 14.5px; line-height: 1.55;
+  color: var(--check);
+  font-family: var(--font-button);
+}
+#sheetPrompt.preview .step-act {
+  margin: 9px 0 0;
+  background: var(--act-bg-vlight);
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-weight: 400;
+  color: var(--check);
+}
+#sheetPrompt.preview .step-act .act-label { font-weight: 700; font-size: 14px; margin: 0 0 4px; color: var(--check); font-family: var(--font-button); }
+#sheetPrompt.preview .step-act .act-text { font-size: 13.5px; font-weight: 400; line-height: 1.55; margin: 0; color: var(--check); font-family: var(--font-button); }
+.step-act.is-warn {
+  background: var(--warn-bg-vlight);
+  color: var(--warn-fg);
+}
+.step-act.is-warn .act-check { color: var(--warn-fg); }
+#sheetPrompt.preview .step-act.is-warn .act-label,
+#sheetPrompt.preview .step-act.is-warn .act-text { color: var(--warn-fg); }
+.steps-final.is-warn {
+  background: var(--warn-bg-vlight);
+  border-radius: 8px;
+  padding: 12px;
+}
+.step-sec:has(> .step-act) + .step-sec.prompt-divided { margin-top: 0; }
+.step-sec:has(> .step-act) + .steps-final { margin-top: 0; }
+
+/* ---------- One button family (page-level radii) ---------- */
+.tool-btn { border-radius: 10px; padding: 4px 12px; }
+.copy-btn { border-radius: 10px; min-height: 42px; }
+.seg { border-radius: 10px; }
+.fav-filter { border-radius: 10px; }
+.filter-reset { border-radius: 10px; }
+.chip { border-radius: 10px; }
+.status-picker { border-radius: 10px; }
+.controls select { border-radius: 10px; }
+.chat-mic, .chat-send, .chat-row input { border-radius: 10px; }
+#masterOverlay .chip, #masterOverlay .chip * { font-family: var(--font-button); }
+@media (max-width: 400px) {
+  .prompt-tools .tool-btn { padding: 4px 7px; font-size: 12px; }
+  .prompt-tools .tool-btn svg { width: 13px; height: 13px; }
+}
+
+/* ---------- Menu tab buttons: TOP corners only (final) ----------
+   Rounded 6px on the two top corners, straight at the bottom —
+   the selected tab's underline (border-bottom on the tab itself,
+   over the tab row's hairline) stays as the Muse page has it. */
+#masterOverlay .mi-tab, .mi-tab { border-radius: 6px 6px 0 0; }
+
+/* ---------- Mini-কে বলুন: green dot, attach, timestamps (2026-12-01) ---------- */
+/* Green dot beside the heading: shown only while this card's
+   conversation has at least one message, so a collapsed section
+   still signals that a conversation exists inside. */
+.chat-dot {
+  display: inline-block;
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: #22a355;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+.chat-dot[hidden] { display: none; }
+/* Attached-image preview strip above the chat input row. */
+.chat-attach-preview {
+  position: relative;
+  margin-top: 10px;
+  max-width: 220px;
+}
+.chat-attach-preview[hidden] { display: none; }
+.chat-attach-preview img {
+  display: block;
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+.chat-attach-remove {
+  position: absolute; top: 6px; right: 6px;
+  width: 26px; height: 26px;
+  border: 0; border-radius: 50%;
+  background: rgba(20,20,20,.72); color: #ffffff;
+  font-size: 13px; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0;
+}
+/* An image inside a conversation bubble. */
+.chat-msg .chat-img {
+  display: block;
+  max-width: 100%;
+  border-radius: 8px;
+  margin-top: 6px;
+}
+/* Message time under every bubble (very small). */
+.chat-msg .chat-time {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-small);
+  font-size: 10.5px;
+  line-height: 1.3;
+  opacity: .65;
+}
+
+/* ---------- Built-example creation time (2026-12-01) ----------
+   Small green "তৈরি · তারিখ · সময়" in the caption line, the
+   same form as the উদাহরণ tab's completed entries. */
+.example-time {
+  font-family: var(--font-small);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--check, #1e7a34);
+  white-space: nowrap;
+}
+
+/* ---------- Prompt row fit (user, 2026-12-01): the three buttons stay
+   on ONE line; the copy button takes only the room its short label
+   needs, the view/example buttons share the rest, and no label ever
+   wraps — even the long "উদাহরণ বন্ধ করুন". ---------- */
+.prompt-tools .tool-btn.prompt-copy { flex: 0 0 auto; padding-left: 12px; padding-right: 12px; }
+.prompt-tools .tool-btn { overflow: hidden; }
+@media (max-width: 720px) {
+  .prompt-tools .tool-btn.prompt-copy { flex: 0 0 auto; padding-left: 9px; padding-right: 9px; }
+}
+@media (max-width: 380px) {
+  .prompt-tools .tool-btn { padding: 4px 5px; font-size: 11.5px; gap: 3px; }
+  .prompt-tools .tool-btn svg { width: 13px; height: 13px; }
+  .prompt-tools .tool-btn.prompt-copy { padding-left: 7px; padding-right: 7px; }
+}

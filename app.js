@@ -879,21 +879,55 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // reopens the menu on the আপডেট tab, scrolled back to
       // where the reader left it (see closeSheet).
       var sheetReturn = null;
-      // The thumbnail area carries no buttons at all (the user's
-      // approved design): Mini makes every card's AI thumbnail itself
-      // and installs it as the default; the sheet shows just the
-      // thumbnail itself.
+      var sheetScrollY = null;
+      function sheetFavHTML(it) {
+        var on = !!favs[it.id];
+        return '<button type="button" class="fav' + (on ? " on" : "") + '" data-sheet-fav="' + it.id + '" aria-label="' + (on ? "পছন্দ থেকে সরান" : "পছন্দে যোগ করুন") + '" aria-pressed="' + (on ? "true" : "false") + '">★</button>';
+      }
+      // The thumbnail area carries the ★ favourite button overlaid
+      // at its top-right corner (Muse page parity, 2026-12-01);
+      // Mini makes every card's AI thumbnail itself and installs
+      // it as the default view.
       function renderSheetThumb() {
         var host = document.getElementById("sheetThumb");
         if (!currentItem) { host.innerHTML = ""; return; }
-        // Just the thumbnail itself — no overlay button is added on top
-        // of it. The installed AI thumbnail stays the default view.
-        host.innerHTML = thumbHTML(currentItem);
+        // The thumbnail itself, plus the ★ button — a sibling of
+        // the .thumb-wrap, never inside it, so the framing
+        // gestures leave it alone.
+        host.innerHTML = thumbHTML(currentItem) + sheetFavHTML(currentItem);
         applyAllFrames(host);
       }
+      // ★ on the detail thumbnail: one delegated click listener on
+      // the thumbnail host (the button itself is rebuilt with every
+      // renderSheetThumb). Toggling writes through setFav — the
+      // same store the gallery ★ uses — and updates BOTH stars in
+      // place: no re-render, and the sheet stays open.
+      document.getElementById("sheetThumb").addEventListener("click", function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest("[data-sheet-fav]") : null;
+        if (!btn) return;
+        e.stopPropagation();
+        var id = +btn.getAttribute("data-sheet-fav");
+        var on = !favs[id];
+        setFav(id, on);
+        btn.classList.toggle("on", on);
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+        btn.setAttribute("aria-label", on ? "পছন্দ থেকে সরান" : "পছন্দে যোগ করুন");
+        var gBtn = galleryEl.querySelector('[data-fav="' + id + '"]');
+        if (gBtn) {
+          gBtn.classList.toggle("on", on);
+          gBtn.setAttribute("aria-pressed", on ? "true" : "false");
+          gBtn.setAttribute("aria-label", on ? "পছন্দ থেকে সরান" : "পছন্দে যোগ করুন");
+        }
+      });
       function openSheet(id) {
         var it = ITEMS.filter(function (x) { return x.id === id; })[0];
         if (!it) return;
+        // Save the page's scroll position at the very moment the
+        // card opens (user's rule, 2026-11-30): closing the card
+        // returns to exactly this spot. (For a card opened from the
+        // menu's উদাহরণ tab the menu return path in closeSheet
+        // takes precedence.)
+        sheetScrollY = window.scrollY || window.pageYOffset || 0;
         currentItem = it;
         renderSheetThumb();
         document.getElementById("sheetTitle").textContent = it.title;
@@ -962,6 +996,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
           // the per-prompt কপি buttons stay.
           sp.classList.toggle("preview", isPreview(it));
           if (isPreview(it)) splitActBands(sp);
+          markWarnBands(sp);
           linkifyEl(sp);
         } else {
           pw.hidden = true;
@@ -996,6 +1031,20 @@ var BN = "০১২৩৪৫৬৭৮৯";
           var ret = sheetReturn;
           sheetReturn = null;
           reopenMenuAtUpdates(ret.scrollTop);
+        } else if (wasOpen && sheetScrollY != null) {
+          // Return to origin (user's rule, 2026-11-30): closing a
+          // gallery-opened card restores the exact scroll position
+          // the page had when the card was opened. unlockScroll
+          // above already restored the position captured when the
+          // scroll was locked; this re-applies the position saved
+          // at openSheet, after the browser has settled, so the
+          // reader lands back at the same spot.
+          var y = sheetScrollY;
+          sheetScrollY = null;
+          window.scrollTo(0, y);
+          if (window.requestAnimationFrame) {
+            window.requestAnimationFrame(function () { window.scrollTo(0, y); });
+          }
         }
       }
       // ---------- Detail-sheet thumbnail gestures ----------
@@ -1607,32 +1656,32 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // their entries stay ready for when those cards arrive.)
       var BUILT_STEP_EXAMPLES = {
         "6": [
-          { match: "প্রোডাক্টের ছবি আপলোড", img: "assets/example-card6-step2.webp", alt: "ধাপ ২-এর উদাহরণ — দিনের আলোতে তোলা মধুর জারের পরিষ্কার প্রোডাক্ট ছবি" },
-          { match: "মেইন হিরো ছবি", img: "assets/hero-example-brand-poster.jpg", alt: "ধাপ ৩-এর প্রম্পট দিয়ে বানানো মেইন হিরো ছবির উদাহরণ" },
-          { match: "কাস্টমার ব্যবহারের সিন", img: "assets/example-card6-step4.webp", alt: "ধাপ ৪-এর উদাহরণ — সকালের নাশতার টেবিলে কাস্টমার টোস্টে মধু ঢালছে" }
+          { match: "প্রোডাক্টের ছবি আপলোড", ts: Date.UTC(2026, 10, 30, 11, 39, 28), img: "assets/example-card6-step2.webp", alt: "ধাপ ২-এর উদাহরণ — দিনের আলোতে তোলা মধুর জারের পরিষ্কার প্রোডাক্ট ছবি" },
+          { match: "মেইন হিরো ছবি", ts: Date.UTC(2026, 10, 28, 19, 57, 33), img: "assets/hero-example-brand-poster.jpg", alt: "ধাপ ৩-এর প্রম্পট দিয়ে বানানো মেইন হিরো ছবির উদাহরণ" },
+          { match: "কাস্টমার ব্যবহারের সিন", ts: Date.UTC(2026, 10, 30, 14, 11, 34), img: "assets/example-card6-step4.webp", alt: "ধাপ ৪-এর উদাহরণ — সকালের নাশতার টেবিলে কাস্টমার টোস্টে মধু ঢালছে" }
         ],
         "75": [
-          { match: "বিশেষজ্ঞের ভূমিকা", img: "assets/example-card75-technique1.webp", alt: "টেকনিক ১-এর উদাহরণ — বিশেষজ্ঞ মার্কেটিং স্ট্রাটেজিস্ট কাজ করছে" }
+          { match: "বিশেষজ্ঞের ভূমিকা", ts: Date.UTC(2026, 10, 30, 15, 2, 0), img: "assets/example-card75-technique1.webp", alt: "টেকনিক ১-এর উদাহরণ — বিশেষজ্ঞ মার্কেটিং স্ট্রাটেজিস্ট কাজ করছে" }
         ],
         "66": [
-          { match: "Whisk", img: "assets/example-card66-lifestyle.webp", alt: "ঢাকার ক্যাফেতে ঘড়ি পরা তরুণ — golden hour-এ তোলা লাইফস্টাইল ছবি" }
+          { match: "Whisk", ts: Date.UTC(2026, 10, 30, 15, 15, 26), img: "assets/example-card66-lifestyle.webp", alt: "ঢাকার ক্যাফেতে ঘড়ি পরা তরুণ — golden hour-এ তোলা লাইফস্টাইল ছবি" }
         ],
         "58": [
-          { match: "অডিট prompt", img: "assets/example-card58-audit.webp", alt: "কন্টেন্ট পারফরম্যান্সের analytics dashboard — কোন পোস্ট ভাইরাল, কোনটা ফ্লপ" }
+          { match: "অডিট prompt", ts: Date.UTC(2026, 10, 30, 15, 15, 26), img: "assets/example-card58-audit.webp", alt: "কন্টেন্ট পারফরম্যান্সের analytics dashboard — কোন পোস্ট ভাইরাল, কোনটা ফ্লপ" }
         ],
         "74": [
-          { match: "৩ লাইনের প্রফেশনাল সামারি", img: "assets/example-card74-step3.webp", alt: "ধাপ ৩-এর উদাহরণ — সিভির উপরের অংশে নাম, পদের নাম ও ৩ লাইনের প্রফেশনাল সামারি" },
-          { match: "কোল্ড ইমেইল ও কভার লেটার", img: "assets/example-card74-step4.webp", alt: "ধাপ ৪-এর উদাহরণ — ১২০ শব্দের কভার লেটারের নমুনা ডকুমেন্ট" },
-          { match: "STAR মেথডে উত্তর সাজানো", img: "assets/example-card74-step7.webp", alt: "ধাপ ৭-এর উদাহরণ — STAR মেথডে (Situation, Task, Action, Result) সাজানো ইন্টারভিউ উত্তরের নমুনা ডকুমেন্ট" },
-          { match: "স্যালারি নেগোসিয়েশন স্ক্রিপ্ট", img: "assets/example-card74-step8.webp", alt: "ধাপ ৮-এর উদাহরণ — বেতন নিয়ে দরকষাকষির স্ক্রিপ্ট ডকুমেন্ট (ফোন কল ও ইমেইল দুটো ভার্সন)" }
+          { match: "৩ লাইনের প্রফেশনাল সামারি", ts: Date.UTC(2026, 10, 30, 16, 18, 46), img: "assets/example-card74-step3.webp", alt: "ধাপ ৩-এর উদাহরণ — সিভির উপরের অংশে নাম, পদের নাম ও ৩ লাইনের প্রফেশনাল সামারি" },
+          { match: "কোল্ড ইমেইল ও কভার লেটার", ts: Date.UTC(2026, 10, 30, 16, 27, 11), img: "assets/example-card74-step4.webp", alt: "ধাপ ৪-এর উদাহরণ — ১২০ শব্দের কভার লেটারের নমুনা ডকুমেন্ট" },
+          { match: "STAR মেথডে উত্তর সাজানো", ts: Date.UTC(2026, 10, 30, 16, 24, 55), img: "assets/example-card74-step7.webp", alt: "ধাপ ৭-এর উদাহরণ — STAR মেথডে (Situation, Task, Action, Result) সাজানো ইন্টারভিউ উত্তরের নমুনা ডকুমেন্ট" },
+          { match: "স্যালারি নেগোসিয়েশন স্ক্রিপ্ট", ts: Date.UTC(2026, 10, 30, 16, 27, 10), img: "assets/example-card74-step8.webp", alt: "ধাপ ৮-এর উদাহরণ — বেতন নিয়ে দরকষাকষির স্ক্রিপ্ট ডকুমেন্ট (ফোন কল ও ইমেইল দুটো ভার্সন)" }
         ],
         "78": [
-          { match: "Parallel Universe", img: "assets/example-card78-step1.webp", alt: "ধাপ ১-এর উদাহরণ — লাইব্রেরিতে একই মুখের ৫ রূপ: নভোচারী, উদ্ভাবক, বিলিয়নেয়ার, এজেন্ট, সামুরাই" },
-          { match: "Miniature Empire", img: "assets/example-card78-step2.webp", alt: "ধাপ ২-এর উদাহরণ — কাঠের ডেস্কে বসা মানুষের চারপাশে ক্ষুদে 3D ভার্সন: ক্যামেরা, কিবোর্ড, কফির মগে চড়ছে" },
-          { match: "Reality Breaker", img: "assets/example-card78-step3.webp", alt: "ধাপ ৩-এর উদাহরণ — ভাঙা কাঁচের স্মার্টফোন স্ক্রিন ভেঙে বেরিয়ে আসা মানুষ, চারপাশে রিঅ্যাকশন আইকন" },
-          { match: "Living Action Figure", img: "assets/example-card78-step4.webp", alt: "ধাপ ৪-এর উদাহরণ — লাক্সারি ব্লিস্টার প্যাকেজিংয়ে ডিজিটাল ক্রিয়েটর অ্যাকশন ফিগার, ল্যাপটপ-ফোন-ক্যামেরা-কফি কাপসহ" },
-          { match: "Giant in the City", img: "assets/example-card78-step5.webp", alt: "ধাপ ৫-এর উদাহরণ — ফিউচারিস্টিক শহরের কাঁচের টাওয়ারের মাঝে বসা দৈত্যাকার মানুষ, নিচে হলুদ ট্যাক্সি" },
-          { match: "গোপন টিপস", img: "assets/example-card78-bonus.webp", alt: "বোনাস টিপসের উদাহরণ — সরাসরি আলোয় তোলা পরিষ্কার মুখের পোর্ট্রেট" }
+          { match: "Parallel Universe", ts: Date.UTC(2026, 10, 30, 19, 51, 0), img: "assets/example-card78-step1.webp", alt: "ধাপ ১-এর উদাহরণ — লাইব্রেরিতে একই মুখের ৫ রূপ: নভোচারী, উদ্ভাবক, বিলিয়নেয়ার, এজেন্ট, সামুরাই" },
+          { match: "Miniature Empire", ts: Date.UTC(2026, 11, 1, 15, 17, 0), img: "assets/example-card78-step2.webp", alt: "ধাপ ২-এর উদাহরণ — কাঠের ডেস্কে বসা মানুষের চারপাশে ক্ষুদে 3D ভার্সন: ক্যামেরা, কিবোর্ড, কফির মগে চড়ছে" },
+          { match: "Reality Breaker", ts: Date.UTC(2026, 11, 1, 15, 17, 0), img: "assets/example-card78-step3.webp", alt: "ধাপ ৩-এর উদাহরণ — ভাঙা কাঁচের স্মার্টফোন স্ক্রিন ভেঙে বেরিয়ে আসা মানুষ, চারপাশে রিঅ্যাকশন আইকন" },
+          { match: "Living Action Figure", ts: Date.UTC(2026, 11, 1, 15, 17, 0), img: "assets/example-card78-step4.webp", alt: "ধাপ ৪-এর উদাহরণ — লাক্সারি ব্লিস্টার প্যাকেজিংয়ে ডিজিটাল ক্রিয়েটর অ্যাকশন ফিগার, ল্যাপটপ-ফোন-ক্যামেরা-কফি কাপসহ" },
+          { match: "Giant in the City", ts: Date.UTC(2026, 11, 1, 15, 17, 0), img: "assets/example-card78-step5.webp", alt: "ধাপ ৫-এর উদাহরণ — ফিউচারিস্টিক শহরের কাঁচের টাওয়ারের মাঝে বসা দৈত্যাকার মানুষ, নিচে হলুদ ট্যাক্সি" },
+          { match: "গোপন টিপস", ts: Date.UTC(2026, 10, 30, 19, 51, 0), img: "assets/example-card78-bonus.webp", alt: "বোনাস টিপসের উদাহরণ — সরাসরি আলোয় তোলা পরিষ্কার মুখের পোর্ট্রেট" }
         ],
         "39": [
           { match: "ভাঁজ, ছেঁড়া", img: "assets/example-card39-step1.webp", alt: "ধাপ ১-এর উদাহরণ — উঠোনে ১৯৮০-র পরিবারের পরিষ্কার ছবি" },
@@ -1692,15 +1741,21 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // still running).
       var EXAMPLE_LOAD_SECONDS = 3;
       function showBuiltExample(slot, built, onReady) {
+        // Creation line (user's rule, 2026-12-01): when the
+        // example's fulfilment time is recorded (built.ts), the
+        // caption also carries "তৈরির সময় · তারিখ · সময়" in small
+        // green text — the same form as the উদাহরণ tab's done
+        // entries. Examples with no recorded time show none.
+        var timeHTML = built.ts ? '<span class="example-time">তৈরির সময় · ' + esc(bnDateTime(built.ts)) + "</span>" : "";
         if (built.video || built.type === "video") {
-          slot.innerHTML = '<p class="example-cap"><span>উদাহরণ — এই ধাপের প্রম্পট দিয়ে বানানো</span></p>' +
+          slot.innerHTML = '<p class="example-cap"><span>উদাহরণ — এই ধাপের প্রম্পট দিয়ে বানানো</span>' + timeHTML + '</p>' +
             '<video controls preload="metadata" src="' + built.video + '" aria-label="' + esc(built.alt || "") + '"></video>';
           slot.hidden = false;
           if (onReady) onReady();
           return;
         }
         if (slot._loadTimer) { clearInterval(slot._loadTimer); slot._loadTimer = null; }
-        slot.innerHTML = '<p class="example-cap"><span>উদাহরণ — এই ধাপের প্রম্পট দিয়ে বানানো</span><span class="example-load" hidden></span></p>';
+        slot.innerHTML = '<p class="example-cap"><span>উদাহরণ — এই ধাপের প্রম্পট দিয়ে বানানো</span>' + timeHTML + '<span class="example-load" hidden></span></p>';
         var loadEl = slot.querySelector(".example-load");
         var img = document.createElement("img");
         img.alt = built.alt;
@@ -1966,7 +2021,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
       //     shows, so the card and the tab always agree digit
       //     for digit, ticking every second.
       //   - When that example is BUILT, the same entry flips:
-      //     the countdown line is replaced by "তৈরি · [built
+      //     the countdown line is replaced by "তৈরির সময় · [built
       //     moment]" — no checkmark, no green background; only
       //     that status line turns green.
       //   - Cancelling a request removes its entry again.
@@ -1991,7 +2046,13 @@ var BN = "০১২৩৪৫৬৭৮৯";
         "74|৩ লাইনের প্রফেশনাল সামারি": Date.UTC(2026, 10, 30, 16, 18, 46),
         "74|STAR মেথডে উত্তর সাজানো": Date.UTC(2026, 10, 30, 16, 24, 55),
         "74|কোল্ড ইমেইল ও কভার লেটার": Date.UTC(2026, 10, 30, 16, 27, 11),
-        "74|স্যালারি নেগোসিয়েশন স্ক্রিপ্ট": Date.UTC(2026, 10, 30, 16, 27, 10)
+        "74|স্যালারি নেগোসিয়েশন স্ক্রিপ্ট": Date.UTC(2026, 10, 30, 16, 27, 10),
+        "78|Parallel Universe": Date.UTC(2026, 10, 30, 19, 51, 0),
+        "78|গোপন টিপস": Date.UTC(2026, 10, 30, 19, 51, 0),
+        "78|Miniature Empire": Date.UTC(2026, 11, 1, 15, 17, 0),
+        "78|Reality Breaker": Date.UTC(2026, 11, 1, 15, 17, 0),
+        "78|Living Action Figure": Date.UTC(2026, 11, 1, 15, 17, 0),
+        "78|Giant in the City": Date.UTC(2026, 11, 1, 15, 17, 0)
       };
       var BN_MONTHS = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
       function bnDayPart(h) {
@@ -2122,7 +2183,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
           var label = shortTitleOf(e) + (stepPart ? " · " + stepPart : "");
           if (e.builtTs) {
             b.innerHTML = '<span class="upd-main">' + esc(label) + '</span>' +
-              '<span class="upd-meta">তৈরি · ' + esc(bnDateTime(e.builtTs)) + '</span>';
+              '<span class="upd-meta">তৈরির সময় · ' + esc(bnDateTime(e.builtTs)) + '</span>';
           } else {
             b.innerHTML = '<span class="upd-main">' + esc(label) + '</span>' +
               '<span class="upd-count' + (countdownDone(e.key) ? " count-done" : "") + '" data-count-key="' + esc(e.key) + '">' + esc(countdownText(e.key)) + '</span>';
@@ -2439,6 +2500,20 @@ var BN = "০১২৩৪৫৬৭৮৯";
           act.appendChild(txt);
         });
       }
+      // Warning bands (Muse page parity, 2026-12-01): a করণীয়
+      // band whose text is actually a warning (contains "সতর্কতা"
+      // or "জরুরি") is tagged .is-warn so it wears the very light
+      // red tint instead of the green; a .steps-final closing note
+      // carrying a warning is tagged the same way. Runs after
+      // splitActBands, on the live DOM only — stored boxHTML is
+      // untouched.
+      function markWarnBands(root) {
+        if (!root || !root.querySelectorAll) return;
+        Array.prototype.forEach.call(root.querySelectorAll(".step-act, .steps-final"), function (el) {
+          var t = el.textContent || "";
+          if (t.indexOf("সতর্কতা") !== -1 || t.indexOf("জরুরি") !== -1) el.classList.add("is-warn");
+        });
+      }
       // Note 4 — Option 1 (user's choice, 2026-11-29): the roadmap
       // band on the preview cards is a neutral light grey, the SAME
       // on every preview card, with no relation to the card's
@@ -2538,6 +2613,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
             slot.className = "example-slot";
             slot.hidden = true;
             var cb = makeToolBtn(COPY_SVG, "কপি", "এই প্রম্পটটি কপি করুন");
+            cb.classList.add("prompt-copy");
             cb.addEventListener("click", function () { copyTextToClipboard(ptext, cb); });
             // The example button exists only for the three
             // prompt types, and its icon follows the type (see
@@ -2759,6 +2835,22 @@ var BN = "০১২৩৪৫৬৭৮৯";
       var chatNoteEl = document.getElementById("chatNote");
       var chatPlusBtn = document.getElementById("chatPlus");
       var chatBodyEl = document.getElementById("chatBody");
+      var chatDotEl = document.getElementById("chatDot");
+      var chatAttachBtn = document.getElementById("chatAttach");
+      var chatFileEl = document.getElementById("chatFile");
+      var chatAttachPreviewEl = document.getElementById("chatAttachPreview");
+      var chatAttachImgEl = document.getElementById("chatAttachImg");
+      var chatAttachRemoveBtn = document.getElementById("chatAttachRemove");
+      // Green dot beside the "Mini-কে বলুন" heading (user's rule,
+      // 2026-12-01): the section stays collapsed, so the dot is
+      // the only sign that a conversation exists inside — shown
+      // whenever this card's conversation has at least one
+      // message, hidden when it has none.
+      function syncChatDot() {
+        if (!chatDotEl) return;
+        var hist = currentItem ? (chatStore[currentItem.id] || []) : [];
+        chatDotEl.hidden = !hist.length;
+      }
       // Note 3 (every card, since the 2026-11-29 rollout): the
       // "Mini-কে বলুন" line carries a bare chevron toggle at its
       // right end; the hint, the conversation and the pending list
@@ -2770,6 +2862,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         chatPlusBtn.hidden = !pv;
         chatBodyEl.hidden = pv;
         chatPlusBtn.setAttribute("aria-expanded", "false");
+        syncChatDot();
       }
       chatPlusBtn.addEventListener("click", function () {
         var open = chatBodyEl.hidden;
@@ -2786,14 +2879,32 @@ var BN = "০১২৩৪৫৬৭৮৯";
         }
       }
 
+      // Message time for the line under each chat bubble: the
+      // Bangla day-period + 12-hour clock with minutes, e.g.
+      // "রাত ৯:১৫" (user's rule, 2026-12-01). Messages stored
+      // before timestamps existed carry no ts and show no line.
+      function chatTimeLabel(ts) {
+        if (!ts) return "";
+        var d = new Date(ts);
+        if (isNaN(d.getTime())) return "";
+        var h = d.getHours(), m = d.getMinutes();
+        var period = h < 4 ? "রাত" : h < 6 ? "ভোর" : h < 12 ? "সকাল" : h < 15 ? "দুপুর" : h < 18 ? "বিকেল" : h < 20 ? "সন্ধ্যা" : "রাত";
+        var h12 = h % 12; if (h12 === 0) h12 = 12;
+        var mm = (m < 10 ? "0" : "") + m;
+        return period + " " + bnNum(h12) + ":" + bnNum(mm);
+      }
+
       function renderChat() {
         if (!currentItem) return;
         var hist = chatStore[currentItem.id] || [];
         chatLogEl.innerHTML = hist.map(function (msg) {
+          var img = msg.img ? '<img class="chat-img" src="' + msg.img + '" alt="সংযুক্ত ছবি" />' : "";
+          var time = msg.ts ? '<span class="chat-time">' + esc(chatTimeLabel(msg.ts)) + "</span>" : "";
           return '<div class="chat-msg ' + (msg.from === "me" ? "me" : "mini") + '">' +
-            '<span class="who">' + (msg.from === "me" ? "তুমি" : "Mini") + '</span>' + esc(msg.text) + '</div>';
+            '<span class="who">' + (msg.from === "me" ? "তুমি" : "Mini") + "</span>" + esc(msg.text) + img + time + "</div>";
         }).join("");
         chatLogEl.scrollTop = chatLogEl.scrollHeight;
+        syncChatDot();
         var pend = pendingStore[currentItem.id] || [];
         if (pend.length) {
           chatPendingEl.hidden = false;
@@ -2869,15 +2980,95 @@ var BN = "০১২৩৪৫৬৭৮৯";
         return replies;
       }
 
+      // ---------- Chat image attach (user's rule, 2026-12-01) ----------
+      // The attach button beside voice/send opens the device image
+      // picker. The chosen image is downscaled on a canvas — a
+      // max-1200px copy for the Firestore chatRequests doc (so Mini
+      // can actually retrieve and use it later, e.g. with an
+      // image-generation prompt) and a max-900px copy kept in the
+      // local conversation so it stays visible in the log.
+      var pendingChatImage = null; // { local: dataURL, remote: dataURL }
+      function clearChatAttach() {
+        pendingChatImage = null;
+        chatAttachPreviewEl.hidden = true;
+        chatAttachImgEl.removeAttribute("src");
+        chatFileEl.value = "";
+      }
+      chatAttachBtn.addEventListener("click", function () { chatFileEl.click(); });
+      chatAttachRemoveBtn.addEventListener("click", clearChatAttach);
+      function downscaleImage(img, maxDim, quality) {
+        var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        var scale = Math.min(1, maxDim / Math.max(w, h));
+        var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+        var cv = document.createElement("canvas");
+        cv.width = cw; cv.height = ch;
+        cv.getContext("2d").drawImage(img, 0, 0, cw, ch);
+        try { return cv.toDataURL("image/webp", quality); }
+        catch (e) { return cv.toDataURL("image/jpeg", quality); }
+      }
+      chatFileEl.addEventListener("change", function () {
+        var file = chatFileEl.files && chatFileEl.files[0];
+        if (!file) return;
+        var url = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function () {
+          URL.revokeObjectURL(url);
+          pendingChatImage = {
+            remote: downscaleImage(img, 1200, 0.85),
+            local: downscaleImage(img, 900, 0.8)
+          };
+          chatAttachImgEl.src = pendingChatImage.local;
+          chatAttachPreviewEl.hidden = false;
+        };
+        img.onerror = function () {
+          URL.revokeObjectURL(url);
+          showToast("ছবিটা পড়া যায়নি — আরেকটা ছবি বেছে নাও");
+        };
+        img.src = url;
+      });
+      // The chatRequests write follows the exampleRequests pattern:
+      // owner-only, one doc per sent image message; Mini reads the
+      // pending docs, uses the image, and marks them done. Needs
+      // the chatRequests block in firestore.rules to be published
+      // in the Firebase Console — until then the write fails and
+      // the failure is reported, never faked.
+      function sendChatRequest(it, text, imageData) {
+        if (!fb || !fb.isOwner) return; // signed-out: local preview only
+        var f = fb.fns;
+        f.addDoc(f.collection(fb.db, "chatRequests"), {
+          cardId: String(it.id),
+          cardTitle: it.title || "",
+          text: text || "",
+          image: imageData || "",
+          createdAt: f.serverTimestamp(),
+          status: "pending"
+        }).catch(function (e) {
+          console.warn("chatRequests লেখা যায়নি:", e);
+          showToast("ছবিটা Mini-র কাছে পাঠানো যায়নি — শুধু এই ডিভাইসে রাখা হয়েছে");
+        });
+      }
+
       function sendChat() {
         if (!currentItem) return;
         var text = chatInputEl.value.trim();
-        if (!text) return;
+        var attach = pendingChatImage;
+        if (!text && !attach) return;
         chatInputEl.value = "";
+        var now = Date.now();
         var hist = chatStore[currentItem.id] || (chatStore[currentItem.id] = []);
-        hist.push({ from: "me", text: text });
-        var replies = processChatMessage(currentItem, text);
-        replies.forEach(function (r) { hist.push({ from: "mini", text: r }); });
+        var myMsg = { from: "me", text: text, ts: now };
+        if (attach) myMsg.img = attach.local;
+        hist.push(myMsg);
+        var replies = [];
+        if (attach) {
+          sendChatRequest(currentItem, text, attach.remote);
+          replies.push("ছবিসহ বার্তাটা Mini-র কাছে পাঠিয়ে দিলাম।");
+          clearChatAttach();
+        }
+        if (text) {
+          processChatMessage(currentItem, text).forEach(function (r) { replies.push(r); });
+        }
+        replies.forEach(function (r) { hist.push({ from: "mini", text: r, ts: Date.now() }); });
         if (hist.length > 80) chatStore[currentItem.id] = hist.slice(hist.length - 80);
         saveStore("library-chat-v1", chatStore);
         renderChat();
@@ -2971,21 +3162,22 @@ var BN = "০১২৩৪৫৬৭৮৯";
       });
 
       // ---------- Controls ----------
-      // অবস্থা ফিল্টার: the old <select> is now three buttons in
-      // a seg row (user's layout, 2026-11-30) — নতুন / পরে দেখব /
-      // দেখা শেষ, with নতুন the default, exactly the select's
-      // default. The values written into state.status are the
-      // same status strings as before; "সব" is reached through
-      // the রিসেট button (which restores the default নতুন).
-      var statusSegBtns = Array.prototype.slice.call(document.querySelectorAll("#statusSeg button"));
+      // অবস্থা ফিল্টার: ONE segmented .status-picker in the menu's
+      // Filter tab — the same control as the detail sheet's picker
+      // (Muse page parity, 2026-12-01): three equal segments
+      // (নতুন / পরে দেখব / দেখা শেষ) in a single shell; only the
+      // selected segment fills, in its own deep colour; the other
+      // two stay plain. নতুন is the default; "সব" is reached
+      // through the রিসেট button (which restores the default নতুন).
+      var statusSegBtns = Array.prototype.slice.call(document.querySelectorAll(".filter-status button"));
       function syncStatusSeg() {
         statusSegBtns.forEach(function (b) {
-          b.setAttribute("aria-pressed", b.getAttribute("data-status") === state.status ? "true" : "false");
+          b.setAttribute("aria-pressed", b.getAttribute("data-fstatus") === state.status ? "true" : "false");
         });
       }
       statusSegBtns.forEach(function (b) {
         b.addEventListener("click", function () {
-          state.status = b.getAttribute("data-status");
+          state.status = b.getAttribute("data-fstatus");
           syncStatusSeg();
           render();
         });
@@ -3284,6 +3476,13 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // exactly as they are — nothing is reset.
       var homeHeading = document.getElementById("homeHeading");
       function goHome() {
+        // Home always lands on the gallery: drop any pending
+        // return-to-Updates marker and the saved scroll position
+        // before closing the sheet, so the close cannot reopen
+        // the menu or restore the old scroll over Home's own
+        // scroll to the top.
+        sheetReturn = null;
+        sheetScrollY = null;
         closeSheet();
         closeMaster();
         if (state.view !== "gallery") {

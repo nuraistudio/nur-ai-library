@@ -36,5 +36,14 @@ service cloud.firestore {
     match /exampleRequests/{reqId} {
       allow read, write: if isOwner();
     }
+
+    // "Mini-কে বলুন" চ্যাটে ছবিসহ বার্তা (2026-12-01 যোগ) — owner
+    // সাইট থেকে ছবি (downscale করা data) + লেখা জমা দেবেন
+    // (status "pending"), Mini পড়ে কাজ করে "done" করবে। এই ব্লক
+    // Console-এ publish না হওয়া পর্যন্ত সাইটের লেখা ব্যর্থ হবে
+    // এবং ছবি শুধু ওই ডিভাইসের লোকাল কথোপকথনেই থাকবে।
+    match /chatRequests/{reqId} {
+      allow read, write: if isOwner();
+    }
   }
 }
