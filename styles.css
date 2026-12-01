@@ -2195,6 +2195,60 @@ button, button * { font-family: var(--font-button); }
   opacity: .65;
 }
 
+/* ================================================================
+   Batch -49 (ব্যবহারকারী, 2026-12-02): "AI কে বলুন"-এর নিচের
+   চ্যাট অংশটা Muse অ্যাপের চ্যাটের ডিজাইনে — বর্ডারহীন নরম
+   বাবল, Mini-র জবাব বাবল ছাড়া সাদামাটা লেখা, আর নিচে একটাই
+   গোল ধারের একীভূত লেখার বার (ইনপুট + ছবি/মাইক/পাঠান একই
+   বারের ভিতরে)। শুধু সাজসজ্জা — আচরণ আগের মতোই। */
+.chat-log { gap: 10px; }
+.chat-msg { border: 0; border-radius: 18px; padding: 10px 14px; }
+.chat-msg.me {
+  background: var(--bg-soft);
+  border: 0;
+  border-bottom-right-radius: 6px;
+}
+.chat-msg.mini {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 2px 2px;
+  max-width: 100%;
+  align-self: stretch;
+}
+.chat-msg .chat-img { border-radius: 12px; }
+.chat-pending { border-radius: 14px; padding: 10px 13px; }
+.chat-attach-preview img { border-radius: 14px; }
+.chat-row {
+  align-items: center;
+  gap: 2px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 4px;
+}
+.chat-row:focus-within { border-color: var(--border-strong); }
+.chat-row input {
+  border: 0;
+  border-radius: 20px;
+  background: transparent;
+  min-height: 40px;
+  padding: 0 10px;
+}
+.chat-mic {
+  width: 40px; min-height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+.chat-mic:hover { background: var(--bg-soft); }
+.chat-send {
+  min-height: 40px;
+  border: 0;
+  border-radius: 20px;
+  padding: 0 18px;
+}
+
 /* ---------- Built-example creation time (2026-12-01) ----------
    Small green "তৈরির সময় · তারিখ · সময়" on its own line BELOW
    the example image, left-aligned — the same form as the
