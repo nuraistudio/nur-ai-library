@@ -1684,19 +1684,19 @@ var BN = "০১২৩৪৫৬৭৮৯";
           { match: "গোপন টিপস", ts: Date.UTC(2026, 10, 30, 19, 51, 0), img: "assets/example-card78-bonus.webp", alt: "বোনাস টিপসের উদাহরণ — সরাসরি আলোয় তোলা পরিষ্কার মুখের পোর্ট্রেট" }
         ],
         "39": [
-          { match: "ভাঁজ, ছেঁড়া", img: "assets/example-card39-step1.webp", alt: "ধাপ ১-এর উদাহরণ — উঠোনে ১৯৮০-র পরিবারের পরিষ্কার ছবি" },
+          { match: "ভাঁজ, ছেঁড়া", ts: Date.UTC(2026, 10, 30, 19, 51, 36), img: "assets/example-card39-step1.webp", alt: "ধাপ ১-এর উদাহরণ — উঠোনে ১৯৮০-র পরিবারের পরিষ্কার ছবি" },
           { match: "সাদা-কালো", ts: Date.UTC(2026, 11, 1, 16, 46, 0), img: "assets/example-card39-step4.webp", alt: "ধাপ ৪-এর উদাহরণ — রঙিন করা পুরনো পারিবারিক ছবি: উঠোনে বাবা-মা ও দুই সন্তান" },
-          { match: "Lighting", img: "assets/example-card39-step5.webp", alt: "ধাপ ৫-এর উদাহরণ — সুষম প্রাকৃতিক আলোয় তোলা ঘরের ভেতরের পারিবারিক ছবি" },
-          { match: "Print-ready master", img: "assets/example-card39-step7.webp", alt: "ধাপ ৭-এর উদাহরণ — ঘরের ভেতরে ফরমাল পারিবারিক পোর্ট্রেট" }
+          { match: "Lighting", ts: Date.UTC(2026, 10, 30, 20, 0, 8), img: "assets/example-card39-step5.webp", alt: "ধাপ ৫-এর উদাহরণ — সুষম প্রাকৃতিক আলোয় তোলা ঘরের ভেতরের পারিবারিক ছবি" },
+          { match: "Print-ready master", ts: Date.UTC(2026, 10, 30, 19, 51, 35), img: "assets/example-card39-step7.webp", alt: "ধাপ ৭-এর উদাহরণ — ঘরের ভেতরে ফরমাল পারিবারিক পোর্ট্রেট" }
         ],
         "50": [
-          { match: "50 Viral Ideas", img: "assets/example-card50-prompt3.webp", alt: "প্রম্পট ৩-এর উদাহরণ — নোটবুকে ভাইরাল কনটেন্ট আইডিয়ার তালিকা, ফোনে ফেসবুক ফিড" },
-          { match: "Audit & Rewrite", img: "assets/example-card50-prompt5.webp", alt: "প্রম্পট ৫-এর উদাহরণ — ফোন ও ল্যাপটপে পোস্ট অডিট ও নতুন করে লেখা" },
+          { match: "50 Viral Ideas", ts: Date.UTC(2026, 10, 30, 20, 0, 13), img: "assets/example-card50-prompt3.webp", alt: "প্রম্পট ৩-এর উদাহরণ — নোটবুকে ভাইরাল কনটেন্ট আইডিয়ার তালিকা, ফোনে ফেসবুক ফিড" },
+          { match: "Audit & Rewrite", ts: Date.UTC(2026, 10, 30, 20, 0, 11), img: "assets/example-card50-prompt5.webp", alt: "প্রম্পট ৫-এর উদাহরণ — ফোন ও ল্যাপটপে পোস্ট অডিট ও নতুন করে লেখা" },
           { match: "Content That Converts", ts: Date.UTC(2026, 11, 1, 16, 46, 0), img: "assets/example-card50-prompt6.webp", alt: "প্রম্পট ৬-এর উদাহরণ — ফোনে কাস্টমারের কমেন্ট ও মেসেজ, পাশে নোটবুকে কনটেন্ট আইডিয়া ও মধুর জার" }
         ],
         "26": [
-          { match: "Documentary & Suspense", img: "assets/example-card26-prompt2.webp", alt: "Prompt ২-এর উদাহরণ — কুয়াশা-ভোরে নদীতে নৌকায় জেলে, ডকুমেন্টারি মুড" },
-          { match: "Watch-Time Strategist", img: "assets/example-card26-prompt3.webp", alt: "Prompt ৩-এর উদাহরণ — রিটেনশন গ্রাফ ও এডিট টাইমলাইনসহ ক্রিয়েটরের ডেস্ক" }
+          { match: "Documentary & Suspense", ts: Date.UTC(2026, 10, 30, 20, 0, 9), img: "assets/example-card26-prompt2.webp", alt: "Prompt ২-এর উদাহরণ — কুয়াশা-ভোরে নদীতে নৌকায় জেলে, ডকুমেন্টারি মুড" },
+          { match: "Watch-Time Strategist", ts: Date.UTC(2026, 10, 30, 20, 0, 35), img: "assets/example-card26-prompt3.webp", alt: "Prompt ৩-এর উদাহরণ — রিটেনশন গ্রাফ ও এডিট টাইমলাইনসহ ক্রিয়েটরের ডেস্ক" }
         ]
       };
       // Built examples the reader has undone by deleting their
@@ -1764,20 +1764,26 @@ var BN = "০১২৩৪৫৬৭৮৯";
         img.alt = built.alt;
         img.setAttribute("loading", "lazy");
         var done = false;
+        var tp = null;
         function finishLoad() {
           if (done) return;
           done = true;
           if (slot._loadTimer) { clearInterval(slot._loadTimer); slot._loadTimer = null; }
           if (loadEl) loadEl.hidden = true;
+          // The creation-time line is revealed WITH the image,
+          // at this same arrival moment — never before it
+          // (user's rule, 2026-12-01).
+          if (tp) tp.hidden = false;
           if (onReady) onReady();
         }
         img.addEventListener("load", finishLoad);
         img.addEventListener("error", finishLoad);
         slot.appendChild(img);
         if (built.ts) {
-          var tp = document.createElement("p");
+          tp = document.createElement("p");
           tp.className = "example-time-line";
           tp.textContent = "তৈরির সময় · " + bnDateTime(built.ts);
+          tp.hidden = true;
           slot.appendChild(tp);
         }
         slot.hidden = false;
@@ -2061,7 +2067,16 @@ var BN = "০১২৩৪৫৬৭৮৯";
         "78|Miniature Empire": Date.UTC(2026, 11, 1, 15, 17, 0),
         "78|Reality Breaker": Date.UTC(2026, 11, 1, 15, 17, 0),
         "78|Living Action Figure": Date.UTC(2026, 11, 1, 15, 17, 0),
-        "78|Giant in the City": Date.UTC(2026, 11, 1, 15, 17, 0)
+        "78|Giant in the City": Date.UTC(2026, 11, 1, 15, 17, 0),
+        "39|ভাঁজ, ছেঁড়া": Date.UTC(2026, 10, 30, 19, 51, 36),
+        "39|সাদা-কালো": Date.UTC(2026, 11, 1, 16, 46, 0),
+        "39|Lighting": Date.UTC(2026, 10, 30, 20, 0, 8),
+        "39|Print-ready master": Date.UTC(2026, 10, 30, 19, 51, 35),
+        "50|50 Viral Ideas": Date.UTC(2026, 10, 30, 20, 0, 13),
+        "50|Audit & Rewrite": Date.UTC(2026, 10, 30, 20, 0, 11),
+        "50|Content That Converts": Date.UTC(2026, 11, 1, 16, 46, 0),
+        "26|Documentary & Suspense": Date.UTC(2026, 10, 30, 20, 0, 9),
+        "26|Watch-Time Strategist": Date.UTC(2026, 10, 30, 20, 0, 35)
       };
       var BN_MONTHS = ["জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন", "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"];
       function bnDayPart(h) {

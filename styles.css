@@ -1500,7 +1500,12 @@
 #masterOverlay .seg button,
 #masterOverlay .filter-status .status-picker button { border-radius: 0; }
 #masterOverlay .upd-item { border-radius: 12px; }
-#masterOverlay .upd-swipe { border-radius: 12px; }
+/* The swipe wrapper must wear the SAME radius as the entry it
+   clips (16px, parity port below): with a smaller radius the
+   wrapper's red Delete layer (#c2434e) peeks out as a thin red
+   arc at each corner while the entry sits still. Equal radii
+   keep it fully hidden until the entry actually slides. */
+#masterOverlay .upd-swipe { border-radius: 16px; }
 
 /* =====================================================================
    PARITY PORT — Muse page → website (2026-12-01)
@@ -1674,6 +1679,19 @@ button, button * { font-family: var(--font-button); }
   font-weight: 500;
 }
 #masterOverlay .filter-status .status-picker button[aria-pressed="true"] { font-weight: 600; }
+/* Unselected segments of the MENU filter control only: no tint
+   of their own — transparent background, muted text (the Muse
+   page's rule). The shared .st-* tint rules further up belong
+   to the card-face pills and the detail sheet's picker; this
+   ID-scoped rule outranks them for the menu control alone, in
+   both themes. The selected segment keeps its deep fill via
+   the [aria-pressed="true"] rules — :not() leaves it untouched. */
+#masterOverlay .filter-status .status-picker button.st-new:not([aria-pressed="true"]),
+#masterOverlay .filter-status .status-picker button.st-later:not([aria-pressed="true"]),
+#masterOverlay .filter-status .status-picker button.st-used:not([aria-pressed="true"]) {
+  background: transparent;
+  color: var(--muted);
+}
 #masterOverlay .chip { border: 0; box-shadow: none; }
 #masterOverlay .chip:not([aria-pressed="true"]) { background: var(--panel); color: inherit; }
 #masterOverlay .chip:not([aria-pressed="true"]) .n { color: inherit; opacity: .55; }
