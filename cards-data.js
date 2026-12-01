@@ -756,5 +756,31 @@ export const CARDS = [
   "example": "",
   "hideExample": true,
   "defaultStatus": "নতুন"
+ },
+ {
+  "id": 83,
+  "title": "একই দিনে তিন জায়ান্ট একসাথে পুরনো AI সার্ভিস বন্ধ করে দিল",
+  "summary": "৩০ নভেম্বর একই দিনে OpenAI, Anthropic আর Google — তিন প্রতিদ্বন্দ্বী কোম্পানিই নিজেদের পুরনো সার্ভিস আর মডেল বন্ধ করে দিয়েছে",
+  "category": "AI খবর",
+  "sourceProfile": "Nasir Uddin Shamim",
+  "sourceKey": "nasir",
+  "sourceUrl": "https://www.facebook.com/NasirUShamim/posts/pfbid0a63eu8PtrWFYkrh4nm4Qgc4XkzgDY8gcJD2XnKoLmESMQFqHttvNK6fyAKvG1gkjl",
+  "postDate": "2026-12-01",
+  "postDateLabel": "১ ডিসেম্বর ২০২৬",
+  "collectedTimeLabel": "সকাল ৭:০১",
+  "cover": "assets/card-83-ai.webp",
+  "aiThumbs": [
+   "assets/card-83-ai.webp"
+  ],
+  "aiThumbsAll": [
+   "card-83-ai.webp"
+  ],
+  "useCases": "",
+  "boxLabel": "বিস্তারিত",
+  "bodyHtml": "<p class='steps-intro'>৩০ নভেম্বর একই দিনে OpenAI, Anthropic আর Google — তিন প্রতিদ্বন্দ্বী কোম্পানিই নিজেদের পুরনো সার্ভিস আর মডেল বন্ধ করে দিয়েছে।</p><div class='step-sec'><h4>OpenAI — যা বন্ধ হলো</h4><ul class='step-list'><li>Agent Builder — কোডিং ছাড়া AI এজেন্ট বানানো যেত</li><li>prompts সিস্টেম — প্রম্পট সংরক্ষণ করে রাখার ব্যবস্থা</li><li>Evals — এখন শুধু দেখা যাবে, নতুন কিছু করা যাবে না</li><li>(ঘোষণা আগেই দেওয়া ছিল গত জুনে, কার্যকর হলো ৩০ নভেম্বর থেকে)</li></ul></div><div class='step-sec'><h4>Anthropic — যা বন্ধ হলো</h4><ul class='step-list'><li>Claude Sonnet 4.5 বিদায় — API দিয়ে অনুরোধ পাঠালেই এখন error আসবে</li><li>বদলি হিসেবে ব্যবহার করতে হবে নতুন Claude Sonnet 5.5</li></ul></div><div class='step-sec'><h4>Google — ফ্রি ব্যবহারকারীদের জন্য সবচেয়ে বড় ধাক্কা</h4><ul class='step-list'><li>কোডিং টুল Antigravity থেকে একসাথে পাঁচটা মডেল সরিয়ে দেওয়া হয়েছে, যার মধ্যে Claude-এর দুটো মডেলও ছিল</li><li>ফ্রি প্ল্যানে এখন রইল শুধু Gemini 4 Hydrogen — ফ্রিতে Antigravity দিয়ে Claude ব্যবহারের সুবিধাটা শেষ</li></ul></div><div class='step-sec'><h4>সামনে আরও যা বন্ধ হচ্ছে</h4><ul class='step-list'><li>১ ডিসেম্বর — OpenAI-এর GPT Image 1.5</li><li>১১ ডিসেম্বর — পুরো GPT-5 পরিবার আর o3</li></ul></div><div class='steps-lesson'><p class='lesson-label'>মনে রাখার কথা</p><p class='lesson-text'>সেপ্টেম্বরে যেই মডেলগুলো ছিল একদম নতুন, ডিসেম্বরে সেগুলোই ইতিহাস — AI-এর গতি এখন এমনই, পুরনো হওয়ার জন্য বছর লাগে না, লাগে মাত্র কয়েক সপ্তাহ।</p></div>",
+  "promptText": "মূল কথা\n৩০ নভেম্বর একই দিনে OpenAI, Anthropic আর Google — তিন প্রতিদ্বন্দ্বী কোম্পানিই নিজেদের পুরনো সার্ভিস আর মডেল বন্ধ করে দিয়েছে।\n\nOpenAI — যা বন্ধ হলো\n• Agent Builder — কোডিং ছাড়া AI এজেন্ট বানানো যেত\n• prompts সিস্টেম — প্রম্পট সংরক্ষণ করে রাখার ব্যবস্থা\n• Evals — এখন শুধু দেখা যাবে, নতুন কিছু করা যাবে না\n• (ঘোষণা আগেই দেওয়া ছিল গত জুনে, কার্যকর হলো ৩০ নভেম্বর থেকে)\n\nAnthropic — যা বন্ধ হলো\n• Claude Sonnet 4.5 বিদায় — API দিয়ে অনুরোধ পাঠালেই এখন error আসবে\n• বদলি হিসেবে ব্যবহার করতে হবে নতুন Claude Sonnet 5.5\n\nGoogle — ফ্রি ব্যবহারকারীদের জন্য সবচেয়ে বড় ধাক্কা\n• কোডিং টুল Antigravity থেকে একসাথে পাঁচটা মডেল সরিয়ে দেওয়া হয়েছে, যার মধ্যে Claude-এর দুটো মডেলও ছিল\n• ফ্রি প্ল্যানে এখন রইল শুধু Gemini 4 Hydrogen — ফ্রিতে Antigravity দিয়ে Claude ব্যবহারের সুবিধাটা শেষ\n\nসামনে আরও যা বন্ধ হচ্ছে\n• ১ ডিসেম্বর — OpenAI-এর GPT Image 1.5\n• ১১ ডিসেম্বর — পুরো GPT-5 পরিবার আর o3\n\nমনে রাখার কথা\nসেপ্টেম্বরে যেই মডেলগুলো ছিল একদম নতুন, ডিসেম্বরে সেগুলোই ইতিহাস — AI-এর গতি এখন এমনই, পুরনো হওয়ার জন্য বছর লাগে না, লাগে মাত্র কয়েক সপ্তাহ।",
+  "example": "",
+  "hideExample": true,
+  "defaultStatus": "নতুন"
  }
 ];
