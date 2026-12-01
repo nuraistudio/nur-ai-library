@@ -1912,7 +1912,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
           { match: "Cartoon Doppelgänger", ts: Date.UTC(2026, 11, 1, 18, 42, 0), img: "assets/example-card78-step6.webp", alt: "ধাপ ৬-এর উদাহরণ — বাস্তব মানুষের পাশে একই পোশাকে তার 3D কার্টুন ভার্সন, কাঁধে হাত রেখে হাসছে" },
           { match: "Time Traveller", ts: Date.UTC(2026, 11, 1, 18, 42, 0), img: "assets/example-card78-step7.webp", alt: "ধাপ ৭-এর উদাহরণ — একই মুখের ৫ যুগ: প্রাচীন রাজা, মধ্যযুগীয় যোদ্ধা, ১৯২০-এর ভদ্রলোক, আধুনিক উদ্যোক্তা ও সাইবারপাঙ্ক লিডার" },
           { match: "Impossible Selfie", ts: Date.UTC(2026, 11, 1, 18, 42, 0), img: "assets/example-card78-step8.webp", alt: "ধাপ ৮-এর উদাহরণ — মহাকাশ স্টেশনের বাইরে ভাসমান নভোচারীর সেলফি, পেছনে নীল পৃথিবী" },
-          { match: "গোপন টিপস", ts: Date.UTC(2026, 11, 1, 21, 13, 0), img: "assets/example-card78-bonus-v2.webp", alt: "বোনাস টিপসের উদাহরণ — সরাসরি আলোয় তোলা পরিষ্কার মুখের পোর্ট্রেট" }
+          { match: "গোপন টিপস", ts: Date.UTC(2026, 11, 1, 23, 16, 0), img: "assets/example-card78-bonus-v3.webp", alt: "বোনাস টিপসের উদাহরণ — সরাসরি আলোয় তোলা পরিষ্কার মুখের পোর্ট্রেট" }
         ],
         "39": [
           { match: "ভাঁজ, ছেঁড়া", ts: Date.UTC(2026, 10, 30, 19, 51, 36), img: "assets/example-card39-step1.webp", alt: "ধাপ ১-এর উদাহরণ — উঠোনে ১৯৮০-র পরিবারের পরিষ্কার ছবি" },
@@ -3043,7 +3043,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         "74|কোল্ড ইমেইল ও কভার লেটার": Date.UTC(2026, 10, 30, 16, 27, 11),
         "74|স্যালারি নেগোসিয়েশন স্ক্রিপ্ট": Date.UTC(2026, 10, 30, 16, 27, 10),
         "78|Parallel Universe": Date.UTC(2026, 11, 1, 21, 13, 0),
-        "78|গোপন টিপস": Date.UTC(2026, 11, 1, 21, 13, 0),
+        "78|গোপন টিপস": Date.UTC(2026, 11, 1, 23, 16, 0),
         "78|Miniature Empire": Date.UTC(2026, 11, 1, 21, 13, 0),
         "78|Reality Breaker": Date.UTC(2026, 11, 1, 21, 13, 0),
         "78|Living Action Figure": Date.UTC(2026, 11, 1, 21, 13, 0),
