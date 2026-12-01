@@ -1986,6 +1986,7 @@ button, button * { font-family: var(--font-button); }
   gap: 6px;
 }
 .fav-filter .st { font-size: 17px; line-height: 1; color: var(--faint); }
+.fav-filter[aria-pressed="true"] .st { color: var(--star); }
 
 /* ---------- Status picker: ONE shell, selected segment deep ---------- */
 #overlay .sheet { padding-bottom: 62px; }
@@ -2444,7 +2445,8 @@ button, button * { font-family: var(--font-button); }
    the text (user's request, 2026-12-02) — a CSS dot, no emoji.
    The modifier class scopes the flex alignment to this one label
    only; every other .mi-sec-label stays exactly as it was. */
-.mi-sec-label-live { display: inline-flex; align-items: center; gap: 6px; }
+.mi-sec-label-live { display: flex; align-items: center; gap: 6px; }
+.mi-live-count { margin-left: auto; font-family: var(--font-small); color: var(--muted); }
 .live-dot {
   width: 8px; height: 8px; border-radius: 50%;
   background: #e5484d;
