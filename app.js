@@ -2170,6 +2170,26 @@ var BN = "০১২৩৪৫৬৭৮৯";
         });
         persistState(cardId, { exampleRequestKeys: keys });
       }
+      // Mirror one card's undone (deleted) built examples into
+      // userState (batch -38, 2026-12-02): the built examples
+      // themselves are baked into this file for every device,
+      // but a DELETE used to live only in this device's
+      // localStorage (library-example-undone-v1) — delete on the
+      // desktop and the phone kept showing the example, while
+      // the desktop treated the step as never-built and could
+      // turn a later tap into a brand-new request. The card's
+      // undone match strings now ride in its userState document
+      // as `undoneExamples`, the same per-card array pattern as
+      // exampleRequestKeys above; the read-back merge is
+      // __applyUndoneExamples (beside the adopt flow below).
+      // Called from every place undoneBuilt changes.
+      function syncUndoneToState(cardId) {
+        var prefix = String(cardId) + "|";
+        var matches = Object.keys(undoneBuilt).filter(function (k) {
+          return k.indexOf(prefix) === 0;
+        }).map(function (k) { return k.slice(prefix.length); });
+        persistState(cardId, { undoneExamples: matches });
+      }
       // ---------- Example requests → Firestore (user's rule,
       // 2026-11-30): besides the local store + userState mirror
       // above, a request is ALSO written as a document in the
@@ -2245,6 +2265,29 @@ var BN = "০১২৩৪৫৬৭৮৯";
         }
         return null;
       }
+      // True when the step behind a request key HAS a built
+      // example on record but every matching one is undone
+      // (deleted) on this device (batch -38) — such a step must
+      // not (re)gain a pending countdown from a stale pending
+      // document adopted from another device.
+      function builtUndoneForKey(key) {
+        var parts = String(key).split(":");
+        var cid = parts[0], pk = parts.slice(1).join(":");
+        if (pk === "box") return false;
+        var list = BUILT_STEP_EXAMPLES[cid];
+        if (!list) return false;
+        var meta = stepMetaForKey(key);
+        var heading = (meta && meta.match) || "";
+        if (!heading) return false;
+        list = Array.isArray(list) ? list : [list];
+        var found = false;
+        for (var i = 0; i < list.length; i++) {
+          if (heading.indexOf(list[i].match) === -1) continue;
+          found = true;
+          if (!undoneBuilt[cid + "|" + list[i].match]) return false;
+        }
+        return found;
+      }
       function checkExampleRequestsDone() {
         var doneKeys = [];
         Object.keys(exampleRequests).forEach(function (key) {
@@ -2300,6 +2343,15 @@ var BN = "০১২৩৪৫৬৭৮৯";
         (list || []).forEach(function (p) {
           if (!p || !p.key || !p.docId || seen[p.key]) return;
           seen[p.key] = true;
+          // Batch -38: a step whose built example was DELETED
+          // on this device never adopts a pending document —
+          // its countdown must not resurrect here for an
+          // example this device deliberately removed. The
+          // document itself is left alone (the requesting
+          // device's own flow resolves it), and no document id
+          // is registered, so a later deliberate press here is
+          // free to act on its own.
+          if (!exampleRequests[p.key] && builtUndoneForKey(p.key)) return;
           if (exampleRequestDocs[p.key] !== p.docId) {
             exampleRequestDocs[p.key] = p.docId;
             changedDocs = true;
@@ -2323,6 +2375,76 @@ var BN = "০১২৩৪৫৬৭৮৯";
         Object.keys(touchedCards).forEach(function (cid) { syncExampleRequestToState(cid + ":sync"); });
         if (window.__syncUpdateEntries) window.__syncUpdateEntries();
         checkExampleRequestsDone();
+      };
+      // ---------- Cross-device cancel (batch -38, 2026-12-02):
+      // a request cancelled on one device marks its Firestore
+      // document "cancelled", but a device that had ADOPTED the
+      // request (-36) kept its countdown — the sign-in read only
+      // ever looked at "done" documents. The read now also hands
+      // the cancelled documents here, and a local pending record
+      // is dropped ONLY when its registered document id is
+      // exactly the cancelled one: a purely local request (no
+      // document — e.g. made signed out) is never touched, and a
+      // newer request for the same step (a different document)
+      // survives. Silent — no toast; the pending entry just goes.
+      window.__clearFsCancelledRequests = function (list) {
+        var changedReq = false, changedDocs = false;
+        var touchedCards = {};
+        (list || []).forEach(function (c) {
+          if (!c || !c.key || !c.docId) return;
+          if (exampleRequestDocs[c.key] !== c.docId) return;
+          delete exampleRequestDocs[c.key];
+          changedDocs = true;
+          if (exampleRequests[c.key]) {
+            delete exampleRequests[c.key];
+            changedReq = true;
+            touchedCards[String(c.key).split(":")[0]] = true;
+            removeUpdateRequest(c.key);
+          }
+        });
+        if (changedDocs) saveStore("library-example-request-docs-v1", exampleRequestDocs);
+        if (!changedReq) return;
+        saveStore("library-example-requests-v1", exampleRequests);
+        Object.keys(touchedCards).forEach(function (cid) { syncExampleRequestToState(cid + ":sync"); });
+      };
+      // ---------- Deleted-example sync (batch -38, 2026-12-02):
+      // syncItemsFromState hands this device the per-card
+      // `undoneExamples` arrays from userState (written by
+      // syncUndoneToState wherever a delete happens). The merge
+      // is a UNION — a delete made on ANY device applies here:
+      // the local undone store gains the match, the hand-written
+      // Updates entry for it is swept out of the markup list,
+      // any dynamic entry for it goes, and a step left "shown"
+      // for it is un-shown. A delete made only here is never
+      // undone by an older cloud copy, because the cloud array
+      // for a card is rewritten from the deleting device's full
+      // local set on every delete. Signed out this never runs
+      // and the local behaviour is exactly as before.
+      window.__applyUndoneExamples = function (map) {
+        var changed = false;
+        var fresh = [];
+        Object.keys(map || {}).forEach(function (cid) {
+          (map[cid] || []).forEach(function (m) {
+            if (!m) return;
+            var k = cid + "|" + m;
+            if (!undoneBuilt[k]) { undoneBuilt[k] = 1; changed = true; fresh.push({ cardId: +cid, match: m }); }
+          });
+        });
+        if (!changed) return;
+        saveStore("library-example-undone-v1", undoneBuilt);
+        sweepUndoneStaticEntries();
+        var entriesChanged = false;
+        fresh.forEach(function (f) {
+          var key = findStepKeyForMatch(f.cardId, f.match);
+          if (key && exampleShown[key]) { delete exampleShown[key]; saveStore("library-example-shown-v1", exampleShown); }
+          var before = updEntries.length;
+          updEntries = updEntries.filter(function (e) {
+            return !(e.cardId === f.cardId && e.match && e.match.indexOf(f.match) !== -1);
+          });
+          if (updEntries.length !== before) entriesChanged = true;
+        });
+        if (entriesChanged) saveUpdEntries();
+        if (window.__syncUpdateEntries) window.__syncUpdateEntries();
       };
       // ---------- Request countdown (user's FINAL rule,
       // 2026-11-30, ported from the Muse page 2026-12-01):
@@ -2736,15 +2858,20 @@ var BN = "০১২৩৪৫৬৭৮৯";
         renderUpdateEntries();
       }
       window.__syncUpdateEntries = syncUpdateEntries;
-      // Startup sweep for swipe-deleted hand-written entries:
-      // a static entry whose built example the reader undid is
-      // removed before the first reconciliation, so it stays
-      // deleted across reloads.
-      Array.prototype.forEach.call(document.querySelectorAll("#masterOverlay .upd-item:not(.dyn)"), function (el) {
-        var cid = el.getAttribute("data-card-id");
-        var m = el.getAttribute("data-step-match") || "";
-        if (cid && m && undoneBuilt[cid + "|" + m]) el.remove();
-      });
+      // Sweep for swipe-deleted hand-written entries: a static
+      // entry whose built example the reader undid is removed,
+      // so it stays deleted across reloads. Runs once here,
+      // before the first reconciliation, and again whenever a
+      // delete arrives from another device through
+      // __applyUndoneExamples (batch -38).
+      function sweepUndoneStaticEntries() {
+        Array.prototype.forEach.call(document.querySelectorAll("#masterOverlay .upd-item:not(.dyn)"), function (el) {
+          var cid = el.getAttribute("data-card-id");
+          var m = el.getAttribute("data-step-match") || "";
+          if (cid && m && undoneBuilt[cid + "|" + m]) el.remove();
+        });
+      }
+      sweepUndoneStaticEntries();
       syncUpdateEntries();
 
       // ---------- Updates entries: swipe right-to-left to delete ----------
@@ -2797,6 +2924,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
             if (b && heading.indexOf(b.match) !== -1) undoneBuilt[cardId + "|" + b.match] = 1;
           });
           saveStore("library-example-undone-v1", undoneBuilt);
+          syncUndoneToState(cardId);
         }
         if (itemEl.classList.contains("dyn")) renderUpdateEntries();
         else {
@@ -2851,6 +2979,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
           if (matches.length) {
             matches.forEach(function (m) { undoneBuilt[cardId + "|" + m] = 1; });
             saveStore("library-example-undone-v1", undoneBuilt);
+            syncUndoneToState(cardId);
           }
           renderUpdateEntries();
         }
@@ -2947,6 +3076,21 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // headingText still travels to Firestore with the request
       // so Mini knows which prompt it belongs to.
       function toggleExample(key, slot, btn, built, canToggle, meta, headingText) {
+        if (!built) {
+          // A deliberate press on a step whose built example
+          // was deleted earlier (batch -38): the example still
+          // exists in the baked data, so the press REVIVES it
+          // and the built branch below simply shows it — no
+          // request is sent and no countdown starts for an
+          // example that already exists. (Navigation never
+          // reaches this branch: the Updates-entry handler now
+          // presses only .has-example buttons.)
+          var ub = undoneBuiltObjForStep(meta, headingText);
+          if (ub) {
+            built = ub;
+            btn.classList.add("has-example");
+          }
+        }
         if (built) {
           var bs = btn.querySelector("span");
           if (exampleShown[key]) {
@@ -3091,6 +3235,39 @@ var BN = "০১২৩৪৫৬৭৮৯";
           sp.style.setProperty("--rm-chip-text", "#000000");
           sp.style.setProperty("--rm-arrow", "#000000");
         }
+      }
+
+      // The built example behind one step IGNORING the undone
+      // store, reviving it in place (batch -38): when a step's
+      // only built example is currently undone (deleted), a
+      // deliberate উদাহরণ press brings it back — the undone
+      // flags for its matching entries clear locally and mirror
+      // to userState (syncUndoneToState), so the example counts
+      // as built again on every device instead of being
+      // re-requested from Mini as if it had never existed.
+      // Returns the example object when a revive happened,
+      // null when there was nothing undone to revive.
+      function undoneBuiltObjForStep(meta, headingText) {
+        var cardId = meta && meta.cardId != null ? +meta.cardId : null;
+        if (cardId == null || !headingText) return null;
+        var list = BUILT_STEP_EXAMPLES[cardId];
+        if (!list) return null;
+        list = Array.isArray(list) ? list : [list];
+        var found = null, cleared = false;
+        for (var i = 0; i < list.length; i++) {
+          if (headingText.indexOf(list[i].match) === -1) continue;
+          if (undoneBuilt[cardId + "|" + list[i].match]) {
+            delete undoneBuilt[cardId + "|" + list[i].match];
+            cleared = true;
+            if (!found) found = list[i];
+          } else if (!found) {
+            found = list[i];
+          }
+        }
+        if (!cleared) return null;
+        saveStore("library-example-undone-v1", undoneBuilt);
+        syncUndoneToState(cardId);
+        return found;
       }
 
       // The BUILT example object behind one step of a card, or
@@ -4213,13 +4390,26 @@ var BN = "০১২৩৪৫৬৭৮৯";
             }
             // The example must be SHOWN when the reader
             // arrives: if its slot is still hidden, press that
-            // step's own উদাহরণ button. (A pending step's slot
-            // is already open on its request note, so it is not
-            // pressed — pressing would cancel the request; the
+            // step's own উদাহরণ button — but ONLY when the
+            // button provably toggles a BUILT example
+            // (.has-example, the same check the loop above
+            // uses). Batch -38: this press used to fire for ANY
+            // hidden slot, so on a device where the step's
+            // example was deleted (undoneBuilt is per-device)
+            // or its record otherwise diverged, a plain
+            // navigation tap landed in toggleExample's request
+            // branch and sent a brand-new request — the
+            // "অনুরোধ পাঠানো হয়েছে" toast and a countdown
+            // restarting from full — for an example that
+            // already existed. A step without a built example
+            // is simply scrolled to, never pressed: opening a
+            // card or an entry can never send a request. (A
+            // pending step's slot is already open on its
+            // request note, so it is not pressed either — the
             // scroll below lands on the note, as intended.)
             if (slot.hidden) {
               var eb = secs[i].querySelector('button[aria-label="এই ধাপের উদাহরণ"]');
-              if (eb) eb.click();
+              if (eb && eb.classList.contains("has-example")) eb.click();
             }
             // That programmatic button press lands on the
             // sheet's double-tap detector as an interactive
@@ -4361,6 +4551,19 @@ function syncItemsFromState() {
     });
     window.__applyExampleRequests(reqMap);
   }
+  // Deleted built examples (batch -38): the per-card
+  // `undoneExamples` arrays in userState fold into this
+  // device's undone store, so a delete made on any device
+  // applies here too — before the completion check below,
+  // whose built matching already honours the undone store.
+  if (window.__applyUndoneExamples) {
+    var undoneMap = {};
+    ITEMS.forEach(function (it) {
+      var s = userState[String(it.id)] || {};
+      if (s.undoneExamples && s.undoneExamples.length) undoneMap[it.id] = s.undoneExamples;
+    });
+    window.__applyUndoneExamples(undoneMap);
+  }
   // Fresh state may carry a just-added example for a pending
   // request — run the completion check (toast fires once).
   if (window.__checkExampleRequestsDone) window.__checkExampleRequestsDone();
@@ -4501,28 +4704,37 @@ function initFirebase() {
             done();
           }).catch(function (e) { console.warn('userState পড়া যায়নি:', e); done(); });
           // Example requests in Firestore: documents Mini has
-          // marked "done" go to the completion check, and
-          // documents still "pending" are adopted (batch -36) —
-          // a request made on another device gets its pending
-          // entry + countdown on this one too. Fully defensive —
-          // until the exampleRequests rule is published this read
-          // simply fails and nothing changes.
+          // marked "done" go to the completion check, documents
+          // still "pending" are adopted (batch -36) — a request
+          // made on another device gets its pending entry +
+          // countdown on this one too — and documents another
+          // device CANCELLED clear that device's adopted record
+          // here (batch -38). Fully defensive — until the
+          // exampleRequests rule is published this read simply
+          // fails and nothing changes.
           fsMod.getDocs(fsMod.collection(db, 'exampleRequests')).then(function (snap) {
             var doneMap = {};
             var pendingList = [];
+            var cancelledList = [];
             snap.forEach(function (d) {
               var v = d.data();
               if (!v || !v.cardId) return;
               var key = String(v.cardId) + ':' + (v.promptKey || '');
               if (v.status === 'done') {
                 doneMap[key] = true;
+              } else if (v.status === 'cancelled') {
+                cancelledList.push({ key: key, docId: d.id });
               } else if (v.status === 'pending') {
                 var ts = 0;
                 try { ts = v.requestedAt && v.requestedAt.toMillis ? v.requestedAt.toMillis() : 0; } catch (e) {}
                 pendingList.push({ key: key, docId: d.id, heading: v.heading || '', ts: ts });
               }
             });
-            // Adoption runs FIRST, so the completion check below
+            // Cross-device cancels clear FIRST (batch -38), so a
+            // record whose document was cancelled elsewhere is
+            // gone before adoption/completion look at the set.
+            if (window.__clearFsCancelledRequests) window.__clearFsCancelledRequests(cancelledList);
+            // Adoption runs next, so the completion check below
             // sees the full request set (an adopted request whose
             // example already exists clears through the usual
             // path, marking its document "done").
