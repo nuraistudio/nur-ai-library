@@ -3940,13 +3940,11 @@ function initFirebase() {
       };
       signInBtn.addEventListener('click', function () {
         var provider = new authMod.GoogleAuthProvider();
-        // Always show Google's account chooser (fix, 2026-12-01):
-        // without this, sign-in silently reuses whichever account
-        // the browser/phone is already on, and the user cannot
-        // tell or choose which email is signing in — on mobile
-        // (redirect flow) there was no account step at all. The
+        // No account chooser (user's decision, 2026-12-02): sign-in
+        // uses the browser/phone's default Google account
+        // automatically, with no selection step — simpler. The
+        // signed-in email still shows in the menu afterwards. The
         // same provider object feeds both popup and redirect.
-        provider.setCustomParameters({ prompt: 'select_account' });
         authMod.signInWithPopup(auth, provider)
           .catch(function (e) {
             // হোম-স্ক্রিন (standalone) মোডে পপআপ ব্লক হয় — তখন পুরো
