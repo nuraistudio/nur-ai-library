@@ -566,7 +566,7 @@
       }
       .card {
         background: var(--panel);
-        border: 0;
+        border: 0.5px solid var(--border);
         border-radius: 12px;
         overflow: hidden;
         box-shadow: var(--shadow);
@@ -717,7 +717,7 @@
       .col { background: var(--bg-soft); border-radius: 12px; padding: 12px; }
       .col h4 { margin: 0 0 10px; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
       .col .mini {
-        background: var(--panel); border: 0; border-radius: 10px;
+        background: var(--panel); border: 0.5px solid var(--border); border-radius: 10px;
         padding: 10px 12px; margin-bottom: 10px; width: 100%; text-align: left;
         box-shadow: var(--shadow); display: block;
       }
@@ -1702,7 +1702,7 @@ button, button * { font-family: var(--font-button); }
 :root {
   --mi-box-bg: #fcfcfa; --mi-box-bd: transparent;
   --mi-box-open-bd: transparent;
-  --mi-box-open-shadow: none;
+  --mi-box-open-shadow: 0 10px 24px rgba(0,0,0,.08);
   --mi-box-open-head: #17171d;
   --mi-chev-bg: #26262e; --mi-chev-fg: #ffffff;
 }
@@ -1710,7 +1710,7 @@ button, button * { font-family: var(--font-button); }
   :root {
     --mi-box-bg: #2e2e30; --mi-box-bd: transparent;
     --mi-box-open-bd: transparent;
-    --mi-box-open-shadow: none;
+    --mi-box-open-shadow: 0 10px 24px rgba(0,0,0,.35);
     --mi-box-open-head: #ffffff;
     --mi-chev-bg: #e9e9e7; --mi-chev-fg: #0a0a0c;
   }
@@ -1718,14 +1718,14 @@ button, button * { font-family: var(--font-button); }
 :root[data-theme="dark"] {
   --mi-box-bg: #2e2e30; --mi-box-bd: transparent;
   --mi-box-open-bd: transparent;
-  --mi-box-open-shadow: none;
+  --mi-box-open-shadow: 0 10px 24px rgba(0,0,0,.35);
   --mi-box-open-head: #ffffff;
   --mi-chev-bg: #e9e9e7; --mi-chev-fg: #0a0a0c;
 }
 :root[data-theme="light"] {
   --mi-box-bg: #fcfcfa; --mi-box-bd: transparent;
   --mi-box-open-bd: transparent;
-  --mi-box-open-shadow: none;
+  --mi-box-open-shadow: 0 10px 24px rgba(0,0,0,.08);
   --mi-box-open-head: #17171d;
   --mi-chev-bg: #26262e; --mi-chev-fg: #ffffff;
 }
@@ -2448,7 +2448,7 @@ button, button * { font-family: var(--font-button); }
    আগের মতো। সিলেক্টেড সেগমেন্ট/স্ট্যাটাস/চিপের নিজের রঙ
    আগের মতোই থাকে; এখানে শুধু অনির্বাচিত সারফেসগুলো বদলায়। */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) { background: #0a0a0c; }
+  :root:not([data-theme="light"]) #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) { background: #252527; }
   :root:not([data-theme="light"]) #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .seg { background: #17171a; border-color: #2e2e33; }
   :root:not([data-theme="light"]) #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .seg button { color: #b9b9b4; }
   :root:not([data-theme="light"]) #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .seg button + button { border-left-color: #2e2e33; }
@@ -2459,7 +2459,7 @@ button, button * { font-family: var(--font-button); }
   :root:not([data-theme="light"]) #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .src-summary,
   :root:not([data-theme="light"]) #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .src-card { background: #17171a; }
 }
-:root[data-theme="dark"] #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) { background: #0a0a0c; }
+:root[data-theme="dark"] #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) { background: #252527; }
 :root[data-theme="dark"] #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .seg { background: #17171a; border-color: #2e2e33; }
 :root[data-theme="dark"] #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .seg button { color: #b9b9b4; }
 :root[data-theme="dark"] #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .seg button + button { border-left-color: #2e2e33; }
