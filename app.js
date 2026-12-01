@@ -3231,8 +3231,8 @@ function updateLiveCount() {
   var seen = {};
   Array.prototype.forEach.call(document.querySelectorAll("#masterOverlay .upd-item.upd-done"), function (b) {
     var cid = b.getAttribute("data-card-id");
-    if (cid) seen[cid] = 1;
-)};
+    if (cid) seen[cid] =1;
+  });
 el.textContent = bnNum(Object.keys(seen).length);
 }
       // A request was just made (toggleExample): its entry
