@@ -1921,14 +1921,16 @@ button, button * { font-family: var(--font-button); }
 }
 
 /* ---------- Built-example creation time (2026-12-01) ----------
-   Small green "তৈরি · তারিখ · সময়" in the caption line, the
-   same form as the উদাহরণ tab's completed entries. */
-.example-time {
+   Small green "তৈরির সময় · তারিখ · সময়" on its own line BELOW
+   the example image, left-aligned — the same form as the
+   উদাহরণ tab's completed entries. */
+.example-time-line {
   font-family: var(--font-small);
   font-size: 12.5px;
   line-height: 1.45;
   color: var(--check, #1e7a34);
-  white-space: nowrap;
+  text-align: left;
+  margin: 6px 0 0;
 }
 
 /* ---------- Prompt row fit (user, 2026-12-01): the three buttons stay

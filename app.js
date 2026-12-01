@@ -1741,21 +1741,22 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // still running).
       var EXAMPLE_LOAD_SECONDS = 3;
       function showBuiltExample(slot, built, onReady) {
-        // Creation line (user's rule, 2026-12-01): when the
-        // example's fulfilment time is recorded (built.ts), the
-        // caption also carries "তৈরির সময় · তারিখ · সময়" in small
-        // green text — the same form as the উদাহরণ tab's done
-        // entries. Examples with no recorded time show none.
-        var timeHTML = built.ts ? '<span class="example-time">তৈরির সময় · ' + esc(bnDateTime(built.ts)) + "</span>" : "";
+        // Creation time (user's flow, 2026-12-01): caption line
+        // first, then the image, then — BELOW the image, on the
+        // left — "তৈরির সময় · তারিখ · সময়" in small green text
+        // when the fulfilment time is recorded (built.ts). The
+        // same form as the উদাহরণ tab's done entries. Examples
+        // with no recorded time show no time line.
+        var timeLine = built.ts ? '<p class="example-time-line">তৈরির সময় · ' + esc(bnDateTime(built.ts)) + "</p>" : "";
         if (built.video || built.type === "video") {
-          slot.innerHTML = '<p class="example-cap"><span>উদাহরণ — এই ধাপের প্রম্পট দিয়ে বানানো</span>' + timeHTML + '</p>' +
-            '<video controls preload="metadata" src="' + built.video + '" aria-label="' + esc(built.alt || "") + '"></video>';
+          slot.innerHTML = '<p class="example-cap"><span>উদাহরণ — এই ধাপের প্রম্পট দিয়ে বানানো</span></p>' +
+            '<video controls preload="metadata" src="' + built.video + '" aria-label="' + esc(built.alt || "") + '"></video>' + timeLine;
           slot.hidden = false;
           if (onReady) onReady();
           return;
         }
         if (slot._loadTimer) { clearInterval(slot._loadTimer); slot._loadTimer = null; }
-        slot.innerHTML = '<p class="example-cap"><span>উদাহরণ — এই ধাপের প্রম্পট দিয়ে বানানো</span>' + timeHTML + '<span class="example-load" hidden></span></p>';
+        slot.innerHTML = '<p class="example-cap"><span>উদাহরণ — এই ধাপের প্রম্পট দিয়ে বানানো</span><span class="example-load" hidden></span></p>';
         var loadEl = slot.querySelector(".example-load");
         var img = document.createElement("img");
         img.alt = built.alt;
@@ -1771,6 +1772,12 @@ var BN = "০১২৩৪৫৬৭৮৯";
         img.addEventListener("load", finishLoad);
         img.addEventListener("error", finishLoad);
         slot.appendChild(img);
+        if (built.ts) {
+          var tp = document.createElement("p");
+          tp.className = "example-time-line";
+          tp.textContent = "তৈরির সময় · " + bnDateTime(built.ts);
+          slot.appendChild(tp);
+        }
         slot.hidden = false;
         img.src = built.img;
         if (img.complete && img.naturalWidth > 0) { finishLoad(); return; }
