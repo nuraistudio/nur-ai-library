@@ -1337,13 +1337,12 @@
   padding-right: 14px;
   padding-bottom: 9px;
 }
-/* Batch -39 (user's rule, 2026-12-02): in the LIGHT theme
-   these step divider lines are pure white (#ffffff). Only
-   the COLOUR changes — the 1px width and the full-width
-   span stay exactly as they are; the dark theme keeps
-   var(--border) untouched. */
-:root[data-theme="light"] .step-sec.prompt-divided { border-top-color: #ffffff; }
-:root[data-theme="light"] .prompt-tools.prompt-divided { border-bottom-color: #ffffff; }
+/* Batch -41 (user reversed batch -39, 2026-12-02): the pure
+   white (#ffffff) light-theme divider colour is REVERTED —
+   the white lines did not read/float properly on the light
+   background. Light-theme dividers use the base rules'
+   var(--border) again, exactly as before batch -39; the dark
+   theme was never changed. */
 /* Plain box: the heading + buttons row (.prompt-head) sits in
    the sheet directly above the prompt box and spans the same
    full width, so its bracketing lines already meet the box's
@@ -1506,13 +1505,31 @@
 .confirm-row { display: flex; gap: 8px; }
 .confirm-btn { flex: 1 1 0; border: 1px solid var(--border); background: var(--bg-soft); color: var(--text); border-radius: 10px; padding: 10px 0; font-family: var(--font-button); font-size: 15px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .confirm-btn.confirm-yes { background: #c2434e; border-color: #c2434e; color: #ffffff; }
+/* Smooth open/close for the হ্যাঁ/না dialog (batch -41): the
+   backdrop fades and the box rises/settles instead of the
+   old instant pop; .confirm-closing is added by
+   hideCardConfirm for the fade-out. */
+.confirm-overlay:not([hidden]) { animation: confirmFadeIn .16s ease-out; }
+.confirm-overlay:not([hidden]) .confirm-box { animation: confirmBoxIn .18s ease-out; }
+.confirm-overlay.confirm-closing { opacity: 0; transition: opacity .15s ease; }
+.confirm-overlay.confirm-closing .confirm-box { opacity: 0; transform: translateY(6px) scale(.98); transition: opacity .15s ease, transform .15s ease; }
+@keyframes confirmFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes confirmBoxIn { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
 .example-lightbox-box { position: relative; max-width: 100%; }
 .example-lightbox-box > img { display: block; max-width: 100%; max-height: calc(100vh - 36px); max-height: calc(100dvh - 36px); width: auto; height: auto; border-radius: 10px; transform-origin: center center; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .example-lightbox-close { position: absolute; top: 8px; left: 8px; z-index: 6; width: 38px; height: 38px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .25); box-shadow: none; color: #fff; font-size: 20px; line-height: 1; display: flex; align-items: center; justify-content: center; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .example-slot img.example-zoomable { cursor: zoom-in; }
 .example-menu-wrap { position: absolute; top: 8px; right: 8px; z-index: 6; }
+/* Batch -41 (user's rule, 2026-12-02): ONE shared size for
+   every round glossy overlay button — the card's ⋮ (this
+   class, also used inside the sheet thumbnail), the built
+   example's ⋮ (same class), the lightbox ⋮ (same class),
+   the lightbox × (.example-lightbox-close) and the sheet's
+   ★ (#sheetThumb > .fav): all 38×38px, padding 0. Keep them
+   uniform at 38px. */
 .example-menu-btn { width: 38px; height: 38px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .25); box-shadow: none; color: #fff; display: flex; align-items: center; justify-content: center; padding: 0; margin: 0; cursor: pointer; line-height: 0; -webkit-tap-highlight-color: transparent; }
-.example-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 80; min-width: 138px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); padding: 4px; display: flex; flex-direction: column; }
+.example-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 80; min-width: 138px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); padding: 4px; display: flex; flex-direction: column; opacity: 0; visibility: hidden; transform: translateY(-3px) scale(.96); transform-origin: top right; pointer-events: none; transition: opacity .16s ease, transform .16s ease, visibility 0s linear .16s; }
+.example-menu.menu-open { opacity: 1; visibility: visible; transform: translateY(0) scale(1); pointer-events: auto; transition: opacity .16s ease, transform .16s ease, visibility 0s; }
 .example-menu[hidden] { display: none; }
 .example-menu button { background: none; border: 0; padding: 8px 10px; margin: 0; text-align: left; cursor: pointer; font-family: var(--font-small); font-size: 13.5px; font-weight: 500; color: var(--text); border-radius: 6px; white-space: nowrap; }
 .example-menu button:hover { background: var(--bg-hover); }

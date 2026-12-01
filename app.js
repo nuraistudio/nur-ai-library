@@ -1021,11 +1021,27 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // One shared overlay, rebuilt once; it rides the same
       // counter-based scroll lock as the sheet beneath it.
       var cardConfirmEl = null;
+      var cardConfirmTimer = null;
       function hideCardConfirm() {
-        if (!cardConfirmEl || cardConfirmEl.hidden) return;
-        cardConfirmEl.hidden = true;
-        cardConfirmEl._item = null;
-        unlockScroll();
+        if (!cardConfirmEl || cardConfirmEl.hidden || cardConfirmEl._closing) return;
+        // Smooth close (batch -41): the dialog used to vanish
+        // the instant না / হ্যাঁ / the backdrop was tapped. Now
+        // it fades and settles out first (.confirm-closing in
+        // styles.css); `hidden` and the scroll-lock release
+        // land when the fade finishes. The হ্যাঁ handler has
+        // already captured the item by then, so the delete
+        // itself is not delayed.
+        cardConfirmEl._closing = true;
+        cardConfirmEl.classList.add("confirm-closing");
+        cardConfirmTimer = setTimeout(function () {
+          cardConfirmTimer = null;
+          if (!cardConfirmEl) return;
+          cardConfirmEl._closing = false;
+          cardConfirmEl.classList.remove("confirm-closing");
+          cardConfirmEl.hidden = true;
+          cardConfirmEl._item = null;
+          unlockScroll();
+        }, 160);
       }
       function askDeleteCard(it) {
         if (!cardConfirmEl) {
@@ -1049,10 +1065,19 @@ var BN = "০১২৩৪৫৬৭৮৯";
             if (it2) deleteCardCompletely(it2);
           });
         }
+        // Reopening while a smooth close is still in flight
+        // (batch -41): cancel the pending hide — its scroll
+        // lock was never released, so it must not be taken
+        // twice.
+        var wasHidden = cardConfirmEl.hidden;
+        var wasClosing = !!cardConfirmEl._closing;
+        if (cardConfirmTimer) { clearTimeout(cardConfirmTimer); cardConfirmTimer = null; }
+        cardConfirmEl._closing = false;
+        cardConfirmEl.classList.remove("confirm-closing");
         cardConfirmEl._item = it;
         cardConfirmEl.querySelector(".confirm-sub").textContent = "«" + it.title + "» — ডিলিট করলে কার্ডটা হোম, বোর্ড — সব জায়গা থেকে মুছে যাবে।";
         cardConfirmEl.hidden = false;
-        lockScroll();
+        if (wasHidden || !wasClosing) lockScroll();
       }
       // The thumbnail area carries the ★ favourite button
       // overlaid at its top-LEFT corner and the ⋮ card menu at
@@ -1085,7 +1110,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
           wireExampleMenuDoc();
           var wrap = menuBtn.closest ? menuBtn.closest(".example-menu-wrap") : null;
           var menu = wrap ? wrap.querySelector(".example-menu") : null;
-          if (menu) { var willOpen = menu.hidden; closeExampleMenus(); menu.hidden = !willOpen; }
+          if (menu) toggleExampleMenu(menu);
           return;
         }
         var actBtn = e.target && e.target.closest ? e.target.closest("[data-card-act]") : null;
@@ -1923,14 +1948,32 @@ var BN = "০১২৩৪৫৬৭৮৯";
         var k = cardId + "|" + b.match;
         var v = undoneBuilt[k];
         if (!v) return false;
-        if (typeof v !== "number" || v === 1) return true;
-        if (b.ts && +b.ts !== v) {
+        // Batch -41: a mark may be an object { ts, at } — ts is
+        // the deleted version's placement moment, at the moment
+        // of the delete itself. Older marks are the bare ts
+        // number, or 1 when no version was recorded; both keep
+        // their meaning here.
+        var mts = (v && typeof v === "object") ? (+v.ts || 1) : v;
+        if (typeof mts !== "number" || mts === 1) return true;
+        if (b.ts && +b.ts !== mts) {
           delete undoneBuilt[k];
           saveStore("library-example-undone-v1", undoneBuilt);
           syncUndoneToState(cardId);
           return false;
         }
         return true;
+      }
+      // Batch -41: the newest moment an undone mark can prove —
+      // the delete moment when it was recorded, else the deleted
+      // version's placement moment; 0 when the mark carries no
+      // timing at all (the version-less value 1). The adoption
+      // guard (builtUndoneForKey) compares a pending document's
+      // own moment against this to tell a stale document from a
+      // deliberate re-request made after the delete.
+      function undoneMarkRef(v) {
+        if (!v) return 0;
+        if (typeof v === "object") return Math.max(+v.ts || 0, +v.at || 0);
+        return (typeof v === "number" && v !== 1) ? v : 0;
       }
       // Background preload (user's request, 2026-11-30): the
       // moment a card's detail view opens, that card's BUILT
@@ -1996,8 +2039,50 @@ var BN = "০১২৩৪৫৬৭৮৯";
           '<button type="button" data-act="delete" class="example-menu-del">ডিলিট</button>' +
           '</span></span>';
       }
-      function closeExampleMenus() {
-        Array.prototype.forEach.call(document.querySelectorAll(".example-menu"), function (m) { m.hidden = true; });
+      // Smooth open/close (batch -41, user's report, 2026-12-02):
+      // the ⋮ menus used to flip the `hidden` attribute with no
+      // transition at all, so they popped in and out with a
+      // jolt. Now opening clears `hidden` and, after a reflow,
+      // adds .menu-open so the CSS transition (fade + slight
+      // scale/rise, styles.css) runs; closing removes the class
+      // and only sets `hidden` once the fade-out has finished.
+      // A menu mid-fade-out counts as closed for the toggle
+      // handlers (its _menuClosing flag), and reopening it
+      // cancels the pending hide. All existing callers keep
+      // working: closeExampleMenus() with no argument still
+      // closes every menu, just smoothly now.
+      var EXAMPLE_MENU_CLOSE_MS = 170;
+      function showExampleMenu(menu) {
+        if (!menu) return;
+        if (menu._menuCloseTimer) { clearTimeout(menu._menuCloseTimer); menu._menuCloseTimer = null; }
+        menu._menuClosing = false;
+        if (!menu.hidden && menu.classList.contains("menu-open")) return;
+        menu.hidden = false;
+        void menu.offsetWidth;
+        menu.classList.add("menu-open");
+      }
+      function hideExampleMenu(menu) {
+        if (!menu || menu.hidden) return;
+        menu.classList.remove("menu-open");
+        if (menu._menuCloseTimer) clearTimeout(menu._menuCloseTimer);
+        menu._menuClosing = true;
+        menu._menuCloseTimer = setTimeout(function () {
+          menu._menuCloseTimer = null;
+          menu._menuClosing = false;
+          menu.hidden = true;
+        }, EXAMPLE_MENU_CLOSE_MS);
+      }
+      function closeExampleMenus(except) {
+        Array.prototype.forEach.call(document.querySelectorAll(".example-menu"), function (m) {
+          if (m !== except) hideExampleMenu(m);
+        });
+      }
+      function toggleExampleMenu(menu) {
+        if (!menu) return;
+        var isOpen = !menu.hidden && !menu._menuClosing;
+        closeExampleMenus(menu);
+        if (isOpen) hideExampleMenu(menu);
+        else showExampleMenu(menu);
       }
       var exampleMenuDocWired = false;
       function wireExampleMenuDoc() {
@@ -2062,9 +2147,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         var menu = wrap.querySelector(".example-menu");
         btn.addEventListener("click", function (ev) {
           ev.stopPropagation();
-          var willOpen = menu.hidden;
-          closeExampleMenus();
-          menu.hidden = !willOpen;
+          toggleExampleMenu(menu);
         });
         Array.prototype.forEach.call(menu.querySelectorAll("button[data-act]"), function (b) {
           b.addEventListener("click", function (ev) {
@@ -2393,10 +2476,21 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // Called from every place undoneBuilt changes.
       function syncUndoneToState(cardId) {
         var prefix = String(cardId) + "|";
-        var matches = Object.keys(undoneBuilt).filter(function (k) {
+        var entries = Object.keys(undoneBuilt).filter(function (k) {
           return k.indexOf(prefix) === 0;
-        }).map(function (k) { return k.slice(prefix.length); });
-        persistState(cardId, { undoneExamples: matches });
+        }).map(function (k) {
+          var v = undoneBuilt[k];
+          // Batch -41: each entry carries the deleted version's
+          // ts AND the delete moment, not just the match string —
+          // the receiving device's mark then stays version-aware
+          // (batch -40) and its adoption guard can tell a stale
+          // pending document from a deliberate re-request.
+          // Legacy string entries already stored in userState
+          // are still understood on read (__applyUndoneExamples).
+          if (v && typeof v === "object") return { m: k.slice(prefix.length), ts: +v.ts || 1, at: +v.at || 0 };
+          return { m: k.slice(prefix.length), ts: (typeof v === "number" ? v : 1), at: 0 };
+        });
+        persistState(cardId, { undoneExamples: entries });
       }
       // ---------- Example requests → Firestore (user's rule,
       // 2026-11-30): besides the local store + userState mirror
@@ -2478,7 +2572,19 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // (deleted) on this device (batch -38) — such a step must
       // not (re)gain a pending countdown from a stale pending
       // document adopted from another device.
-      function builtUndoneForKey(key) {
+      // Batch -41 (user's live report, 2026-12-02): batch -38's
+      // guard also blocked a LEGITIMATE re-request — the user
+      // deleted a step's example on the phone, pressed উদাহরণ
+      // again (a brand-new pending document, created AFTER the
+      // delete), and the desktop refused to adopt it because
+      // the synced undone mark made the step "undone" there.
+      // The guard now takes the document's own moment (reqTs):
+      // a document created after BOTH the deleted version's
+      // placement and the delete itself is a deliberate
+      // re-request and is NOT blocked; only a document from
+      // before that moment is the stale one batch -38 meant to
+      // stop. No document moment keeps the old block behaviour.
+      function builtUndoneForKey(key, reqTs) {
         var parts = String(key).split(":");
         var cid = parts[0], pk = parts.slice(1).join(":");
         if (pk === "box") return false;
@@ -2494,7 +2600,17 @@ var BN = "০১২৩৪৫৬৭৮৯";
           found = true;
           if (!builtIsUndone(cid, list[i])) return false;
         }
-        return found;
+        if (!found) return false;
+        if (reqTs && isFinite(reqTs) && reqTs > 0) {
+          var provablyNew = true;
+          for (var j = 0; j < list.length; j++) {
+            if (heading.indexOf(list[j].match) === -1) continue;
+            var ref = Math.max(undoneMarkRef(undoneBuilt[cid + "|" + list[j].match]), +list[j].ts || 0);
+            if (!ref || !(reqTs > ref)) { provablyNew = false; break; }
+          }
+          if (provablyNew) return false;
+        }
+        return true;
       }
       // Batch -40 (2026-12-02): fsDoneRequests maps a request
       // key to the NEWEST requestedAt (millis) among its
@@ -2609,20 +2725,34 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // or the read failed: this simply never runs and the
       // local behaviour is exactly as before.
       window.__adoptFsPendingRequests = function (list) {
-        var changedReq = false, changedDocs = false, seen = {};
+        var changedReq = false, changedDocs = false;
         var touchedCards = {};
+        // Batch -41: several pending documents can exist for
+        // one key — a stale one from before a delete plus the
+        // deliberate re-request made after it. Only the NEWEST
+        // document per key is considered below; letting
+        // snapshot order decide could pick the stale one and
+        // block (or adopt) the wrong document.
+        var byKey = {};
         (list || []).forEach(function (p) {
-          if (!p || !p.key || !p.docId || seen[p.key]) return;
-          seen[p.key] = true;
+          if (!p || !p.key || !p.docId) return;
+          var cur = byKey[p.key];
+          if (!cur || (+p.ts || 0) >= (+cur.ts || 0)) byKey[p.key] = p;
+        });
+        Object.keys(byKey).forEach(function (key) {
+          var p = byKey[key];
           // Batch -38: a step whose built example was DELETED
-          // on this device never adopts a pending document —
-          // its countdown must not resurrect here for an
-          // example this device deliberately removed. The
-          // document itself is left alone (the requesting
+          // on this device never adopts a STALE pending
+          // document — its countdown must not resurrect here
+          // for an example this device deliberately removed.
+          // The document itself is left alone (the requesting
           // device's own flow resolves it), and no document id
           // is registered, so a later deliberate press here is
-          // free to act on its own.
-          if (!exampleRequests[p.key] && builtUndoneForKey(p.key)) return;
+          // free to act on its own. Batch -41: a document
+          // created after the delete is a deliberate re-request
+          // and DOES adopt (builtUndoneForKey with the
+          // document's own moment decides which is which).
+          if (!exampleRequests[p.key] && builtUndoneForKey(p.key, p.ts)) return;
           // Batch -39: a request for a card DELETED on this
           // device is never adopted either — the card is gone,
           // its countdown must not appear, and the deleting
@@ -2700,10 +2830,40 @@ var BN = "০১২৩৪৫৬৭৮৯";
         var changed = false;
         var fresh = [];
         Object.keys(map || {}).forEach(function (cid) {
-          (map[cid] || []).forEach(function (m) {
+          (map[cid] || []).forEach(function (e) {
+            if (!e) return;
+            // Batch -41: entries arrive either as legacy plain
+            // match strings or as { m, ts, at } objects (batch
+            // -41's syncUndoneToState). A string names only the
+            // match — bind it to the version baked into this
+            // build (identical on every device), so the mark
+            // stays version-aware instead of the old value 1,
+            // which blocked every future version on this device
+            // and every later re-request's adoption.
+            var m = "", ets = 0, eat = 0;
+            if (typeof e === "string") {
+              m = e;
+              var bl = BUILT_STEP_EXAMPLES[cid];
+              if (bl) (Array.isArray(bl) ? bl : [bl]).forEach(function (b) { if (b && b.match === m && b.ts) ets = +b.ts; });
+            } else {
+              m = e.m || ""; ets = +e.ts || 0; eat = +e.at || 0;
+            }
             if (!m) return;
             var k = cid + "|" + m;
-            if (!undoneBuilt[k]) { undoneBuilt[k] = 1; changed = true; fresh.push({ cardId: +cid, match: m }); }
+            var cur = undoneBuilt[k];
+            if (!cur) {
+              undoneBuilt[k] = (ets || eat) ? { ts: ets || 1, at: eat } : 1;
+              changed = true;
+              fresh.push({ cardId: +cid, match: m });
+            } else if (typeof cur !== "object" && eat) {
+              // A local legacy mark gains the delete moment
+              // another device recorded — the adoption guard
+              // needs it to tell stale documents from
+              // re-requests. The mark's own version (when it
+              // carries one) is kept.
+              undoneBuilt[k] = { ts: (typeof cur === "number" && cur !== 1) ? cur : (ets || 1), at: eat };
+              changed = true;
+            }
           });
         });
         if (!changed) return;
@@ -3212,8 +3372,11 @@ var BN = "০১২৩৪৫৬৭৮৯";
           (Array.isArray(blist) ? blist : [blist]).forEach(function (b) {
             // Batch -40: the mark records WHICH version was
             // deleted (its ts), so a newer placement by Mini
-            // replaces it instead of staying hidden.
-            if (b && heading.indexOf(b.match) !== -1) undoneBuilt[cardId + "|" + b.match] = b.ts || 1;
+            // replaces it instead of staying hidden. Batch -41:
+            // the delete moment (at) rides along — the adoption
+            // guard uses it to recognise a deliberate re-request
+            // made after this delete.
+            if (b && heading.indexOf(b.match) !== -1) undoneBuilt[cardId + "|" + b.match] = { ts: b.ts || 1, at: Date.now() };
           });
           saveStore("library-example-undone-v1", undoneBuilt);
           syncUndoneToState(cardId);
@@ -3272,7 +3435,9 @@ var BN = "০১২৩৪৫৬৭৮৯";
           if (matches.length) {
             // Batch -40: record the deleted version's ts (see
             // deleteUpdateEntry) — a newer placement replaces it.
-            matches.forEach(function (m) { undoneBuilt[cardId + "|" + m] = matchTs[m] || 1; });
+            // Batch -41: the delete moment (at) rides along too.
+            var delAt = Date.now();
+            matches.forEach(function (m) { undoneBuilt[cardId + "|" + m] = { ts: matchTs[m] || 1, at: delAt }; });
             saveStore("library-example-undone-v1", undoneBuilt);
             syncUndoneToState(cardId);
           }
@@ -3727,8 +3892,42 @@ var BN = "০১২৩৪৫৬৭৮৯";
                 sib = sib.nextElementSibling;
               }
             }
-            if (!finAfter && contentAfter) lastTools.classList.add("prompt-divided");
+            // Batch -41 (user's rule, 2026-12-02): NO divider
+            // line directly before a solid-colour band — the
+            // মূল শিক্ষা band (.steps-lesson), the roadmap
+            // band, a করণীয়/সতর্কতা box (.step-act) or the
+            // final band. The band's own background is what
+            // separates it; a line at its edge only dirties it.
+            // (This is the stray line that survived under the
+            // last prompt of "নিজের কাজের টুল এখন নিজেই বানান —
+            // ৮টি প্রম্পট", whose lesson band follows the last
+            // step as a sibling.) The first real content element
+            // after the buttons row decides: inside a band → no
+            // line; anything else → the line stays.
+            var bandAfter = false;
+            var allEls = sp.querySelectorAll("*");
+            var pastTools = false;
+            for (var ai = 0; ai < allEls.length; ai++) {
+              var ael = allEls[ai];
+              if (ael === lastTools) { pastTools = true; continue; }
+              if (!pastTools || lastTools.contains(ael)) continue;
+              if ((ael.textContent || "").trim() || ael.tagName === "IMG" || ael.tagName === "VIDEO" || ael.querySelector("img, video")) {
+                bandAfter = !!(ael.closest && ael.closest(".steps-lesson, .steps-final, .roadmap, .step-act"));
+                break;
+              }
+            }
+            if (!finAfter && !bandAfter && contentAfter) lastTools.classList.add("prompt-divided");
           }
+          // Batch -41, the mirror case: a step section whose
+          // previous content sibling IS a solid band loses its
+          // top line too — the line would sit on the band's own
+          // bottom edge. Lines live only between blocks on the
+          // plain background.
+          Array.prototype.forEach.call(sp.querySelectorAll(".step-sec.prompt-divided"), function (secEl) {
+            var prev = secEl.previousElementSibling;
+            while (prev && !(prev.textContent || "").trim() && !prev.querySelector("img, video")) prev = prev.previousElementSibling;
+            if (prev && prev.matches && prev.matches(".steps-lesson, .steps-final, .roadmap, .step-act")) secEl.classList.remove("prompt-divided");
+          });
         } else {
           // Plain prompt/instruction box: tools sit beside the box label.
           boxTools.hidden = false;
