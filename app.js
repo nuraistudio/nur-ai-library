@@ -538,7 +538,104 @@ var BN = "০১২৩৪৫৬৭৮৯";
         persistState(id, { favourite: !!on });
       }
       function favTotal() {
-        return ITEMS.filter(function (it) { return favs[it.id]; }).length;
+        return ITEMS.filter(function (it) { return favs[it.id] && !deletedCards[it.id]; }).length;
+      }
+
+      // Deleted cards (batch -39, 2026-12-02): the ⋮ menu inside
+      // a card can delete the WHOLE card. The card data itself
+      // (cards-data.js) is never touched — the delete is a
+      // hide-override kept in this device's localStorage
+      // (library-deleted-cards-v1) and mirrored into the card's
+      // Firestore userState document as `deletedCard: true`
+      // through persistState (the undoneExamples pattern of
+      // batch -38), so with the owner signed in the card
+      // vanishes on every device, and syncItemsFromState folds
+      // the flag back in through __applyDeletedCards below.
+      // Signed out, the delete is local-only, exactly like the
+      // other overrides. Because the data stays, a mistaken
+      // delete can be brought back later by clearing the flag.
+      var deletedCards = loadStore("library-deleted-cards-v1");
+      function isCardDeleted(id) { return !!deletedCards[id]; }
+      function setCardDeleted(id, on) {
+        if (on) { deletedCards[id] = true; } else { delete deletedCards[id]; }
+        saveStore("library-deleted-cards-v1", deletedCards);
+        persistState(id, { deletedCard: !!on });
+      }
+      // Everything that pointed at a card goes with it (batch
+      // -39 follow-up): its লাইভ উদাহরণ entries — dynamic AND
+      // hand-written, pending AND completed — and its pending
+      // example requests, whose Firestore documents are marked
+      // "cancelled" so the auto-check cron never builds an
+      // example for a dead card. A Firestore sweep catches
+      // pending documents this device never adopted (requested
+      // on another device): any still-"pending" document for
+      // the card is cancelled too.
+      function sweepDeletedStaticUpdItems(id) {
+        Array.prototype.forEach.call(document.querySelectorAll("#masterOverlay .upd-item:not(.dyn)"), function (el) {
+          if (el.getAttribute("data-card-id") !== String(id)) return;
+          var w = el.closest ? el.closest(".upd-swipe") : null;
+          if (w) w.remove(); else el.remove();
+        });
+      }
+      function purgeCardTraces(id) {
+        var before = updEntries.length;
+        updEntries = updEntries.filter(function (e) {
+          return e.cardId !== id && String(e.key || "").split(":")[0] !== String(id);
+        });
+        if (updEntries.length !== before) { saveUpdEntries(); renderUpdateEntries(); }
+        sweepDeletedStaticUpdItems(id);
+        var hadReq = false;
+        Object.keys(exampleRequests).forEach(function (key) {
+          if (String(key).split(":")[0] !== String(id)) return;
+          delete exampleRequests[key];
+          hadReq = true;
+          setExampleRequestDocStatus(key, "cancelled");
+          if (exampleShown[key]) delete exampleShown[key];
+        });
+        if (hadReq) {
+          saveStore("library-example-requests-v1", exampleRequests);
+          saveStore("library-example-shown-v1", exampleShown);
+          syncExampleRequestToState(id + ":sync");
+        }
+        if (fb && fb.isOwner && fb.fns && fb.fns.getDocs) {
+          var f = fb.fns;
+          f.getDocs(f.collection(fb.db, "exampleRequests")).then(function (snap) {
+            snap.forEach(function (d) {
+              var v = d.data() || {};
+              if (String(v.cardId) === String(id) && v.status === "pending") {
+                f.updateDoc(f.doc(fb.db, "exampleRequests", d.id), { status: "cancelled" }).catch(function () {});
+              }
+            });
+          }).catch(function () {});
+        }
+      }
+      // Read-back merge for card deletes (batch -39):
+      // syncItemsFromState hands over the ids whose userState
+      // carries `deletedCard: true`. UNION, like undoneExamples
+      // — a delete made on any device applies here, and a stale
+      // cloud copy never un-deletes a card deleted here. Newly
+      // applied deletes purge the card's traces on this device
+      // too (purgeCardTraces) and the lists re-render.
+      window.__applyDeletedCards = function (ids) {
+        var changed = false;
+        (ids || []).forEach(function (id) {
+          if (id == null || deletedCards[id]) return;
+          deletedCards[id] = true;
+          changed = true;
+          purgeCardTraces(+id);
+        });
+        if (!changed) return;
+        saveStore("library-deleted-cards-v1", deletedCards);
+        buildChips();
+        render();
+      };
+      function deleteCardCompletely(it) {
+        setCardDeleted(it.id, true);
+        purgeCardTraces(it.id);
+        buildChips();
+        render();
+        closeSheet();
+        showToast("কার্ড ডিলিট করা হয়েছে");
       }
 
       // User-written examples: the owner's own example lives in
@@ -676,10 +773,10 @@ var BN = "০১২৩৪৫৬৭৮৯";
 
       function buildChips() {
         var counts = {};
-        ITEMS.forEach(function (it) { counts[it.cat] = (counts[it.cat] || 0) + 1; });
+        ITEMS.forEach(function (it) { if (!deletedCards[it.id]) counts[it.cat] = (counts[it.cat] || 0) + 1; });
         var cats = ["সব"].concat(CAT_ORDER);
         chipsEl.innerHTML = cats.map(function (c) {
-          var n = c === "সব" ? ITEMS.length : (counts[c] || 0);
+          var n = c === "সব" ? ITEMS.filter(function (it) { return !deletedCards[it.id]; }).length : (counts[c] || 0);
           var pressed = state.cat === c ? "true" : "false";
           return '<button type="button" class="chip" data-cat="' + esc(c) + '" aria-pressed="' + pressed + '">' +
                  esc(c) + '<span class="n">' + bnNum(n) + '</span></button>';
@@ -695,6 +792,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
 
       function filtered(skipStatus) {
         var list = ITEMS.filter(function (it) {
+          if (deletedCards[it.id]) return false;
           if (state.cat !== "সব" && it.cat !== state.cat) return false;
           if (!skipStatus && state.status !== "all" && it.status !== state.status) return false;
           if (state.favOnly && !favs[it.id]) return false;
@@ -761,11 +859,13 @@ var BN = "০১২৩৪৫৬৭৮৯";
       }
 
       function cardHTML(it) {
-        var favOn = favs[it.id] ? " on" : "";
-        var favLabel = favs[it.id] ? "পছন্দ থেকে সরান" : "পছন্দে যোগ করুন";
+        // Batch -39 (user's rule, 2026-12-02): NO ★ button on
+        // the home cards any more — the favourite star lives
+        // only inside the card (detail sheet, top-left of the
+        // thumbnail). The favs store and the ★ filter are
+        // untouched; only this overlay button is gone.
         return '<article class="card" data-id="' + it.id + '" tabindex="0" role="button" aria-label="' + esc(it.title) + ' — বিস্তারিত দেখুন">' +
           '<div class="thumb">' + thumbHTML(it) +
-            '<button type="button" class="fav' + favOn + '" data-fav="' + it.id + '" aria-label="' + favLabel + '" aria-pressed="' + (favs[it.id] ? "true" : "false") + '">★</button>' +
           '</div>' +
           '<div class="body">' +
             '<h3>' + esc(it.title) + '</h3>' +
@@ -784,30 +884,10 @@ var BN = "০১২৩৪৫৬৭৮৯";
         galleryEl.innerHTML = list.map(cardHTML).join("");
         Array.prototype.forEach.call(galleryEl.querySelectorAll(".card"), function (card) {
           card.addEventListener("click", function (e) {
-            if (e.target.closest("[data-fav]")) return;
             openSheet(+card.getAttribute("data-id"));
           });
           card.addEventListener("keydown", function (e) {
             if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSheet(+card.getAttribute("data-id")); }
-          });
-        });
-        Array.prototype.forEach.call(galleryEl.querySelectorAll("[data-fav]"), function (btn) {
-          btn.addEventListener("click", function (e) {
-            e.stopPropagation();
-            var id = +btn.getAttribute("data-fav");
-            if (!canEdit()) { toastEditBlocked(); return; }
-            var on = !favs[id];
-            setFav(id, on);
-            // Update the star in place instead of re-rendering the
-            // whole grid: rebuilding every card on each toggle made
-            // the grid flicker/jolt and could shift layout. Only the
-            // glyph colour changes, instantly, with no animation.
-            // The one case that still needs a re-render is removing
-            // a card while the favourites-only filter is on.
-            if (state.favOnly && !on) { render(); return; }
-            btn.classList.toggle("on", on);
-            btn.setAttribute("aria-pressed", on ? "true" : "false");
-            btn.setAttribute("aria-label", on ? "পছন্দ থেকে সরান" : "পছন্দে যোগ করুন");
           });
         });
         applyAllFrames(galleryEl);
@@ -892,25 +972,132 @@ var BN = "০১২৩৪৫৬৭৮৯";
         var on = !!favs[it.id];
         return '<button type="button" class="fav' + (on ? " on" : "") + '" data-sheet-fav="' + it.id + '" aria-label="' + (on ? "পছন্দ থেকে সরান" : "পছন্দে যোগ করুন") + '" aria-pressed="' + (on ? "true" : "false") + '">★</button>';
       }
-      // The thumbnail area carries the ★ favourite button overlaid
-      // at its top-right corner (Muse page parity, 2026-12-01);
-      // Mini makes every card's AI thumbnail itself and installs
-      // it as the default view.
+      // The card's ⋮ menu (batch -39, user's rule, 2026-12-02):
+      // a round glossy disc in the ★ button's own style, sitting
+      // at the thumbnail's top-RIGHT corner — the corner the ★
+      // vacated when it moved to the top-left. It reuses the
+      // built-example menu's exact markup and CSS
+      // (.example-menu-wrap / .example-menu-btn / .example-menu),
+      // so it looks and behaves like the popup menu the user
+      // already knows: শেয়ার and ডিলিট, one menu open at a
+      // time, a tap anywhere outside closes it.
+      function sheetCardMenuHTML(it) {
+        return '<span class="example-menu-wrap">' +
+          '<button type="button" class="example-menu-btn" data-sheet-menu="' + it.id + '" aria-label="কার্ডের অপশন" aria-haspopup="true">' + EXAMPLE_MENU_ICON + '</button>' +
+          '<span class="example-menu" hidden>' +
+          '<button type="button" data-card-act="share">শেয়ার</button>' +
+          '<button type="button" data-card-act="delete" class="example-menu-del">ডিলিট</button>' +
+          '</span></span>';
+      }
+      // Share a card (batch -39): the card's source-post link
+      // with its title through the Web Share API; where sharing
+      // is unavailable (or fails), the link is copied with a
+      // toast — the built-example share's fallback pattern. A
+      // card with no post link shares the site link instead.
+      function copyCardLink(abs) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(abs).then(function () {
+            showToast("কার্ডের লিংক কপি হয়েছে");
+          }, function () { showToast("লিংক কপি হয়নি"); });
+        } else { showToast("লিংক কপি হয়নি"); }
+      }
+      function shareCard(it) {
+        var s = SOURCES[it.src] || {};
+        var url = it.postUrl || s.url || location.href;
+        var abs = url;
+        try { abs = new URL(url, location.href).href; } catch (e) {}
+        if (navigator.share) {
+          navigator.share({ title: it.title, text: it.title, url: abs }).catch(function (err) {
+            if (err && err.name === "AbortError") return;
+            copyCardLink(abs);
+          });
+        } else {
+          copyCardLink(abs);
+        }
+      }
+      // Delete confirmation (batch -39, user's rule): pressing
+      // ডিলিট in the card menu NEVER deletes at once — first a
+      // হ্যাঁ/না confirmation appears, and only হ্যাঁ deletes.
+      // One shared overlay, rebuilt once; it rides the same
+      // counter-based scroll lock as the sheet beneath it.
+      var cardConfirmEl = null;
+      function hideCardConfirm() {
+        if (!cardConfirmEl || cardConfirmEl.hidden) return;
+        cardConfirmEl.hidden = true;
+        cardConfirmEl._item = null;
+        unlockScroll();
+      }
+      function askDeleteCard(it) {
+        if (!cardConfirmEl) {
+          cardConfirmEl = document.createElement("div");
+          cardConfirmEl.className = "confirm-overlay";
+          cardConfirmEl.innerHTML =
+            '<div class="confirm-box" role="alertdialog" aria-modal="true" aria-label="ডিলিট নিশ্চিত করুন">' +
+              '<p class="confirm-title">কার্ডটা ডিলিট করবেন?</p>' +
+              '<p class="confirm-sub"></p>' +
+              '<div class="confirm-row">' +
+                '<button type="button" class="confirm-btn confirm-no">না</button>' +
+                '<button type="button" class="confirm-btn confirm-yes">হ্যাঁ</button>' +
+              '</div>' +
+            '</div>';
+          document.body.appendChild(cardConfirmEl);
+          cardConfirmEl.addEventListener("click", function (ev) { if (ev.target === cardConfirmEl) hideCardConfirm(); });
+          cardConfirmEl.querySelector(".confirm-no").addEventListener("click", hideCardConfirm);
+          cardConfirmEl.querySelector(".confirm-yes").addEventListener("click", function () {
+            var it2 = cardConfirmEl._item;
+            hideCardConfirm();
+            if (it2) deleteCardCompletely(it2);
+          });
+        }
+        cardConfirmEl._item = it;
+        cardConfirmEl.querySelector(".confirm-sub").textContent = "«" + it.title + "» — ডিলিট করলে কার্ডটা হোম, বোর্ড — সব জায়গা থেকে মুছে যাবে।";
+        cardConfirmEl.hidden = false;
+        lockScroll();
+      }
+      // The thumbnail area carries the ★ favourite button
+      // overlaid at its top-LEFT corner and the ⋮ card menu at
+      // its top-right (batch -39, user's rule, 2026-12-02 — the
+      // ★ used to sit top-right); Mini makes every card's AI
+      // thumbnail itself and installs it as the default view.
       function renderSheetThumb() {
         var host = document.getElementById("sheetThumb");
         if (!currentItem) { host.innerHTML = ""; return; }
-        // The thumbnail itself, plus the ★ button — a sibling of
-        // the .thumb-wrap, never inside it, so the framing
-        // gestures leave it alone.
-        host.innerHTML = thumbHTML(currentItem) + sheetFavHTML(currentItem);
+        // The thumbnail itself, plus the ★ and ⋮ buttons —
+        // siblings of the .thumb-wrap, never inside it, so the
+        // framing gestures leave them alone.
+        host.innerHTML = thumbHTML(currentItem) + sheetFavHTML(currentItem) + sheetCardMenuHTML(currentItem);
         applyAllFrames(host);
       }
-      // ★ on the detail thumbnail: one delegated click listener on
-      // the thumbnail host (the button itself is rebuilt with every
-      // renderSheetThumb). Toggling writes through setFav — the
-      // same store the gallery ★ uses — and updates BOTH stars in
-      // place: no re-render, and the sheet stays open.
+      // ★ and ⋮ on the detail thumbnail: one delegated click
+      // listener on the thumbnail host (both buttons are rebuilt
+      // with every renderSheetThumb). Toggling the ★ writes
+      // through setFav — the same store the ★ filter reads —
+      // and recolours in place: no re-render, and the sheet
+      // stays open. (Batch -39: the gallery cards carry no ★
+      // any more, so there is no second star to sync.) The ⋮
+      // opens the card menu; its শেয়ার / ডিলিট items act on
+      // the open card, ডিলিট always through the হ্যাঁ/না
+      // confirmation (askDeleteCard) and the owner guard.
       document.getElementById("sheetThumb").addEventListener("click", function (e) {
+        var menuBtn = e.target && e.target.closest ? e.target.closest("[data-sheet-menu]") : null;
+        if (menuBtn) {
+          e.stopPropagation();
+          wireExampleMenuDoc();
+          var wrap = menuBtn.closest ? menuBtn.closest(".example-menu-wrap") : null;
+          var menu = wrap ? wrap.querySelector(".example-menu") : null;
+          if (menu) { var willOpen = menu.hidden; closeExampleMenus(); menu.hidden = !willOpen; }
+          return;
+        }
+        var actBtn = e.target && e.target.closest ? e.target.closest("[data-card-act]") : null;
+        if (actBtn) {
+          e.stopPropagation();
+          closeExampleMenus();
+          if (!currentItem) return;
+          var act = actBtn.getAttribute("data-card-act");
+          if (act === "share") shareCard(currentItem);
+          else if (act === "delete") { if (guardEdit()) askDeleteCard(currentItem); }
+          return;
+        }
         var btn = e.target && e.target.closest ? e.target.closest("[data-sheet-fav]") : null;
         if (!btn) return;
         e.stopPropagation();
@@ -920,16 +1107,10 @@ var BN = "০১২৩৪৫৬৭৮৯";
         btn.classList.toggle("on", on);
         btn.setAttribute("aria-pressed", on ? "true" : "false");
         btn.setAttribute("aria-label", on ? "পছন্দ থেকে সরান" : "পছন্দে যোগ করুন");
-        var gBtn = galleryEl.querySelector('[data-fav="' + id + '"]');
-        if (gBtn) {
-          gBtn.classList.toggle("on", on);
-          gBtn.setAttribute("aria-pressed", on ? "true" : "false");
-          gBtn.setAttribute("aria-label", on ? "পছন্দ থেকে সরান" : "পছন্দে যোগ করুন");
-        }
       });
       function openSheet(id) {
         var it = ITEMS.filter(function (x) { return x.id === id; })[0];
-        if (!it) return;
+        if (!it || deletedCards[it.id]) return;
         // Save the page's scroll position at the very moment the
         // card opens (user's rule, 2026-11-30): closing the card
         // returns to exactly this spot. (For a card opened from the
@@ -2352,6 +2533,11 @@ var BN = "০১২৩৪৫৬৭৮৯";
           // is registered, so a later deliberate press here is
           // free to act on its own.
           if (!exampleRequests[p.key] && builtUndoneForKey(p.key)) return;
+          // Batch -39: a request for a card DELETED on this
+          // device is never adopted either — the card is gone,
+          // its countdown must not appear, and the deleting
+          // device's sweep cancels the document itself.
+          if (deletedCards[String(p.key).split(":")[0]]) return;
           if (exampleRequestDocs[p.key] !== p.docId) {
             exampleRequestDocs[p.key] = p.docId;
             changedDocs = true;
@@ -2872,6 +3058,11 @@ var BN = "০১২৩৪৫৬৭৮৯";
         });
       }
       sweepUndoneStaticEntries();
+      // Batch -39: the hand-written আপডেট entries of cards
+      // deleted on this device go at startup too (their
+      // dynamic twins are purged in purgeCardTraces /
+      // __applyDeletedCards).
+      Object.keys(deletedCards).forEach(function (id) { sweepDeletedStaticUpdItems(id); });
       syncUpdateEntries();
 
       // ---------- Updates entries: swipe right-to-left to delete ----------
@@ -3424,13 +3615,27 @@ var BN = "০১২৩৪৫৬৭৮৯";
               showRequestNote(slot, key);
             }
           });
-          // Under-buttons line for the LAST prompt block only
-          // (user's FINAL divider rule, 2026-11-30, ported from
-          // the Muse page): intermediate blocks rely on the
+          // Under-buttons line for the LAST prompt block
+          // (user's divider rule, 2026-11-30, narrowed by
+          // batch -39 below): intermediate blocks rely on the
           // next section's top line, so no junction ever shows
           // two lines. Skipped when a .steps-final block follows
           // the last prompt — its own top border is then the
           // single line under the buttons.
+          // Divider lines only BETWEEN steps (user's rule,
+          // batch -39, 2026-12-02): no line above the FIRST
+          // step's heading, and no line under the LAST step's
+          // buttons when nothing follows it inside the box —
+          // the stray top and bottom lines are gone; the lines
+          // between steps stay exactly as they were. (This is
+          // also what made card 74's last step row look
+          // different from its other steps: the last row alone
+          // carried .prompt-divided — full-bleed side margins,
+          // extra bottom padding and the line under its
+          // buttons. With the line gone the row is built
+          // exactly like every other step's.)
+          var firstDivided = sp.querySelector(".step-sec.prompt-divided");
+          if (firstDivided) firstDivided.classList.remove("prompt-divided");
           if (lastTools) {
             var finEl = sp.querySelector(".steps-final");
             var lastSec = lastTools.closest ? lastTools.closest(".step-sec") : null;
@@ -3438,7 +3643,15 @@ var BN = "০১২৩৪৫৬৭৮৯";
             if (finEl && lastSec && !lastSec.contains(finEl)) {
               finAfter = !!(lastSec.compareDocumentPosition(finEl) & Node.DOCUMENT_POSITION_FOLLOWING);
             }
-            if (!finAfter) lastTools.classList.add("prompt-divided");
+            var contentAfter = finAfter;
+            if (!contentAfter && lastSec) {
+              var sib = lastSec.nextElementSibling;
+              while (sib) {
+                if ((sib.textContent || "").trim() || sib.querySelector("img, video")) { contentAfter = true; break; }
+                sib = sib.nextElementSibling;
+              }
+            }
+            if (!finAfter && contentAfter) lastTools.classList.add("prompt-divided");
           }
         } else {
           // Plain prompt/instruction box: tools sit beside the box label.
@@ -4563,6 +4776,19 @@ function syncItemsFromState() {
       if (s.undoneExamples && s.undoneExamples.length) undoneMap[it.id] = s.undoneExamples;
     });
     window.__applyUndoneExamples(undoneMap);
+  }
+  // Deleted cards (batch -39): userState documents carrying
+  // `deletedCard: true` fold into this device's deleted set,
+  // so a card deleted from inside its detail view on any
+  // device disappears here too — home, board, counts and its
+  // লাইভ উদাহরণ entries, all of it.
+  if (window.__applyDeletedCards) {
+    var delIds = [];
+    ITEMS.forEach(function (it) {
+      var s = userState[String(it.id)] || {};
+      if (s.deletedCard) delIds.push(it.id);
+    });
+    window.__applyDeletedCards(delIds);
   }
   // Fresh state may carry a just-added example for a pending
   // request — run the completion check (toast fires once).

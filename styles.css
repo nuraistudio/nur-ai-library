@@ -1337,6 +1337,13 @@
   padding-right: 14px;
   padding-bottom: 9px;
 }
+/* Batch -39 (user's rule, 2026-12-02): in the LIGHT theme
+   these step divider lines are pure white (#ffffff). Only
+   the COLOUR changes — the 1px width and the full-width
+   span stay exactly as they are; the dark theme keeps
+   var(--border) untouched. */
+:root[data-theme="light"] .step-sec.prompt-divided { border-top-color: #ffffff; }
+:root[data-theme="light"] .prompt-tools.prompt-divided { border-bottom-color: #ffffff; }
 /* Plain box: the heading + buttons row (.prompt-head) sits in
    the sheet directly above the prompt box and spans the same
    full width, so its bracketing lines already meet the box's
@@ -1488,6 +1495,17 @@
    Video examples are untouched: no popup, no button. */
 .example-lightbox { position: fixed; inset: 0; z-index: 200; background: rgba(0, 0, 0, .82); display: flex; align-items: center; justify-content: center; padding: 18px; touch-action: none; }
 .example-lightbox[hidden] { display: none; }
+/* Card-delete হ্যাঁ/না confirmation (batch -39): a small
+   centred dialog over a dim backdrop, above the detail
+   sheet — না (plain) and হ্যাঁ (danger) side by side. */
+.confirm-overlay { position: fixed; inset: 0; z-index: 300; background: rgba(0, 0, 0, .55); display: flex; align-items: center; justify-content: center; padding: 18px; }
+.confirm-overlay[hidden] { display: none; }
+.confirm-box { background: var(--panel); color: var(--text); border-radius: 14px; box-shadow: var(--shadow-lg, var(--shadow)); padding: 18px; width: 100%; max-width: 340px; }
+.confirm-title { font-family: var(--font-button); font-size: 16.5px; font-weight: 700; margin: 0 0 6px; }
+.confirm-sub { font-family: var(--font-small); font-size: 13.5px; line-height: 1.55; color: var(--muted); margin: 0 0 16px; }
+.confirm-row { display: flex; gap: 8px; }
+.confirm-btn { flex: 1 1 0; border: 1px solid var(--border); background: var(--bg-soft); color: var(--text); border-radius: 10px; padding: 10px 0; font-family: var(--font-button); font-size: 15px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.confirm-btn.confirm-yes { background: #c2434e; border-color: #c2434e; color: #ffffff; }
 .example-lightbox-box { position: relative; max-width: 100%; }
 .example-lightbox-box > img { display: block; max-width: 100%; max-height: calc(100vh - 36px); max-height: calc(100dvh - 36px); width: auto; height: auto; border-radius: 10px; transform-origin: center center; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .example-lightbox-close { position: absolute; top: 8px; left: 8px; z-index: 6; width: 38px; height: 38px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .25); box-shadow: none; color: #fff; font-size: 20px; line-height: 1; display: flex; align-items: center; justify-content: center; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -2198,11 +2216,14 @@ button, button * { font-family: var(--font-button); }
 #sheetPrompt.preview .steps-final.is-warn {
   background: var(--warn-bg-vlight);
 }
-/* 2) Detail ★: overlay it on the thumbnail's top-right corner,
-   the same look as the gallery cards' .card .fav. */
+/* 2) Detail ★: overlay it on the thumbnail's top-LEFT corner
+   (batch -39, user's rule, 2026-12-02 — it sat top-right
+   before; that corner now carries the ⋮ card menu, which
+   reuses the .example-menu disc styles above), the same look
+   as the gallery cards' old .card .fav. */
 #sheetThumb { position: relative; }
 #sheetThumb > .fav {
-  position: absolute; top: 8px; right: 8px; z-index: 3;
+  position: absolute; top: 8px; left: 8px; z-index: 3;
   width: 38px; height: 38px;
   border: 0; border-radius: 50%;
   background: rgba(0,0,0,.25); box-shadow: none;
