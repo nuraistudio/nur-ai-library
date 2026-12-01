@@ -1628,26 +1628,40 @@ button, button * { font-family: var(--font-button); }
 /* ---------- Menu section boxes (four theme contexts) ----------
    ফিল্টার / সোর্স collapsible অংশ আর লাইভ উদাহরণ অংশের হালকা বক্স
    (user's update, 2026-12-02): ভাঁজ অবস্থায় হালকা বক্স; খোলা
-   অবস্থায় বডিতে হালকা টিন্ট থাকে, আর হেডিং-বার ও বর্ডার সাইটের
-   নিজের সিলেক্টেড-চিপের রঙে (--chip-active-bg) — গাঢ় নীলটা
-   UI-এর সঙ্গে ম্যাচ হয়নি বলে ব্যবহারকারী বাদ দিয়েছেন। */
+   অবস্থা অপশন ৩ (user's pick, 2026-12-02) — কোনো রঙের বন্যা নেই:
+   বক্সটা নরম ছায়ায় ভেসে ওঠে (elevated), হেডিং বোল্ড ও গাঢ়,
+   chevron ছোট্ট ভরা বৃত্তের ভেতরে। light মানগুলো মকআপ
+   (active-opt-3) থেকে হুবহু; dark মান একই চিকিৎসার থিম-মানানসই
+   রূপ (ছায়া গাঢ়, বৃত্ত হালকা গায়ে গাঢ় chevron)। */
 :root {
   --mi-box-bg: #f7f7f5; --mi-box-bd: #d9d9d6;
-  --mi-box-open-bg: #dbeafe;
+  --mi-box-open-bd: #e7e7eb;
+  --mi-box-open-shadow: 0 12px 30px rgba(28,28,40,.16), 0 3px 8px rgba(28,28,40,.07);
+  --mi-box-open-head: #17171d;
+  --mi-chev-bg: #26262e; --mi-chev-fg: #ffffff;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --mi-box-bg: #242424; --mi-box-bd: #3d3d3d;
-    --mi-box-open-bg: #1d3557;
+    --mi-box-open-bd: #3d3d3d;
+    --mi-box-open-shadow: 0 12px 30px rgba(0,0,0,.5), 0 3px 8px rgba(0,0,0,.35);
+    --mi-box-open-head: #e9e9e7;
+    --mi-chev-bg: #e9e9e7; --mi-chev-fg: #191919;
   }
 }
 :root[data-theme="dark"] {
   --mi-box-bg: #242424; --mi-box-bd: #3d3d3d;
-  --mi-box-open-bg: #1d3557;
+  --mi-box-open-bd: #3d3d3d;
+  --mi-box-open-shadow: 0 12px 30px rgba(0,0,0,.5), 0 3px 8px rgba(0,0,0,.35);
+  --mi-box-open-head: #e9e9e7;
+  --mi-chev-bg: #e9e9e7; --mi-chev-fg: #191919;
 }
 :root[data-theme="light"] {
   --mi-box-bg: #f7f7f5; --mi-box-bd: #d9d9d6;
-  --mi-box-open-bg: #dbeafe;
+  --mi-box-open-bd: #e7e7eb;
+  --mi-box-open-shadow: 0 12px 30px rgba(28,28,40,.16), 0 3px 8px rgba(28,28,40,.07);
+  --mi-box-open-head: #17171d;
+  --mi-chev-bg: #26262e; --mi-chev-fg: #ffffff;
 }
 
 /* ---------- করণীয় / সতর্কতা very-light tints (four theme contexts) ---------- */
@@ -2252,34 +2266,38 @@ button, button * { font-family: var(--font-button); }
   border: 1px solid var(--mi-box-bd);
   border-radius: 16px;
   padding: 12px 13px;
-  transition: background .18s ease, border-color .18s ease;
+  transition: border-color .18s ease, box-shadow .18s ease;
 }
-/* খোলা/অ্যাক্টিভ অবস্থা: বক্সের গায়ে হালকা টিন্ট থাকে, আর
-   হেডিংয়ের সারি ও বর্ডার সাইটের নিজের সিলেক্টেড-চিপের রঙে
-   (--chip-active-bg) — যাতে ভাঁজ অবস্থার সঙ্গে তফাতটা এক
-   নজরেই ধরা পড়ে। */
+/* খোলা/অ্যাক্টিভ অবস্থা — অপশন ৩ (user's pick from 3 mockups,
+   2026-12-02): আগের রঙিন হেডিং-বার আর বডির নীল টিন্ট দুটোই
+   বাদ। বক্সের ব্যাকগ্রাউন্ড ভাঁজ অবস্থার মতোই হালকা থাকে;
+   খোলা বক্সটা শুধু নরম ছায়ায় ভেসে ওঠে (elevated) — ছায়া ও
+   বর্ডারের মান মকআপ (active-opt-3) থেকে। */
 .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) {
-  background: var(--mi-box-open-bg);
-  border-color: var(--chip-active-bg);
+  border-color: var(--mi-box-open-bd);
+  box-shadow: var(--mi-box-open-shadow);
 }
-/* খোলা অবস্থায় হেডিংয়ের সারি: "অ্যাক্টিভ হলে হালকা কালার
-   থাকবে না" (user's refinement, 2026-12-02) — সারিটা বক্সের
-   কিনারা পর্যন্ত টানা (negative margin) পুরো সলিড, রঙ সাইটের
-   নিজের সিলেক্টেড-চিপের রঙ (--chip-active-bg: light-এ #37352f,
-   dark-এ #e9e9e7); গাঢ় নীল (#1e4f9c/#2563eb) UI-এর সঙ্গে ম্যাচ
-   হয়নি বলে ব্যবহারকারী বাদ দিয়েছেন। লেখা/আইকন/chevron নেয়
-   চিপের লেখার রঙ (--chip-active-text)। */
-.mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .mi-sec-toggle {
-  background: var(--chip-active-bg);
-  margin: -12px -13px 0;
-  padding: 12px 13px;
-  border-radius: 15px 15px 0 0;
-  transition: background .18s ease;
+/* খোলা অবস্থায় হেডিং বোল্ড ও গাঢ় (মকআপ: weight 700,
+   light-এ #17171d); আইকনও হেডিংয়ের রঙ নেয়। */
+.mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .mi-sec-label {
+  font-weight: 700;
+  color: var(--mi-box-open-head);
 }
-.mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .mi-sec-label,
-.mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .mi-sec-chev,
 .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .mi-sec-ico {
-  color: var(--chip-active-text);
+  color: var(--mi-box-open-head);
+}
+/* খোলা অবস্থায় chevron ছোট্ট ভরা বৃত্তের ভেতরে (মকআপ: 22px
+   বৃত্ত, গা light-এ #26262e, chevron সাদা, গ্লিফ ~12px) —
+   SVG-টাকে 22px বাক্সে 5px padding দিয়ে গ্লিফটা ~12px করা
+   হয়েছে; rotate(180deg) আগের rule-এই থাকে, বৃত্তটা সঙ্গে
+   ঘোরে (প্রতিসম বলে দেখতে একই)। */
+.mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .mi-sec-chev {
+  width: 22px; height: 22px;
+  padding: 5px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--mi-chev-bg);
+  color: var(--mi-chev-fg);
 }
 @media (prefers-reduced-motion: reduce) {
   .mi-box { transition: none; }
