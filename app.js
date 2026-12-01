@@ -4279,63 +4279,79 @@ var BN = "০১২৩৪৫৬৭৮৯";
         if (e.key === "Enter") { e.preventDefault(); sendChat(); }
       });
 
-      // Voice input: Web Speech API (bn-BD). Spoken text lands in the input,
-      // ready to send. Microphone permission is requested first (via
-      // getUserMedia) — without it, recognition dies with
-      // "service-not-allowed" before it can ever listen. Without support,
-      // the mic button says so.
+      // Voice input: Web Speech API (bn-BD). The recognizer is started
+      // DIRECTLY inside the mic tap (user gesture) — no getUserMedia
+      // round-trip first. The old flow asked getUserMedia for permission
+      // and only started recognition in its async callback; on iPhone
+      // Safari that reliably killed recognition with
+      // "service-not-allowed" (gesture context lost + the getUserMedia
+      // audio session conflicts with the system speech service), which
+      // surfaced as "এই ব্রাউজার/অ্যাপে ভয়েস চালু করা যাচ্ছে না". The
+      // recognizer itself triggers the microphone permission prompt.
+      // Interim results land in the input live; the final transcript
+      // stays in the input, ready to send.
       var recognition = null, listening = false;
       function stopRecognition() {
         if (recognition && listening) { try { recognition.stop(); } catch (e) {} }
         listening = false;
         chatMicBtn.classList.remove("listening");
       }
-      function requestMicPermission(done) {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { done(true); return; }
-        navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-          stream.getTracks().forEach(function (tr) { try { tr.stop(); } catch (e) {} });
-          done(true);
-        }, function () { done(false); });
-      }
       function startRecognition(isRetry) {
         var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         recognition = new SR();
         recognition.lang = "bn-BD";
-        recognition.interimResults = false;
+        recognition.interimResults = true;
+        recognition.continuous = false;
         recognition.maxAlternatives = 1;
         listening = true;
         chatMicBtn.classList.add("listening");
         chatNoteEl.hidden = false;
         chatNoteEl.textContent = "শুনছি… বলো, লেখাটা ইনপুটে এসে বসবে।";
+        var baseText = chatInputEl.value || "";
+        var finalText = "";
         recognition.onresult = function (ev) {
-          chatInputEl.value = ev.results[0][0].transcript;
-          chatInputEl.focus();
+          var interim = "", fin = "";
+          for (var i = ev.resultIndex; i < ev.results.length; i++) {
+            if (ev.results[i].isFinal) fin += ev.results[i][0].transcript;
+            else interim += ev.results[i][0].transcript;
+          }
+          if (fin) finalText += fin;
+          var sep = baseText && (finalText || interim) && !/\s$/.test(baseText) ? " " : "";
+          chatInputEl.value = baseText + sep + finalText + interim;
         };
         recognition.onend = function () {
           listening = false;
           chatMicBtn.classList.remove("listening");
-          if (chatNoteEl.textContent.indexOf("শুনছি") === 0) chatNoteEl.hidden = true;
+          if (chatNoteEl.textContent.indexOf("শুনছি") === 0) {
+            chatNoteEl.hidden = true;
+            chatInputEl.focus();
+          }
         };
         recognition.onerror = function (ev) {
           listening = false;
           chatMicBtn.classList.remove("listening");
-          if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
-            if (!isRetry) {
-              // The permission may not have reached the recognizer yet —
-              // ask once more, then retry a single time before giving up.
-              requestMicPermission(function (ok) {
-                if (ok) { startRecognition(true); return; }
-                chatNoteEl.hidden = false;
-                chatNoteEl.textContent = "দুঃখিত — এই ব্রাউজার/অ্যাপে ভয়েস চালু করা যাচ্ছে না। টাইপ করে পাঠালেই হবে।";
-              });
-              return;
-            }
+          if (ev.error === "service-not-allowed" && !isRetry) {
+            // iPhone Safari sometimes refuses the first start while the
+            // speech service spins up — retry once, shortly after.
             chatNoteEl.hidden = false;
-            chatNoteEl.textContent = "দুঃখিত — এই ব্রাউজার/অ্যাপে ভয়েস চালু করা যাচ্ছে না। টাইপ করে পাঠালেই হবে।";
+            chatNoteEl.textContent = "ভয়েস চালু হচ্ছে… এক মুহূর্ত।";
+            setTimeout(function () { if (!listening) startRecognition(true); }, 400);
             return;
           }
           chatNoteEl.hidden = false;
-          chatNoteEl.textContent = "ভয়েস শোনা যায়নি (" + ev.error + ") — আবার চেষ্টা করো, বা টাইপ করে পাঠাও।";
+          if (ev.error === "not-allowed") {
+            chatNoteEl.textContent = "মাইক্রোফোনের অনুমতি দেওয়া হয়নি — ব্রাউজারের সেটিংসে এই সাইটের জন্য মাইক্রোফোন Allow করে আবার মাইক বাটনে চাপ দাও।";
+          } else if (ev.error === "service-not-allowed") {
+            chatNoteEl.textContent = "ভয়েস সার্ভিসটা চালু করা যাচ্ছে না। iPhone-এ Safari দিয়ে সাইটটা খোলো, আর ফোনের Settings → General → Keyboard-এ Dictation চালু আছে কিনা দেখে আবার চেষ্টা করো।";
+          } else if (ev.error === "no-speech") {
+            chatNoteEl.textContent = "কিছু শোনা যায়নি — আবার মাইক বাটনে চাপ দিয়ে বলো।";
+          } else if (ev.error === "network") {
+            chatNoteEl.textContent = "ভয়েসের জন্য ইন্টারনেট সংযোগ লাগে — সংযোগটা দেখে আবার চেষ্টা করো।";
+          } else if (ev.error === "aborted") {
+            chatNoteEl.hidden = true;
+          } else {
+            chatNoteEl.textContent = "ভয়েস শোনা যায়নি (" + ev.error + ") — আবার মাইক বাটনে চাপ দিয়ে চেষ্টা করো।";
+          }
         };
         try { recognition.start(); }
         catch (e) { listening = false; chatMicBtn.classList.remove("listening"); }
@@ -4344,18 +4360,11 @@ var BN = "০১২৩৪৫৬৭৮৯";
         var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SR) {
           chatNoteEl.hidden = false;
-          chatNoteEl.textContent = "দুঃখিত — এই ব্রাউজারে ভয়েস ইনপুট সাপোর্ট নেই। কীবোর্ডে টাইপ করে পাঠাও।";
+          chatNoteEl.textContent = "দুঃখিত — এই ব্রাউজারে ভয়েস ইনপুট সাপোর্ট নেই। iPhone-এ Safari দিয়ে সাইটটা খুললে ভয়েস চলবে।";
           return;
         }
         if (listening) { stopRecognition(); return; }
-        requestMicPermission(function (ok) {
-          if (!ok) {
-            chatNoteEl.hidden = false;
-            chatNoteEl.textContent = "ভয়েসের জন্য মাইক্রোফোনের অনুমতি লাগবে — অনুমতি দিয়ে আবার চেষ্টা করো, বা টাইপ করে পাঠাও।";
-            return;
-          }
-          startRecognition(false);
-        });
+        startRecognition(false);
       });
 
       // ---------- Controls ----------
