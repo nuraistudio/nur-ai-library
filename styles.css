@@ -1472,20 +1472,28 @@
 /* ---------- Example caption + load countdown + request countdown ---------- */
 .example-cap { display: flex; align-items: baseline; gap: 10px; }
 .example-load { margin-left: auto; flex: 0 0 auto; font-size: 12.5px; font-weight: 600; color: var(--faint); white-space: nowrap; }
-/* Caption-line action menu (user's update, 2026-12-02): the
-   plain "ডিলিট" word became a single ⋮ icon at the line's
-   straight right end, opening a small popup — শেয়ার /
-   ডাউনলোড / ডিলিট. The wrap owns the auto margin exactly as
-   the old word did: while the load countdown is visible it
-   owns the auto margin and the pair sits together at the
-   end; once it hides, the wrap takes the auto margin itself,
-   so the icon is always the last thing on the line. The
-   popup is told apart by its panel background with the
-   site's soft shadow and light border — nothing heavy. */
-.example-menu-wrap { position: relative; margin-left: auto; flex: 0 0 auto; display: inline-flex; }
-.example-load:not([hidden]) ~ .example-menu-wrap { margin-left: 0; }
-.example-menu-btn { background: none; border: 0; padding: 2px; margin: 0; cursor: pointer; color: var(--muted); display: inline-flex; align-items: center; line-height: 0; }
-.example-menu-btn:hover { color: var(--text); }
+/* Example action menu (user's updates, 2026-12-02): the
+   plain "ডিলিট" word first became a single ⋮ icon on the
+   caption line; the user then moved it OFF the caption line
+   entirely — the caption keeps only its text (and the load
+   countdown). Tapping a built example's image now opens it
+   large in a simple popup (lightbox), and the ⋮ lives in
+   THAT popup's top-right corner as a round button styled
+   exactly like the card thumbnail's ★ favourite button:
+   a 38px translucent-black disc, no border, no shadow,
+   white glyph. Tapping it opens the same small menu —
+   শেয়ার / ডাউনলোড / ডিলিট — right below the button, flush
+   to the right; the menu is told apart by its panel
+   background with the site's soft shadow and light border.
+   Video examples are untouched: no popup, no button. */
+.example-lightbox { position: fixed; inset: 0; z-index: 200; background: rgba(0, 0, 0, .82); display: flex; align-items: center; justify-content: center; padding: 18px; }
+.example-lightbox[hidden] { display: none; }
+.example-lightbox-box { position: relative; max-width: 100%; }
+.example-lightbox-box > img { display: block; max-width: 100%; max-height: calc(100vh - 36px); max-height: calc(100dvh - 36px); width: auto; height: auto; border-radius: 10px; }
+.example-lightbox-close { position: absolute; top: 8px; left: 8px; z-index: 6; width: 38px; height: 38px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .25); box-shadow: none; color: #fff; font-size: 20px; line-height: 1; display: flex; align-items: center; justify-content: center; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.example-slot img.example-zoomable { cursor: zoom-in; }
+.example-menu-wrap { position: absolute; top: 8px; right: 8px; z-index: 6; }
+.example-menu-btn { width: 38px; height: 38px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .25); box-shadow: none; color: #fff; display: flex; align-items: center; justify-content: center; padding: 0; margin: 0; cursor: pointer; line-height: 0; -webkit-tap-highlight-color: transparent; }
 .example-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 80; min-width: 138px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); padding: 4px; display: flex; flex-direction: column; }
 .example-menu[hidden] { display: none; }
 .example-menu button { background: none; border: 0; padding: 8px 10px; margin: 0; text-align: left; cursor: pointer; font-family: var(--font-small); font-size: 13.5px; font-weight: 500; color: var(--text); border-radius: 6px; white-space: nowrap; }

@@ -1759,11 +1759,17 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // NOT change at the click or while this countdown is
       // still running).
       var EXAMPLE_LOAD_SECONDS = 3;
-      // The caption line's right end (user's update, 2026-12-02):
-      // the plain "ডিলিট" word is gone — in its place a single
-      // ⋮ icon, present only when the caller hands over an
-      // onDelete — i.e. only on a BUILT example's caption line,
-      // never on a pending/request state. Tapping the icon opens
+      // The built example's action button (user's updates,
+      // 2026-12-02): the plain "ডিলিট" word is gone, and the
+      // ⋮ icon has left the caption line entirely. Tapping a
+      // built example's IMAGE opens it large in a popup
+      // (openExampleLightbox below), and the ⋮ sits in that
+      // popup's top-right corner as a round button in the
+      // ★ favourite button's style — present only when the
+      // caller hands over an onDelete, i.e. only on a BUILT
+      // example, never on a pending/request state. Video
+      // examples get neither the popup nor the button.
+      // Tapping the icon opens
       // a small popup with three options — শেয়ার, ডাউনলোড,
       // ডিলিট. Share goes through the Web Share API with the
       // example file itself where the browser supports it, and
@@ -1863,8 +1869,49 @@ var BN = "০১২৩৪৫৬৭৮৯";
           });
         });
       }
+      // Built-example image popup (user's update, 2026-12-02):
+      // one shared overlay, rebuilt on every open. It holds
+      // the large image, a round × at the top-left, and —
+      // when an onDelete exists — the ⋮ menu wrap at the
+      // top-right, wired by the same wireExampleMenu as
+      // before; choosing ডিলিট closes the popup first, then
+      // runs the caller's delete. A tap on the dark backdrop
+      // or Escape closes the popup.
+      var exampleLightboxEl = null;
+      function closeExampleLightbox() {
+        if (!exampleLightboxEl) return;
+        exampleLightboxEl.hidden = true;
+        exampleLightboxEl.innerHTML = "";
+      }
+      function openExampleLightbox(built, onDelete) {
+        if (!exampleLightboxEl) {
+          exampleLightboxEl = document.createElement("div");
+          exampleLightboxEl.className = "example-lightbox";
+          exampleLightboxEl.setAttribute("role", "dialog");
+          exampleLightboxEl.setAttribute("aria-modal", "true");
+          exampleLightboxEl.hidden = true;
+          document.body.appendChild(exampleLightboxEl);
+          exampleLightboxEl.addEventListener("click", function (ev) {
+            if (ev.target === exampleLightboxEl) closeExampleLightbox();
+          });
+          document.addEventListener("keydown", function (ev) {
+            if (ev.key === "Escape" && !exampleLightboxEl.hidden) closeExampleLightbox();
+          });
+        }
+        closeExampleMenus();
+        exampleLightboxEl.innerHTML =
+          '<div class="example-lightbox-box">' +
+          '<img src="' + built.img + '" alt="' + esc(built.alt || "") + '">' +
+          '<button type="button" class="example-lightbox-close" aria-label="বন্ধ করুন">×</button>' +
+          exampleMenuHtml(onDelete) +
+          "</div>";
+        exampleLightboxEl.hidden = false;
+        exampleLightboxEl.querySelector(".example-lightbox-close").addEventListener("click", function () { closeExampleLightbox(); });
+        if (onDelete) {
+          wireExampleMenu(exampleLightboxEl, built, function () { closeExampleLightbox(); onDelete(); });
+        }
+      }
       function showBuiltExample(slot, built, onReady, onDelete) {
-        var menuHtml = exampleMenuHtml(onDelete);
         // Creation time (user's flow, 2026-12-01): caption line
         // first, then the image, then — BELOW the image, on the
         // left — "তৈরির সময় · তারিখ · সময়" in small green text
@@ -1873,16 +1920,17 @@ var BN = "০১২৩৪৫৬৭৮৯";
         // with no recorded time show no time line.
         var timeLine = built.ts ? '<p class="example-time-line">তৈরির সময় · ' + esc(bnDateTime(built.ts)) + "</p>" : "";
         if (built.video || built.type === "video") {
-          slot.innerHTML = '<p class="example-cap"><span>প্রম্পট দিয়ে বানানো</span>' + menuHtml + '</p>' +
+          // Video examples: the player exactly as before —
+          // no caption-line menu, no image popup (user's
+          // update, 2026-12-02).
+          slot.innerHTML = '<p class="example-cap"><span>প্রম্পট দিয়ে বানানো</span></p>' +
             '<video controls preload="metadata" src="' + built.video + '" aria-label="' + esc(built.alt || "") + '"></video>' + timeLine;
-          wireExampleMenu(slot, built, onDelete);
           slot.hidden = false;
           if (onReady) onReady();
           return;
         }
         if (slot._loadTimer) { clearInterval(slot._loadTimer); slot._loadTimer = null; }
-        slot.innerHTML = '<p class="example-cap"><span>প্রম্পট দিয়ে বানানো</span><span class="example-load" hidden></span>' + menuHtml + '</p>';
-        wireExampleMenu(slot, built, onDelete);
+        slot.innerHTML = '<p class="example-cap"><span>প্রম্পট দিয়ে বানানো</span><span class="example-load" hidden></span></p>';
         var loadEl = slot.querySelector(".example-load");
         var img = document.createElement("img");
         img.alt = built.alt;
@@ -1894,6 +1942,11 @@ var BN = "০১২৩৪৫৬৭৮৯";
           done = true;
           if (slot._loadTimer) { clearInterval(slot._loadTimer); slot._loadTimer = null; }
           if (loadEl) loadEl.hidden = true;
+          // Only once the image has actually arrived does it
+          // become tappable: a tap opens the big popup that
+          // carries the ⋮ menu (user's update, 2026-12-02).
+          img.classList.add("example-zoomable");
+          img.addEventListener("click", function () { openExampleLightbox(built, onDelete); });
           // The creation-time line is revealed WITH the image,
           // at this same arrival moment — never before it
           // (user's rule, 2026-12-01).
@@ -2335,7 +2388,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         del.type = "button";
         del.className = "upd-del";
         del.setAttribute("aria-label", "এই এন্ট্রিটি মুছে ফেলুন");
-        del.textContent = "Delete";
+        del.textContent = "ডিলিট";
         wrap.appendChild(del);
         if (btn) wrap.appendChild(btn);
         return wrap;
