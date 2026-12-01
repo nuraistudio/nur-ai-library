@@ -2571,3 +2571,94 @@ button, button * { font-family: var(--font-button); }
   font-size: 13px;
   font-weight: 600;
 }
+
+/* ============================================================
+   প্রোফাইল (batch -42, 2026-12-02): মেনুর অ্যাকাউন্ট কার্ড
+   থেকে খোলা পপ-আপ, সাইন ইন/আউট আইকন বাটন।
+   হেডিং ও বাটনে Hind Siliguri (--font-button), ছোট লেখায়
+   Noto Sans Bengali (--font-small) — standing font নিয়ম।
+   ============================================================ */
+/* সাইন ইন / সাইন আউট: লেখার বদলে শুধু আইকন (ব্যবহারকারীর
+   সিদ্ধান্ত) — নাম tooltip + aria-label-এ থাকে। */
+.auth-btn.auth-icon-btn {
+  width: 40px; height: 40px; min-height: 40px;
+  padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 10px;
+}
+.mi-acct .auth-btn.auth-icon-btn { min-height: 40px; }
+.auth-btn.auth-icon-btn svg { display: block; }
+/* অ্যাকাউন্ট কার্ডের ছবি/নাম এলাকা ক্লিকযোগ্য — প্রোফাইল
+   পপ-আপ শুধু এখান থেকেই খোলে। */
+.mi-acct-click { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mi-acct-click:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; border-radius: 8px; }
+.mi-sheet p.mi-acct-hint {
+  font-family: var(--font-small); font-size: 11.5px; color: var(--faint);
+  margin: 2px 0 0;
+}
+/* পপ-আপ: মেনুর (z 50) ওপরে, confirm (z 300) নিচে। */
+.profile-overlay { z-index: 120; }
+.profile-sheet { max-width: 520px; }
+.profile-sheet h3 { font-family: var(--font-button); }
+.profile-guide {
+  font-family: var(--font-small); font-size: 13.5px; line-height: 1.55;
+  color: var(--muted); margin: 6px 0 16px;
+}
+.profile-photo-row { display: flex; align-items: center; gap: 13px; margin-bottom: 18px; }
+.profile-photo {
+  flex: 0 0 auto;
+  width: 64px; height: 64px; border-radius: 50%;
+  background: #c9c9cf; color: #8f8f98;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+  font-family: var(--font-button); font-weight: 700; font-size: 26px; line-height: 1;
+}
+.profile-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.profile-photo.is-letter { background: #1e4f9c; color: #ffffff; }
+:root[data-theme="dark"] .profile-photo.is-letter { background: #2563eb; }
+.profile-photo-side { flex: 1 1 auto; min-width: 0; }
+.profile-photo-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.profile-mini-btn {
+  border: 1px solid var(--border-strong); background: var(--panel);
+  color: var(--text); border-radius: 8px; padding: 6px 12px;
+  font-family: var(--font-button); font-size: 13.5px; font-weight: 500;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.profile-mini-btn:hover { background: var(--bg-hover); }
+.profile-mini-btn.ghost { background: transparent; }
+.profile-photo-side .profile-tip { margin-top: 6px; }
+.profile-fields { display: flex; flex-direction: column; gap: 13px; }
+.profile-field { display: block; }
+.profile-label {
+  display: block; font-family: var(--font-button);
+  font-size: 14px; font-weight: 600; margin-bottom: 5px;
+}
+.profile-field input {
+  width: 100%; box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid var(--border); border-radius: 10px;
+  background: var(--bg-soft); color: var(--text);
+  font-family: var(--font-small); font-size: 14.5px;
+}
+.profile-field input:focus { outline: 2px solid #2563eb; outline-offset: 0; border-color: transparent; }
+.profile-tip {
+  display: block; font-family: var(--font-small);
+  font-size: 12px; line-height: 1.45; color: var(--faint); margin-top: 4px;
+}
+.profile-actions { display: flex; gap: 9px; margin-top: 20px; }
+.profile-save {
+  flex: 1 1 auto;
+  border: 0; border-radius: 10px; padding: 11px 0;
+  background: #2563eb; color: #ffffff;
+  font-family: var(--font-button); font-size: 15px; font-weight: 600;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.profile-save:hover { background: #1e4f9c; }
+.profile-cancel {
+  flex: 0 0 auto;
+  border: 1px solid var(--border); border-radius: 10px; padding: 11px 18px;
+  background: transparent; color: var(--text);
+  font-family: var(--font-button); font-size: 15px; font-weight: 500;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.profile-cancel:hover { background: var(--bg-hover); }

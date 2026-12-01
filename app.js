@@ -1761,9 +1761,17 @@ var BN = "০১২৩৪৫৬৭৮৯";
         btn.__flashTimer = setTimeout(function () { btn.classList.remove("copied-flash"); }, 650);
       }
 
-      // ---------- Clipboard (copies exactly the given text, nothing more) ----------
+      // ---------- Clipboard ----------
+      // প্রম্পট কপির সময় প্রোফাইলের placeholder-গুলোতে (যেমন
+      // [নাম], [আপনার নিশ]) প্রোফাইলের মান বসে (batch -42);
+      // placeholder না থাকলে লেখা হুবহু কপি হয়।
       function copyTextToClipboard(text, btn) {
-        function done() { showToast("প্রম্পট কপি হয়েছে"); flashCopyBtn(btn); }
+        var sub = applyProfilePlaceholders(text);
+        text = sub.text;
+        function done() {
+          showToast(sub.changed ? "প্রম্পট কপি হয়েছে — প্রোফাইলের তথ্য বসানো হয়েছে" : "প্রম্পট কপি হয়েছে");
+          flashCopyBtn(btn);
+        }
         function fallback() {
           var ta = document.createElement("textarea");
           ta.value = text;
@@ -4468,6 +4476,10 @@ var BN = "০১২৩৪৫৬৭৮৯";
           cardTitle: it.title || "",
           text: text || "",
           image: imageData || "",
+          // প্রোফাইল snapshot (batch -42): উদাহরণ বানানোর সময়
+          // Mini যেন অনুরোধের সঙ্গে মালিকের তথ্য (নাম, ব্র্যান্ড,
+          // নিশ, ছবি…) পায়। শুধু ভরা ফিল্ডগুলোই যায়।
+          profile: profileSnapshot(),
           createdAt: f.serverTimestamp(),
           status: "pending"
         }).then(function (ref) {
@@ -5074,6 +5086,9 @@ function syncItemsFromState() {
     });
     window.__applyDeletedCards(delIds);
   }
+  // প্রোফাইল (batch -42): userState-এর `__profile__` ডকুমেন্টটা
+  // এই ডিভাইসের লোকাল প্রোফাইলে ভাঁজ হয় (নতুন updatedAt জেতে)।
+  if (window.__applyProfileFromState) window.__applyProfileFromState();
   // Fresh state may carry a just-added example for a pending
   // request — run the completion check (toast fires once).
   if (window.__checkExampleRequestsDone) window.__checkExampleRequestsDone();
@@ -5104,8 +5119,11 @@ function syncAuthUI(user) {
   authAvatarUser = user || null;
   signInBtn.hidden = !!user;
   signOutBtn.hidden = !user;
-  var photo = user && user.photoURL ? user.photoURL : '';
-  var initial = avatarInitial(user);
+  // প্রোফাইল (batch -42): মেনুর হেডারে নাম/ছবি প্রোফাইল থেকেই
+  // আসে — প্রোফাইলে ছবি/নাম থাকলে সেটাই, না থাকলে Google-এরটা।
+  var prof = getProfile();
+  var photo = prof.photo || (user && user.photoURL ? user.photoURL : '');
+  var initial = prof.name ? prof.name.charAt(0).toUpperCase() : avatarInitial(user);
   var btn = document.getElementById('masterOpenBtn');
   // Top-bar avatar button: the Google photo when there is one,
   // else the account initial on brand blue (signed in), else
@@ -5137,7 +5155,10 @@ function syncAuthUI(user) {
   } else {
     menuAcctAvatar.innerHTML = AVATAR_SILHOUETTE;
   }
-  if (user) {
+  if (prof.name) {
+    menuAcctName.textContent = prof.name;
+    menuAcctEmail.textContent = user ? (user.email || '') : '';
+  } else if (user) {
     menuAcctName.textContent = user.displayName || user.email || '';
     // With a display name the email gets its own line; without
     // one the name line already IS the email, so no duplicate.
@@ -5158,6 +5179,195 @@ if (menuAvatarImg) menuAvatarImg.addEventListener('error', function () {
   var btn = document.getElementById('masterOpenBtn');
   if (btn) btn.classList.toggle('avatar-letter', !!initial);
 });
+
+// ================= প্রোফাইল (batch -42, 2026-12-02) =================
+// মেনুর অ্যাকাউন্ট কার্ডে ক্লিক করলে পপ-আপ খোলে — সেখানে
+// মালিক নিজের পার্সোনাল তথ্য একবার সাজিয়ে রাখেন। তথ্য থাকে
+// লোকাল store `library-profile-v1`-এ, আর owner সাইন-ইনে
+// Firestore userState-এর `__profile__` ডকুমেন্টে সিঙ্ক হয়
+// (বিদ্যমান per-card প্যাটার্নের মতোই, শুধু doc id-টা স্থির)।
+// ==== PROFILE LOGIC START ====
+var PROFILE_STORE_KEY = "library-profile-v1";
+var PROFILE_FIELDS = ["name", "role", "brand", "niche", "bio", "link", "tone"];
+var profileCache = null;
+function emptyProfile() {
+  return { name: "", role: "", brand: "", niche: "", bio: "", link: "", tone: "", photo: "", updatedAt: 0 };
+}
+function cleanProfile(raw) {
+  var p = emptyProfile();
+  if (!raw || typeof raw !== "object") return p;
+  PROFILE_FIELDS.forEach(function (k) { if (typeof raw[k] === "string") p[k] = raw[k]; });
+  if (typeof raw.photo === "string") p.photo = raw.photo;
+  if (typeof raw.updatedAt === "number" && isFinite(raw.updatedAt)) p.updatedAt = raw.updatedAt;
+  return p;
+}
+function getProfile() {
+  if (!profileCache) profileCache = cleanProfile(loadStore(PROFILE_STORE_KEY));
+  return profileCache;
+}
+function saveProfileLocal(p) {
+  profileCache = cleanProfile(p);
+  saveStore(PROFILE_STORE_KEY, profileCache);
+  return profileCache;
+}
+// chatRequests ডকুমেন্টের সঙ্গে যাওয়া snapshot — শুধু ভরা
+// ফিল্ডগুলোই, যাতে Mini উদাহরণ বানানোর সময় এই তথ্য ব্যবহার
+// করতে পারে। ছবি থাকলে সেটাও যায় (reference হিসেবে)।
+function profileSnapshot() {
+  var p = getProfile();
+  var s = {};
+  PROFILE_FIELDS.forEach(function (k) { if (p[k]) s[k] = p[k]; });
+  if (p.photo) s.photo = p.photo;
+  return s;
+}
+var PROFILE_PLACEHOLDERS = [
+  ["name", ["[নাম]", "[NAME]", "[আপনার নাম]", "{name}"]],
+  ["brand", ["[ব্র্যান্ড]", "[BRAND]", "[ব্র্যান্ডের নাম]", "[পেজের নাম]", "[ব্যবসার নাম]", "{brand}"]],
+  ["niche", ["[আপনার নিশ]", "[নিশ]", "[NICHE]", "{niche}"]],
+  ["role", ["[পেশা]", "[আপনার পেশা]", "{role}"]],
+  ["bio", ["[বায়ো]", "[পরিচিতি]", "{bio}"]],
+  ["link", ["[লিংক]", "[ওয়েবসাইট]", "{link}"]],
+  ["tone", ["[টোন]", "[স্টাইল]", "{tone}"]]
+];
+// প্রম্পট কপির সময় placeholder-এ প্রোফাইলের মান বসে;
+// প্রোফাইলে মান না থাকলে placeholder যেমন আছে তেমনই থাকে।
+function applyProfilePlaceholders(text) {
+  if (typeof text !== "string" || !text) return { text: text, changed: false };
+  var p = getProfile();
+  var out = text, changed = false;
+  PROFILE_PLACEHOLDERS.forEach(function (pair) {
+    var val = p[pair[0]];
+    if (!val) return;
+    pair[1].forEach(function (ph) {
+      if (out.indexOf(ph) !== -1) { out = out.split(ph).join(val); changed = true; }
+    });
+  });
+  return { text: out, changed: changed };
+}
+// ক্লাউড বনাম লোকাল: যার updatedAt নতুন সে জেতে। ক্লাউড
+// পুরনো বা সমান হলে null — কিছুই বদলায় না।
+function profileFromCloud(local, cloudRaw) {
+  if (!cloudRaw || typeof cloudRaw !== "object") return null;
+  var cloud = cleanProfile(cloudRaw);
+  if (!(cloud.updatedAt > ((local && local.updatedAt) || 0))) return null;
+  return cloud;
+}
+window.__applyProfileFromState = function () {
+  var doc = userState["__profile__"];
+  if (!doc || !doc.profile) return;
+  var merged = profileFromCloud(getProfile(), doc.profile);
+  if (!merged) return;
+  saveProfileLocal(merged);
+  if (typeof refreshProfileUI === "function") refreshProfileUI();
+};
+// ==== PROFILE LOGIC END ====
+
+function persistProfile() {
+  if (!fb || !fb.isOwner) return;
+  var f = fb.fns;
+  f.setDoc(f.doc(fb.db, "userState", "__profile__"),
+    { profile: Object.assign({}, getProfile()), updatedAt: f.serverTimestamp() }, { merge: true })
+    .catch(function (e) { console.warn("প্রোফাইল সেভ হয়নি:", e); });
+}
+function refreshProfileUI() { syncAuthUI(authAvatarUser); }
+
+// ---------- প্রোফাইল পপ-আপ (শুধু মেনু থেকেই খোলে) ----------
+var profileOverlay = document.getElementById("profileOverlay");
+var profileFileEl = document.getElementById("profileFile");
+var profilePhotoDraft = null; // null = অপরিবর্তিত, "" = সরানো, dataURL = নতুন ছবি
+var PROFILE_INPUTS = { name: "pfName", role: "pfRole", brand: "pfBrand", niche: "pfNiche", bio: "pfBio", link: "pfLink", tone: "pfTone" };
+function renderProfilePhotoPreview() {
+  var box = document.getElementById("profilePhotoPreview");
+  var p = getProfile();
+  var photo = profilePhotoDraft !== null ? profilePhotoDraft : p.photo;
+  box.innerHTML = "";
+  box.classList.remove("is-letter");
+  if (photo) {
+    var im = document.createElement("img");
+    im.alt = "";
+    im.src = photo;
+    box.appendChild(im);
+  } else if (p.name) {
+    box.textContent = p.name.charAt(0).toUpperCase();
+    box.classList.add("is-letter");
+  } else {
+    box.innerHTML = AVATAR_SILHOUETTE;
+  }
+  document.getElementById("profilePhotoRemove").hidden = !photo;
+}
+function fillProfileForm() {
+  var p = getProfile();
+  profilePhotoDraft = null;
+  PROFILE_FIELDS.forEach(function (k) {
+    document.getElementById(PROFILE_INPUTS[k]).value = p[k] || "";
+  });
+  renderProfilePhotoPreview();
+}
+function openProfile() {
+  if (!profileOverlay) return;
+  fillProfileForm();
+  profileOverlay.classList.add("open");
+}
+function closeProfile() {
+  if (profileOverlay) profileOverlay.classList.remove("open");
+}
+[menuAcctAvatar, document.getElementById("menuAcctMain")].forEach(function (el) {
+  if (!el) return;
+  el.addEventListener("click", openProfile);
+  el.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openProfile(); }
+  });
+});
+document.getElementById("closeProfile").addEventListener("click", closeProfile);
+document.getElementById("profileCancel").addEventListener("click", closeProfile);
+profileOverlay.addEventListener("click", function (e) {
+  if (e.target === profileOverlay) closeProfile();
+});
+document.addEventListener("keydown", function (e) {
+  // Capture phase: প্রোফাইল খোলা থাকলে Escape শুধু প্রোফাইলই
+  // বন্ধ করবে — পেছনের মেনুটা নয়।
+  if (e.key === "Escape" && profileOverlay.classList.contains("open")) {
+    e.stopPropagation();
+    closeProfile();
+  }
+}, true);
+document.getElementById("profilePhotoBtn").addEventListener("click", function () { profileFileEl.click(); });
+profileFileEl.addEventListener("change", function () {
+  var file = profileFileEl.files && profileFileEl.files[0];
+  profileFileEl.value = "";
+  if (!file) return;
+  var url = URL.createObjectURL(file);
+  var img = new Image();
+  img.onload = function () {
+    URL.revokeObjectURL(url);
+    profilePhotoDraft = downscaleImage(img, 256, 0.82);
+    renderProfilePhotoPreview();
+  };
+  img.onerror = function () {
+    URL.revokeObjectURL(url);
+    showToast("ছবিটা পড়া যায়নি — আরেকটা ছবি বেছে নাও");
+  };
+  img.src = url;
+});
+document.getElementById("profilePhotoRemove").addEventListener("click", function () {
+  profilePhotoDraft = "";
+  renderProfilePhotoPreview();
+});
+document.getElementById("profileSave").addEventListener("click", function () {
+  var prev = getProfile();
+  var next = { updatedAt: Date.now(), photo: profilePhotoDraft !== null ? profilePhotoDraft : prev.photo };
+  PROFILE_FIELDS.forEach(function (k) {
+    next[k] = document.getElementById(PROFILE_INPUTS[k]).value.trim();
+  });
+  saveProfileLocal(next);
+  persistProfile();
+  refreshProfileUI();
+  closeProfile();
+  showToast("প্রোফাইল সেভ হয়েছে");
+});
+// পেজ লোডে (Firebase ছাড়াও) মেনুর হেডারে প্রোফাইলের
+// নাম/ছবি দেখানোর জন্য একবার রেন্ডার।
+refreshProfileUI();
 
 function initFirebase() {
   import('./firebase-config.js').then(function (cfg) {
@@ -5268,7 +5478,10 @@ function initFirebase() {
     console.warn('Firebase চালু হয়নি — static মোডে চলছে:', e);
     fb = null;
     signInBtn.disabled = true;
-    signInBtn.textContent = 'সাইন ইন এখন অফলাইন';
+    // আইকন বাটন (batch -42): লেখা বসালে আইকন মুছে যেত — অবস্থাটা
+    // tooltip/aria-label-এ জানানো হয়।
+    signInBtn.title = 'সাইন ইন এখন অফলাইন';
+    signInBtn.setAttribute('aria-label', 'সাইন ইন এখন অফলাইন');
   });
 }
 initFirebase();
