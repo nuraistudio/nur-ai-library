@@ -84,8 +84,8 @@
       :root[data-theme="dark"] .st-new  { background: #1d3557; color: #a9ccf5; }
       :root[data-theme="dark"] .st-later{ background: #4d3d10; color: #f2d98c; }
       :root[data-theme="dark"] .st-used { background: #1e4030; color: #9fd8b4; }
-      :root[data-theme="dark"] .status-picker button[aria-pressed="true"].st-new  { background: #1e40af; color: #dbeafe; }
-      :root[data-theme="dark"] .status-picker button[aria-pressed="true"].st-later{ background: #92400e; color: #fde68a; }
+      :root[data-theme="dark"] .status-picker button[aria-pressed="true"].st-new  { background: #2563eb; color: #ffffff; }
+      :root[data-theme="dark"] .status-picker button[aria-pressed="true"].st-later{ background: #b45309; color: #ffffff; }
       :root[data-theme="dark"] .status-picker button[aria-pressed="true"].st-used { background: #166534; color: #bbf7d0; }
       :root[data-theme="dark"] .chat-mic.listening { background: #3a2226; }
       :root[data-theme="dark"] .chat-note { color: #e8a06a; }
@@ -125,9 +125,9 @@
       :root[data-theme="light"] .st-new  { background: #dbeafe; color: #1e4f9c; }
       :root[data-theme="light"] .st-later{ background: #fdf0cd; color: #7a5410; }
       :root[data-theme="light"] .st-used { background: #d9ecdd; color: #1d5c33; }
-      :root[data-theme="light"] .status-picker button[aria-pressed="true"].st-new  { background: #1d4ed8; color: #ffffff; }
-      :root[data-theme="light"] .status-picker button[aria-pressed="true"].st-later{ background: #b45309; color: #ffffff; }
-      :root[data-theme="light"] .status-picker button[aria-pressed="true"].st-used { background: #15803d; color: #ffffff; }
+      :root[data-theme="light"] .status-picker button[aria-pressed="true"].st-new  { background: #1e4f9c; color: #ffffff; }
+      :root[data-theme="light"] .status-picker button[aria-pressed="true"].st-later{ background: #7a5410; color: #ffffff; }
+      :root[data-theme="light"] .status-picker button[aria-pressed="true"].st-used { background: #1d5c33; color: #ffffff; }
       :root[data-theme="light"] .chat-mic.listening { background: #fdebec; }
       :root[data-theme="light"] .chat-note { color: #b3541e; }
       * { box-sizing: border-box; }
@@ -1044,12 +1044,12 @@
         font-size: 14.5px; font-weight: 500;
       }
       .status-picker button[aria-pressed="true"] { border-color: transparent; font-weight: 700; }
-      .status-picker button[aria-pressed="true"].st-new  { background: #1d4ed8; color: #ffffff; }
-      .status-picker button[aria-pressed="true"].st-later{ background: #b45309; color: #ffffff; }
-      .status-picker button[aria-pressed="true"].st-used { background: #15803d; color: #ffffff; }
+      .status-picker button[aria-pressed="true"].st-new  { background: #1e4f9c; color: #ffffff; }
+      .status-picker button[aria-pressed="true"].st-later{ background: #7a5410; color: #ffffff; }
+      .status-picker button[aria-pressed="true"].st-used { background: #1d5c33; color: #ffffff; }
       @media (prefers-color-scheme: dark) {
-        .status-picker button[aria-pressed="true"].st-new  { background: #1e40af; color: #dbeafe; }
-        .status-picker button[aria-pressed="true"].st-later{ background: #92400e; color: #fde68a; }
+        .status-picker button[aria-pressed="true"].st-new  { background: #2563eb; color: #ffffff; }
+        .status-picker button[aria-pressed="true"].st-later{ background: #b45309; color: #ffffff; }
         .status-picker button[aria-pressed="true"].st-used { background: #166534; color: #bbf7d0; }
       }
 
@@ -1286,7 +1286,11 @@
   text-overflow: ellipsis; white-space: nowrap;
 }
 @media (max-width: 480px) {
-  .auth-name { display: none; }
+  /* The signed-in email must stay VISIBLE on mobile too (fix,
+     2026-12-01): it used to be display:none here, so on the
+     phone there was no way to tell which account was signed
+     in. It now wraps inside a narrow slot beside the heading. */
+  .auth-name { max-width: 118px; font-size: 12px; white-space: normal; word-break: break-all; line-height: 1.3; }
   .auth-btn { padding: 6px 10px; font-size: 13.5px; }
 }
 /* Prompt divider lines (user's FINAL rule, 2026-11-30 — this
@@ -1409,7 +1413,13 @@
   position: relative;
   overflow: hidden;
   border-radius: 10px;
-  background: #c2434e;
+  /* The red Delete layer stays TRANSPARENT at rest (fix,
+     2026-12-01): with the red as the wrapper's permanent
+     background, the entry's rounded corners anti-alias against
+     it and a faint pink fringe showed at all four corners even
+     with matching radii. The red now paints only while the
+     entry is actually sliding or held open (rules below). */
+  background: transparent;
   box-shadow: var(--shadow);
 }
 .upd-swipe .upd-item {
@@ -1420,6 +1430,10 @@
 }
 .upd-swipe .upd-item.swiping { transition: none; }
 .upd-swipe.open .upd-item { transform: translateX(-92px); }
+/* The red Delete layer paints ONLY while an entry is being
+   dragged or held open — never at rest (see .upd-swipe above). */
+.upd-swipe.open,
+.upd-swipe:has(> .upd-item.swiping) { background: #c2434e; }
 .upd-del {
   position: absolute; top: 0; right: 0; bottom: 0;
   width: 92px; z-index: 0;
@@ -1441,27 +1455,30 @@
 
 /* ---------- Built-example button colours (Muse page rules) ----------
    hidden, reading "উদাহরণ দেখুন": GREEN; open, reading
-   "উদাহরণ বন্ধ করুন": DEEP TEAL-GREEN. The label/colour flip only
-   once the example has actually arrived (showBuiltExample's
-   onReady), never at the click itself. */
+   "উদাহরণ বন্ধ করুন": WHITE in BOTH themes (user's decision,
+   2026-12-01 — the earlier deep teal-green is superseded), with
+   a fixed dark-teal label so it stays readable on the white in
+   light and dark alike. The label/colour flip only once the
+   example has actually arrived (showBuiltExample's onReady),
+   never at the click itself. */
 .tool-btn.has-example { background: #1d5c33; border-color: #1d5c33; color: #ffffff; font-weight: 600; }
 .tool-btn.has-example:hover { background: #17492a; border-color: #17492a; color: #ffffff; }
-.tool-btn.has-example[aria-pressed="true"] { background: #0b4f45; border-color: #0b4f45; color: #ffffff; }
-.tool-btn.has-example[aria-pressed="true"]:hover { background: #083d35; border-color: #083d35; color: #ffffff; }
+.tool-btn.has-example[aria-pressed="true"] { background: #ffffff; border-color: var(--border-strong); color: #083d35; }
+.tool-btn.has-example[aria-pressed="true"]:hover { background: #eef4f2; border-color: var(--border-strong); color: #083d35; }
 @media (prefers-color-scheme: dark) {
   .tool-btn.has-example { background: #166534; border-color: #166534; color: #bbf7d0; }
   .tool-btn.has-example:hover { background: #14532d; border-color: #14532d; color: #bbf7d0; }
-  .tool-btn.has-example[aria-pressed="true"] { background: #0e5f54; border-color: #0e5f54; color: #ffffff; }
-  .tool-btn.has-example[aria-pressed="true"]:hover { background: #0a463d; border-color: #0a463d; color: #ffffff; }
+  .tool-btn.has-example[aria-pressed="true"] { background: #ffffff; border-color: var(--border-strong); color: #083d35; }
+  .tool-btn.has-example[aria-pressed="true"]:hover { background: #eef4f2; border-color: var(--border-strong); color: #083d35; }
 }
 :root[data-theme="dark"] .tool-btn.has-example { background: #166534; border-color: #166534; color: #bbf7d0; }
 :root[data-theme="dark"] .tool-btn.has-example:hover { background: #14532d; border-color: #14532d; color: #bbf7d0; }
-:root[data-theme="dark"] .tool-btn.has-example[aria-pressed="true"] { background: #0e5f54; border-color: #0e5f54; color: #ffffff; }
-:root[data-theme="dark"] .tool-btn.has-example[aria-pressed="true"]:hover { background: #0a463d; border-color: #0a463d; color: #ffffff; }
+:root[data-theme="dark"] .tool-btn.has-example[aria-pressed="true"] { background: #ffffff; border-color: var(--border-strong); color: #083d35; }
+:root[data-theme="dark"] .tool-btn.has-example[aria-pressed="true"]:hover { background: #eef4f2; border-color: var(--border-strong); color: #083d35; }
 :root[data-theme="light"] .tool-btn.has-example { background: #1d5c33; border-color: #1d5c33; color: #ffffff; }
 :root[data-theme="light"] .tool-btn.has-example:hover { background: #17492a; border-color: #17492a; color: #ffffff; }
-:root[data-theme="light"] .tool-btn.has-example[aria-pressed="true"] { background: #0b4f45; border-color: #0b4f45; color: #ffffff; }
-:root[data-theme="light"] .tool-btn.has-example[aria-pressed="true"]:hover { background: #083d35; border-color: #083d35; color: #ffffff; }
+:root[data-theme="light"] .tool-btn.has-example[aria-pressed="true"] { background: #ffffff; border-color: var(--border-strong); color: #083d35; }
+:root[data-theme="light"] .tool-btn.has-example[aria-pressed="true"]:hover { background: #eef4f2; border-color: var(--border-strong); color: #083d35; }
 
 /* ---------- Prompt tools row: always ONE line, full-width spread ---------- */
 .prompt-tools { flex-wrap: nowrap; }
@@ -1714,7 +1731,7 @@ button, button * { font-family: var(--font-button); }
 #masterOverlay .src-summary,
 #masterOverlay .src-card,
 #masterOverlay .upd-item { background: var(--mi-card-bg); border-radius: 16px; }
-#masterOverlay .filter-status .status-picker { border-radius: 14px; box-shadow: var(--sb-sh); }
+#masterOverlay .filter-status .status-picker { border-radius: 12px; box-shadow: var(--sb-sh); }
 #masterOverlay .seg,
 #masterOverlay .fav-filter,
 #masterOverlay .filter-reset,
@@ -1781,6 +1798,13 @@ button, button * { font-family: var(--font-button); }
 }
 .status-picker {
   display: flex; flex-wrap: nowrap;
+  /* NO gap between the segments (parity fix, 2026-12-01): the
+     Muse control's three segments touch each other, divided
+     only by the hairline border-left on each following button.
+     The older detail-sheet block further up sets gap: 6px (5px
+     on small screens); this later rule zeroes it, in the menu's
+     full-width picker and the detail bar's compact one alike. */
+  gap: 0;
   width: 264px; max-width: 100%;
   border: 1px solid var(--border-strong);
   border-radius: 10px;

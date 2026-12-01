@@ -1493,7 +1493,13 @@ var BN = "০১২৩৪৫৬৭৮৯";
       });
 
       document.getElementById("closeSheet").addEventListener("click", closeSheet);
-      overlay.addEventListener("click", function (e) { if (e.target === overlay) closeSheet(); });
+      overlay.addEventListener("click", function (e) {
+        if (e.target !== overlay) return;
+        // A backdrop tap on the (dimmed) heading's spot = Home,
+        // not just close (see clickOnHeadingArea).
+        if (clickOnHeadingArea(e)) { goHome(); return; }
+        closeSheet();
+      });
       document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSheet(); });
       // ---------- Prompt box copy ----------
       // There is NO box-level "কপি করুন" button under the detail
@@ -2938,6 +2944,71 @@ var BN = "০১২৩৪৫৬৭৮৯";
           chatPendingEl.hidden = true;
           chatPendingEl.innerHTML = "";
         }
+        syncChatFromFirestore();
+      }
+
+      // ---------- Chat history sync from Firestore (fix, 2026-12-01) ----------
+      // The conversation itself lives ONLY in this device's
+      // localStorage (library-chat-v1), and saveStore swallows
+      // quota errors silently — a photo message's data URL can
+      // push the store past the quota, the save then fails
+      // without a word, and the photo is gone after a reload,
+      // even on the same device; on any other device the whole
+      // conversation is missing. The image messages DO exist
+      // server-side as chatRequests docs, so when the owner is
+      // signed in, this card's docs are read back and merged
+      // into the local history: the photos and their texts then
+      // appear on every device and survive reloads. Dedup: a
+      // message stamped with its doc id (fsid, stamped at send
+      // time in sendChatRequest) is never merged twice; an
+      // unstamped local photo message is matched to its doc by
+      // text + closest send time and stamped, not duplicated.
+      // Signed-out behaviour is untouched (the read is the
+      // owner-only pattern the exampleRequests read already uses).
+      var chatFsFetched = {};
+      function syncChatFromFirestore() {
+        if (!currentItem) return;
+        if (!fb || !fb.isOwner || !fb.fns || !fb.fns.getDocs) return;
+        var cid = String(currentItem.id);
+        if (chatFsFetched[cid]) return;
+        chatFsFetched[cid] = true;
+        var f = fb.fns;
+        f.getDocs(f.collection(fb.db, "chatRequests")).then(function (snap) {
+          var docs = [];
+          snap.forEach(function (d) {
+            var v = d.data() || {};
+            if (String(v.cardId) !== cid) return;
+            var ts = 0;
+            try { ts = v.createdAt && v.createdAt.toMillis ? v.createdAt.toMillis() : 0; } catch (e) {}
+            docs.push({ id: d.id, text: v.text || "", image: v.image || "", ts: ts });
+          });
+          if (!docs.length) return;
+          docs.sort(function (a, b) { return a.ts - b.ts; });
+          var hist = chatStore[currentItem.id] || (chatStore[currentItem.id] = []);
+          var changed = false;
+          docs.forEach(function (doc) {
+            var stamped = false, best = null, bestDiff = Infinity;
+            hist.forEach(function (m) {
+              if (m.fsid === doc.id) stamped = true;
+              else if (!m.fsid && m.from === "me" && m.img && (m.text || "") === doc.text) {
+                var diff = doc.ts && m.ts ? Math.abs(m.ts - doc.ts) : 0;
+                if (diff < bestDiff) { bestDiff = diff; best = m; }
+              }
+            });
+            if (stamped) return;
+            if (best) { best.fsid = doc.id; changed = true; return; }
+            hist.push({ from: "me", text: doc.text, img: doc.image || undefined, ts: doc.ts || Date.now(), fsid: doc.id });
+            changed = true;
+          });
+          if (!changed) return;
+          hist.sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); });
+          if (hist.length > 80) chatStore[currentItem.id] = hist.slice(hist.length - 80);
+          saveStore("library-chat-v1", chatStore);
+          if (currentItem && String(currentItem.id) === cid) renderChat();
+        }).catch(function (e) {
+          console.warn("chatRequests পড়া যায়নি:", e);
+          delete chatFsFetched[cid];
+        });
       }
 
       function cleanCmdTail(s) {
@@ -3056,7 +3127,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // the chatRequests block in firestore.rules to be published
       // in the Firebase Console — until then the write fails and
       // the failure is reported, never faked.
-      function sendChatRequest(it, text, imageData) {
+      function sendChatRequest(it, text, imageData, msg) {
         if (!fb || !fb.isOwner) return; // signed-out: local preview only
         var f = fb.fns;
         f.addDoc(f.collection(fb.db, "chatRequests"), {
@@ -3066,6 +3137,11 @@ var BN = "০১২৩৪৫৬৭৮৯";
           image: imageData || "",
           createdAt: f.serverTimestamp(),
           status: "pending"
+        }).then(function (ref) {
+          // Stamp the local message with its Firestore doc id, so
+          // the history sync above recognises it on every device
+          // and never merges a duplicate copy of it.
+          if (msg && ref && ref.id) { msg.fsid = ref.id; saveStore("library-chat-v1", chatStore); }
         }).catch(function (e) {
           console.warn("chatRequests লেখা যায়নি:", e);
           showToast("ছবিটা Mini-র কাছে পাঠানো যায়নি — শুধু এই ডিভাইসে রাখা হয়েছে");
@@ -3085,7 +3161,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         hist.push(myMsg);
         var replies = [];
         if (attach) {
-          sendChatRequest(currentItem, text, attach.remote);
+          sendChatRequest(currentItem, text, attach.remote, myMsg);
           replies.push("ছবিসহ বার্তাটা Mini-র কাছে পাঠিয়ে দিলাম।");
           clearChatAttach();
         }
@@ -3336,7 +3412,13 @@ var BN = "০১২৩৪৫৬৭৮৯";
       }
       masterOpenBtn.addEventListener("click", openMaster);
       document.getElementById("closeMaster").addEventListener("click", closeMaster);
-      masterOverlay.addEventListener("click", function (e) { if (e.target === masterOverlay) closeMaster(); });
+      masterOverlay.addEventListener("click", function (e) {
+        if (e.target !== masterOverlay) return;
+        // A backdrop tap on the (dimmed) heading's spot = Home,
+        // not just close (see clickOnHeadingArea).
+        if (clickOnHeadingArea(e)) { goHome(); return; }
+        closeMaster();
+      });
       document.addEventListener("keydown", function (e) {
         if (e.key === "Escape") closeMaster();
       });
@@ -3503,6 +3585,24 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // left the filters untouched was superseded after the user
       // tested live and could not get Home from a filtered view.)
       var homeHeading = document.getElementById("homeHeading");
+      // While the menu or a card detail is open, the heading
+      // sits UNDER the overlay's backdrop — a tap on the
+      // heading's visible (dimmed) spot lands on the backdrop,
+      // not on the heading, so it only closed the overlay and
+      // goHome never ran (fix, 2026-12-01). The overlays'
+      // backdrop handlers below ask this helper first: a
+      // backdrop tap inside the heading's on-screen rectangle
+      // means Home. Where a sheet physically covers the heading
+      // (the near-fullscreen menu on a phone), the tap lands on
+      // the sheet itself and this cannot apply — the heading's
+      // rectangle is off-screen/hidden then anyway (a hidden,
+      // translated-away top bar reports a rect no tap can hit).
+      function clickOnHeadingArea(e) {
+        if (!homeHeading || typeof e.clientX !== "number") return false;
+        var r = homeHeading.getBoundingClientRect();
+        if (!r.width || r.bottom <= 0 || r.top >= window.innerHeight) return false;
+        return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      }
       function goHome() {
         // Home always lands on the gallery: drop any pending
         // return-to-Updates marker and the saved scroll position
@@ -3593,6 +3693,13 @@ function initFirebase() {
       };
       signInBtn.addEventListener('click', function () {
         var provider = new authMod.GoogleAuthProvider();
+        // Always show Google's account chooser (fix, 2026-12-01):
+        // without this, sign-in silently reuses whichever account
+        // the browser/phone is already on, and the user cannot
+        // tell or choose which email is signing in — on mobile
+        // (redirect flow) there was no account step at all. The
+        // same provider object feeds both popup and redirect.
+        provider.setCustomParameters({ prompt: 'select_account' });
         authMod.signInWithPopup(auth, provider)
           .catch(function (e) {
             // হোম-স্ক্রিন (standalone) মোডে পপআপ ব্লক হয় — তখন পুরো
@@ -3608,7 +3715,7 @@ function initFirebase() {
         fb.isOwner = !!(user && user.email === OWNER_EMAIL);
         signInBtn.hidden = !!user;
         authUserEl.hidden = !user;
-        if (user) authNameEl.textContent = user.displayName || user.email || '';
+        if (user) authNameEl.textContent = user.email || user.displayName || '';
         userState = {};
         var done = function () {
           syncItemsFromState();
