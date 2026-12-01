@@ -1598,7 +1598,7 @@ button, button * { font-family: var(--font-button); }
 @media (prefers-color-scheme: dark) {
   :root {
     --sb-sh: 0 -12px 30px -6px rgba(0,0,0,.55);
-    --mi-sheet-bg: var(--panel);
+    --mi-sheet-bg: #2e2e30;
     --mi-panel-bg: var(--bg-soft);
     --mi-card-bg: var(--panel);
     --mi-s1-bg: #2563eb; --mi-s1-fg: #ffffff; --mi-s1-bd: #2563eb;
@@ -1608,7 +1608,7 @@ button, button * { font-family: var(--font-button); }
 }
 :root[data-theme="dark"] {
   --sb-sh: 0 -12px 30px -6px rgba(0,0,0,.55);
-  --mi-sheet-bg: var(--panel);
+  --mi-sheet-bg: #2e2e30;
   --mi-panel-bg: var(--bg-soft);
   --mi-card-bg: var(--panel);
   --mi-s1-bg: #2563eb; --mi-s1-fg: #ffffff; --mi-s1-bd: #2563eb;
@@ -1640,7 +1640,13 @@ button, button * { font-family: var(--font-button); }
    (--mi-sheet-bg, ওপরের ব্লকে), ভাঁজ বক্স #fcfcfa ও বর্ডারহীন,
    খোলা বক্স একদম সাদা (নিচে light-scoped rule-এ) — বর্ডারও
    নেই, ছায়াও নেই; অ্যাক্টিভ বোঝা যায় শুধু সাদা গা + বোল্ড
-   হেডিং + ভরা বৃত্তের chevron দিয়ে। dark হুবহু আগের মতো। */
+   হেডিং + ভরা বৃত্তের chevron দিয়ে। dark হুবহু আগের মতো।
+   হালনাগাদ (মকআপ darkmatch-1, user's approval, 2026-12-02):
+   এবার dark-ও একই প্যাটার্নে — প্যানেল #2e2e30 (ওপরের
+   ভেরিয়েবল ব্লকে), ভাঁজ বক্স #1d1d1f ও বর্ডারহীন, খোলা
+   বক্স #0a0a0c-ই থাকল তবে বর্ডার ও ছায়া দুটোই বাদ
+   (ভেরিয়েবলে transparent/none); অ্যাক্টিভ বোঝা যায় কালো
+   গা + বোল্ড সাদা হেডিং + হালকা ভরা বৃত্তের chevron দিয়ে। */
 :root {
   --mi-box-bg: #fcfcfa; --mi-box-bd: transparent;
   --mi-box-open-bd: transparent;
@@ -1650,17 +1656,17 @@ button, button * { font-family: var(--font-button); }
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --mi-box-bg: #242424; --mi-box-bd: #3d3d3d;
-    --mi-box-open-bd: #000000;
-    --mi-box-open-shadow: 0 12px 30px rgba(0,0,0,.65), 0 3px 8px rgba(0,0,0,.45);
+    --mi-box-bg: #1d1d1f; --mi-box-bd: transparent;
+    --mi-box-open-bd: transparent;
+    --mi-box-open-shadow: none;
     --mi-box-open-head: #ffffff;
     --mi-chev-bg: #e9e9e7; --mi-chev-fg: #0a0a0c;
   }
 }
 :root[data-theme="dark"] {
-  --mi-box-bg: #242424; --mi-box-bd: #3d3d3d;
-  --mi-box-open-bd: #000000;
-  --mi-box-open-shadow: 0 12px 30px rgba(0,0,0,.65), 0 3px 8px rgba(0,0,0,.45);
+  --mi-box-bg: #1d1d1f; --mi-box-bd: transparent;
+  --mi-box-open-bd: transparent;
+  --mi-box-open-shadow: none;
   --mi-box-open-head: #ffffff;
   --mi-chev-bg: #e9e9e7; --mi-chev-fg: #0a0a0c;
 }
@@ -2288,7 +2294,8 @@ button, button * { font-family: var(--font-button); }
 }
 /* খোলা/অ্যাক্টিভ অবস্থা — অপশন ৩ (user's pick from 3 mockups,
    2026-12-02): আগের রঙিন হেডিং-বার আর বডির নীল টিন্ট দুটোই
-   বাদ। dark-এ খোলা বক্স ছায়ায় ভেসে ওঠে (ভেরিয়েবলের মান);
+   বাদ। dark-এও এখন ছায়া/বর্ডার নেই (darkmatch হালনাগাদ,
+   2026-12-02 — ভেরিয়েবলে none/transparent);
    light-এ swaplight-2 অনুযায়ী (user's approval, 2026-12-02)
    ছায়া ও বর্ডার দুটোই নেই (ভেরিয়েবলে none/transparent) —
    খোলা বক্সের সাদা গা নিচের light-scoped rule থেকে আসে। */
@@ -2324,7 +2331,9 @@ button, button * { font-family: var(--font-button); }
    নিরপেক্ষ সারফেসগুলো #17171a, লাইন #2e2e33, যাতে সব লেখা/
    চিপ/সেগমেন্ট পরিষ্কার পড়া যায়। বর্ডার (কালো), গাঢ় ছায়া,
    সাদা হেডিং আর chevron-গ্লিফের মান ওপরের dark ভেরিয়েবল
-   ব্লকেই বদলানো আছে। শুধু ডার্ক কনটেক্সটে — লাইট থিম হুবহু
+   ব্লকেই বদলানো আছে। (হালনাগাদ, darkmatch-1, 2026-12-02:
+   বর্ডার ও গাঢ় ছায়া বাদ — ভেরিয়েবলে transparent/none।)
+   শুধু ডার্ক কনটেক্সটে — লাইট থিম হুবহু
    আগের মতো। সিলেক্টেড সেগমেন্ট/স্ট্যাটাস/চিপের নিজের রঙ
    আগের মতোই থাকে; এখানে শুধু অনির্বাচিত সারফেসগুলো বদলায়। */
 @media (prefers-color-scheme: dark) {
@@ -2349,6 +2358,15 @@ button, button * { font-family: var(--font-button); }
 :root[data-theme="dark"] #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .chip:not([aria-pressed="true"]) { background: #17171a; }
 :root[data-theme="dark"] #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .src-summary,
 :root[data-theme="dark"] #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .src-card { background: #17171a; }
+/* ডার্কে ক্যাটাগরি চিপ (মকআপ darkmatch-1 + ব্যবহারকারীর চূড়ান্ত
+   সিদ্ধান্ত, 2026-12-02): ইনঅ্যাক্টিভ চিপের হালকা গা (#17171a,
+   ওপরের খোলা-বক্স rule-এ) থাকবে, শুধু বর্ডার থাকবে না।
+   অ্যাক্টিভ চিপের ভরা রঙ আগের মতোই (:not দিয়ে বাইরে রাখা)।
+   শুধু ডার্ক কনটেক্সটে — লাইট হুবহু আগের মতো। */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) #masterOverlay .chip:not([aria-pressed="true"]) { border-color: transparent; }
+}
+:root[data-theme="dark"] #masterOverlay .chip:not([aria-pressed="true"]) { border-color: transparent; }
 /* লাইট থিমে খোলা বক্সের সাদা গা (মকআপ swaplight-2, user's
    approval, 2026-12-02): প্যানেলের গা #ecece9-এর ওপর খোলা
    বক্স একদম সাদা #ffffff — বর্ডার ও ছায়া ভেরিয়েবলেই বাদ
