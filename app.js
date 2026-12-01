@@ -1904,15 +1904,15 @@ var BN = "০১২৩৪৫৬৭৮৯";
           { match: "স্যালারি নেগোসিয়েশন স্ক্রিপ্ট", ts: Date.UTC(2026, 10, 30, 16, 27, 10), img: "assets/example-card74-step8.webp", alt: "ধাপ ৮-এর উদাহরণ — বেতন নিয়ে দরকষাকষির স্ক্রিপ্ট ডকুমেন্ট (ফোন কল ও ইমেইল দুটো ভার্সন)" }
         ],
         "78": [
-          { match: "Parallel Universe", ts: Date.UTC(2026, 10, 30, 19, 51, 0), img: "assets/example-card78-step1.webp", alt: "ধাপ ১-এর উদাহরণ — লাইব্রেরিতে একই মুখের ৫ রূপ: নভোচারী, উদ্ভাবক, বিলিয়নেয়ার, এজেন্ট, সামুরাই" },
-          { match: "Miniature Empire", ts: Date.UTC(2026, 11, 1, 15, 17, 0), img: "assets/example-card78-step2.webp", alt: "ধাপ ২-এর উদাহরণ — কাঠের ডেস্কে বসা মানুষের চারপাশে ক্ষুদে 3D ভার্সন: ক্যামেরা, কিবোর্ড, কফির মগে চড়ছে" },
-          { match: "Reality Breaker", ts: Date.UTC(2026, 11, 1, 15, 17, 0), img: "assets/example-card78-step3.webp", alt: "ধাপ ৩-এর উদাহরণ — ভাঙা কাঁচের স্মার্টফোন স্ক্রিন ভেঙে বেরিয়ে আসা মানুষ, চারপাশে রিঅ্যাকশন আইকন" },
-          { match: "Living Action Figure", ts: Date.UTC(2026, 11, 1, 15, 17, 0), img: "assets/example-card78-step4.webp", alt: "ধাপ ৪-এর উদাহরণ — লাক্সারি ব্লিস্টার প্যাকেজিংয়ে ডিজিটাল ক্রিয়েটর অ্যাকশন ফিগার, ল্যাপটপ-ফোন-ক্যামেরা-কফি কাপসহ" },
-          { match: "Giant in the City", ts: Date.UTC(2026, 11, 1, 15, 17, 0), img: "assets/example-card78-step5.webp", alt: "ধাপ ৫-এর উদাহরণ — ফিউচারিস্টিক শহরের কাঁচের টাওয়ারের মাঝে বসা দৈত্যাকার মানুষ, নিচে হলুদ ট্যাক্সি" },
+          { match: "Parallel Universe", ts: Date.UTC(2026, 11, 1, 21, 13, 0), img: "assets/example-card78-step1-v2.webp", alt: "ধাপ ১-এর উদাহরণ — লাইব্রেরিতে একই মুখের ৫ রূপ: নভোচারী, উদ্ভাবক, বিলিয়নেয়ার, এজেন্ট, সামুরাই" },
+          { match: "Miniature Empire", ts: Date.UTC(2026, 11, 1, 21, 13, 0), img: "assets/example-card78-step2-v2.webp", alt: "ধাপ ২-এর উদাহরণ — কাঠের ডেস্কে বসা মানুষের চারপাশে ক্ষুদে 3D ভার্সন: ক্যামেরা, কিবোর্ড, কফির মগে চড়ছে" },
+          { match: "Reality Breaker", ts: Date.UTC(2026, 11, 1, 21, 13, 0), img: "assets/example-card78-step3-v2.webp", alt: "ধাপ ৩-এর উদাহরণ — ভাঙা কাঁচের স্মার্টফোন স্ক্রিন ভেঙে বেরিয়ে আসা মানুষ, চারপাশে রিঅ্যাকশন আইকন" },
+          { match: "Living Action Figure", ts: Date.UTC(2026, 11, 1, 21, 13, 0), img: "assets/example-card78-step4-v2.webp", alt: "ধাপ ৪-এর উদাহরণ — লাক্সারি ব্লিস্টার প্যাকেজিংয়ে ডিজিটাল ক্রিয়েটর অ্যাকশন ফিগার, ল্যাপটপ-ফোন-ক্যামেরা-কফি কাপসহ" },
+          { match: "Giant in the City", ts: Date.UTC(2026, 11, 1, 21, 13, 0), img: "assets/example-card78-step5-v2.webp", alt: "ধাপ ৫-এর উদাহরণ — ফিউচারিস্টিক শহরের কাঁচের টাওয়ারের মাঝে বসা দৈত্যাকার মানুষ, নিচে হলুদ ট্যাক্সি" },
           { match: "Cartoon Doppelgänger", ts: Date.UTC(2026, 11, 1, 18, 42, 0), img: "assets/example-card78-step6.webp", alt: "ধাপ ৬-এর উদাহরণ — বাস্তব মানুষের পাশে একই পোশাকে তার 3D কার্টুন ভার্সন, কাঁধে হাত রেখে হাসছে" },
           { match: "Time Traveller", ts: Date.UTC(2026, 11, 1, 18, 42, 0), img: "assets/example-card78-step7.webp", alt: "ধাপ ৭-এর উদাহরণ — একই মুখের ৫ যুগ: প্রাচীন রাজা, মধ্যযুগীয় যোদ্ধা, ১৯২০-এর ভদ্রলোক, আধুনিক উদ্যোক্তা ও সাইবারপাঙ্ক লিডার" },
           { match: "Impossible Selfie", ts: Date.UTC(2026, 11, 1, 18, 42, 0), img: "assets/example-card78-step8.webp", alt: "ধাপ ৮-এর উদাহরণ — মহাকাশ স্টেশনের বাইরে ভাসমান নভোচারীর সেলফি, পেছনে নীল পৃথিবী" },
-          { match: "গোপন টিপস", ts: Date.UTC(2026, 10, 30, 19, 51, 0), img: "assets/example-card78-bonus.webp", alt: "বোনাস টিপসের উদাহরণ — সরাসরি আলোয় তোলা পরিষ্কার মুখের পোর্ট্রেট" }
+          { match: "গোপন টিপস", ts: Date.UTC(2026, 11, 1, 21, 13, 0), img: "assets/example-card78-bonus-v2.webp", alt: "বোনাস টিপসের উদাহরণ — সরাসরি আলোয় তোলা পরিষ্কার মুখের পোর্ট্রেট" }
         ],
         "39": [
           { match: "ভাঁজ, ছেঁড়া", ts: Date.UTC(2026, 10, 30, 19, 51, 36), img: "assets/example-card39-step1.webp", alt: "ধাপ ১-এর উদাহরণ — উঠোনে ১৯৮০-র পরিবারের পরিষ্কার ছবি" },
@@ -1922,6 +1922,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         ],
         "50": [
           { match: "50 Viral Ideas", ts: Date.UTC(2026, 10, 30, 20, 0, 13), img: "assets/example-card50-prompt3.webp", alt: "প্রম্পট ৩-এর উদাহরণ — নোটবুকে ভাইরাল কনটেন্ট আইডিয়ার তালিকা, ফোনে ফেসবুক ফিড" },
+          { match: "Reels & Hook", ts: Date.UTC(2026, 11, 1, 21, 13, 0), img: "assets/example-card50-prompt4.webp", alt: "প্রম্পট ৪-এর উদাহরণ — রিং লাইটের সামনে ফোনে Reels বানাচ্ছেন ক্রিয়েটর, পাশে হুক-মেইন-CTA লেখা নোট ও আচারের জার" },
           { match: "Audit & Rewrite", ts: Date.UTC(2026, 10, 30, 20, 0, 11), img: "assets/example-card50-prompt5.webp", alt: "প্রম্পট ৫-এর উদাহরণ — ফোন ও ল্যাপটপে পোস্ট অডিট ও নতুন করে লেখা" },
           { match: "Content That Converts", ts: Date.UTC(2026, 11, 1, 16, 46, 0), img: "assets/example-card50-prompt6.webp", alt: "প্রম্পট ৬-এর উদাহরণ — ফোনে কাস্টমারের কমেন্ট ও মেসেজ, পাশে নোটবুকে কনটেন্ট আইডিয়া ও মধুর জার" }
         ],
@@ -3041,12 +3042,12 @@ var BN = "০১২৩৪৫৬৭৮৯";
         "74|STAR মেথডে উত্তর সাজানো": Date.UTC(2026, 10, 30, 16, 24, 55),
         "74|কোল্ড ইমেইল ও কভার লেটার": Date.UTC(2026, 10, 30, 16, 27, 11),
         "74|স্যালারি নেগোসিয়েশন স্ক্রিপ্ট": Date.UTC(2026, 10, 30, 16, 27, 10),
-        "78|Parallel Universe": Date.UTC(2026, 10, 30, 19, 51, 0),
-        "78|গোপন টিপস": Date.UTC(2026, 10, 30, 19, 51, 0),
-        "78|Miniature Empire": Date.UTC(2026, 11, 1, 15, 17, 0),
-        "78|Reality Breaker": Date.UTC(2026, 11, 1, 15, 17, 0),
-        "78|Living Action Figure": Date.UTC(2026, 11, 1, 15, 17, 0),
-        "78|Giant in the City": Date.UTC(2026, 11, 1, 15, 17, 0),
+        "78|Parallel Universe": Date.UTC(2026, 11, 1, 21, 13, 0),
+        "78|গোপন টিপস": Date.UTC(2026, 11, 1, 21, 13, 0),
+        "78|Miniature Empire": Date.UTC(2026, 11, 1, 21, 13, 0),
+        "78|Reality Breaker": Date.UTC(2026, 11, 1, 21, 13, 0),
+        "78|Living Action Figure": Date.UTC(2026, 11, 1, 21, 13, 0),
+        "78|Giant in the City": Date.UTC(2026, 11, 1, 21, 13, 0),
         "78|Cartoon Doppelgänger": Date.UTC(2026, 11, 1, 18, 42, 0),
         "78|Time Traveller": Date.UTC(2026, 11, 1, 18, 42, 0),
         "78|Impossible Selfie": Date.UTC(2026, 11, 1, 18, 42, 0),
@@ -3055,6 +3056,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         "39|Lighting": Date.UTC(2026, 10, 30, 20, 0, 8),
         "39|Print-ready master": Date.UTC(2026, 10, 30, 19, 51, 35),
         "50|50 Viral Ideas": Date.UTC(2026, 10, 30, 20, 0, 13),
+        "50|Reels & Hook": Date.UTC(2026, 11, 1, 21, 13, 0),
         "50|Audit & Rewrite": Date.UTC(2026, 10, 30, 20, 0, 11),
         "50|Content That Converts": Date.UTC(2026, 11, 1, 16, 46, 0),
         "26|Documentary & Suspense": Date.UTC(2026, 10, 30, 20, 0, 9),
@@ -5407,11 +5409,17 @@ function initFirebase() {
           });
       });
       signOutBtn.addEventListener('click', function () { authMod.signOut(auth); });
+      // লাইভ সিঙ্কের (batch -43) listener unsubscribe হ্যান্ডল —
+      // auth বদলালে পুরনো listener বন্ধ করে নতুন বসে।
+      var unsubUserState = null;
+      var unsubExampleReqs = null;
       authMod.onAuthStateChanged(auth, function (user) {
         fb.user = user;
         fb.isOwner = !!(user && user.email === OWNER_EMAIL);
         syncAuthUI(user);
         userState = {};
+        if (unsubUserState) { try { unsubUserState(); } catch (e) {} unsubUserState = null; }
+        if (unsubExampleReqs) { try { unsubExampleReqs(); } catch (e) {} unsubExampleReqs = null; }
         var done = function () {
           syncItemsFromState();
           render();
@@ -5419,10 +5427,34 @@ function initFirebase() {
           if (user && !fb.isOwner) showToast('এই অ্যাকাউন্টে edit করা যাবে না — শুধু দেখা যাবে।');
         };
         if (fb.isOwner) {
-          fsMod.getDocs(fsMod.collection(db, 'userState')).then(function (snap) {
-            snap.forEach(function (d) { userState[d.id] = d.data(); });
-            done();
-          }).catch(function (e) { console.warn('userState পড়া যায়নি:', e); done(); });
+          // লাইভ সিঙ্ক (batch -43, ব্যবহারকারী 2026-12-02): একই
+          // ইমেইলে সব ডিভাইসে একই অবস্থা — userState (★ প্রিয়,
+          // কার্ডের অবস্থা ইত্যাদি) আর exampleRequests এখন শুধু
+          // পেজ খোলার সময় একবার পড়ে থেমে থাকে না; লাইভ
+          // listener-এ থাকে, তাই অন্য ডিভাইসে বদল এলেই এখানে
+          // রিফ্রেশ ছাড়াই আপডেট হয়। নিজের ডিভাইসের লেখার
+          // প্রতিধ্বনি (একই তথ্য ফিরে আসা) signature মিলিয়ে
+          // বাদ দেওয়া হয়, যাতে অযথা re-render না হয়।
+          // onSnapshot না পাওয়া গেলে আগের একবার-পড়া পথই ফলব্যাক।
+          var stateSig = function (map) {
+            var keys = Object.keys(map).sort();
+            var parts = [];
+            for (var i = 0; i < keys.length; i++) {
+              var d = map[keys[i]] || {};
+              var fields = {};
+              for (var k in d) { if (k !== 'updatedAt') fields[k] = d[k]; }
+              parts.push(keys[i] + '=' + JSON.stringify(fields));
+            }
+            return parts.join('|');
+          };
+          var stateSnapSeen = false;
+          var applyUserStateSnap = function (snap) {
+            var fresh = {};
+            snap.forEach(function (d) { fresh[d.id] = d.data(); });
+            var changed = stateSig(fresh) !== stateSig(userState);
+            userState = fresh;
+            if (!stateSnapSeen || changed) { stateSnapSeen = true; done(); }
+          };
           // Example requests in Firestore: documents Mini has
           // marked "done" go to the completion check, documents
           // still "pending" are adopted (batch -36) — a request
@@ -5432,7 +5464,7 @@ function initFirebase() {
           // here (batch -38). Fully defensive — until the
           // exampleRequests rule is published this read simply
           // fails and nothing changes.
-          fsMod.getDocs(fsMod.collection(db, 'exampleRequests')).then(function (snap) {
+          var applyExampleRequestsSnap = function (snap) {
             var doneMap = {};
             var pendingList = [];
             var cancelledList = [];
@@ -5468,7 +5500,14 @@ function initFirebase() {
             // path, marking its document "done").
             if (window.__adoptFsPendingRequests) window.__adoptFsPendingRequests(pendingList);
             if (window.__setFsDoneRequests) window.__setFsDoneRequests(doneMap);
-          }).catch(function () { /* collection rule not published yet — ignore */ });
+          };
+          if (fsMod.onSnapshot) {
+            unsubUserState = fsMod.onSnapshot(fsMod.collection(db, 'userState'), applyUserStateSnap, function (e) { console.warn('userState লাইভ সিঙ্ক হয়নি:', e); done(); });
+            unsubExampleReqs = fsMod.onSnapshot(fsMod.collection(db, 'exampleRequests'), applyExampleRequestsSnap, function () { /* collection rule not published yet — ignore */ });
+          } else {
+            fsMod.getDocs(fsMod.collection(db, 'userState')).then(applyUserStateSnap).catch(function (e) { console.warn('userState পড়া যায়নি:', e); done(); });
+            fsMod.getDocs(fsMod.collection(db, 'exampleRequests')).then(applyExampleRequestsSnap).catch(function () { /* ignore */ });
+          }
         } else {
           done();
         }

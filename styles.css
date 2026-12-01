@@ -2241,17 +2241,25 @@ button, button * { font-family: var(--font-button); }
 #sheetThumb { position: relative; }
 #sheetThumb > .fav {
   position: absolute; top: 8px; left: 8px; z-index: 3;
-  width: 38px; height: 38px;
+  /* Batch -44 (ব্যবহারকারী, 2026-12-02): কার্ডের থাম্বনেইলের
+     দুই বাটনই উদাহরণের ছবির বাটনের মতো ছোট — 38px থেকে 30px,
+     ভিতরের ★ গ্লিফও অনুপাতে ছোট (19px → 15px)। */
+  width: 30px; height: 30px;
   border: 0; border-radius: 50%;
   background: rgba(0,0,0,.25); box-shadow: none;
   color: #fff;
-  font-size: 19px; line-height: 1;
+  font-size: 15px; line-height: 1;
   display: flex; align-items: center; justify-content: center;
   padding: 0;
   transform: none; transition: none; animation: none;
   -webkit-tap-highlight-color: transparent;
 }
 #sheetThumb > .fav.on { color: #ffd94d; }
+/* Batch -44 (cont.): কার্ডের থাম্বনেইলের ⋮ বাটনও ★-এর মতো
+   30px, ভিতরের আইকন 18px → 14px। Lightbox-এর বাটন আগের
+   38px-ই থাকে — ওটাই ব্যবহারকারীর রেফারেন্স। */
+#sheetThumb .example-menu-btn { width: 30px; height: 30px; }
+#sheetThumb .example-menu-btn svg { width: 14px; height: 14px; }
 
 /* ================================================================
    Menu idea 1 (user's pick, 2026-12-01): the three menu tabs are
@@ -2592,9 +2600,15 @@ button, button * { font-family: var(--font-button); }
    পপ-আপ শুধু এখান থেকেই খোলে। */
 .mi-acct-click { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mi-acct-click:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; border-radius: 8px; }
-.mi-sheet p.mi-acct-hint {
-  font-family: var(--font-small); font-size: 11.5px; color: var(--faint);
-  margin: 2px 0 0;
+/* "প্রোফাইল সাজান" এখন তৃতীয় লাইনে নয় — নামের পাশে একই
+   লাইনে, তীর চিহ্ন লেখার বাম দিকে (ব্যবহারকারী, 2026-12-02)। */
+.mi-acct-namerow { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.mi-acct-namerow .mi-acct-name { flex: 0 1 auto; min-width: 0; }
+.mi-sheet .mi-acct-hint {
+  /* রঙ সবুজ (ব্যবহারকারী, 2026-12-02) — সাইটের অন্য সবুজ
+     লেখার একই --check রঙ, দুই থিমেই পড়া যায়। */
+  font-family: var(--font-small); font-size: 11.5px; color: var(--check, #1e7a34);
+  flex: 0 0 auto; white-space: nowrap;
 }
 /* পপ-আপ: মেনুর (z 50) ওপরে, confirm (z 300) নিচে। */
 .profile-overlay { z-index: 120; }
