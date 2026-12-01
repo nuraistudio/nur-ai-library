@@ -3495,9 +3495,13 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // Clicking the "AI লাইব্রেরি ✨" heading always returns to the
       // very top (Home), from wherever the user is: an open card
       // detail closes, an open menu closes, the board view returns
-      // to the gallery (Home) view, and the page smooth-scrolls to
-      // the top. Filter selections (category, status, ★) are left
-      // exactly as they are — nothing is reset.
+      // to the gallery (Home) view, the page smooth-scrolls to the
+      // top — and every filter goes back to its default (category
+      // সব, status নতুন, ★ প্রিয় off), exactly like the menu's
+      // রিসেট button. (User's decision, 2026-12-01: Home means the
+      // full default view from ANY state — an earlier rule that
+      // left the filters untouched was superseded after the user
+      // tested live and could not get Home from a filtered view.)
       var homeHeading = document.getElementById("homeHeading");
       function goHome() {
         // Home always lands on the gallery: drop any pending
@@ -3509,11 +3513,20 @@ var BN = "০১২৩৪৫৬৭৮৯";
         sheetScrollY = null;
         closeSheet();
         closeMaster();
-        if (state.view !== "gallery") {
-          state.view = "gallery";
-          Object.keys(viewBtns).forEach(function (k) { viewBtns[k].setAttribute("aria-pressed", k === "gallery" ? "true" : "false"); });
-          render();
-        }
+        // Full Home: every filter back to its default — the same
+        // state changes + UI sync as the menu's রিসেট handler.
+        // Category chips are rebuilt on সব, the status picker's
+        // aria-pressed is re-synced to নতুন, ★ প্রিয় goes off
+        // (render() re-syncs the ★ button), the view toggle is
+        // back on Gallery, and the list re-renders unfiltered.
+        state.cat = "সব";
+        state.status = "নতুন";
+        state.favOnly = false;
+        state.view = "gallery";
+        Object.keys(viewBtns).forEach(function (k) { viewBtns[k].setAttribute("aria-pressed", k === "gallery" ? "true" : "false"); });
+        syncStatusSeg();
+        buildChips();
+        render();
         topbar.classList.remove("bar-hidden");
         var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
