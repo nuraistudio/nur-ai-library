@@ -1588,7 +1588,7 @@ button, button * { font-family: var(--font-button); }
 /* ---------- Menu surface variables (four theme contexts) ---------- */
 :root {
   --sb-sh: 0 -12px 30px -6px rgba(15,15,15,.14);
-  --mi-sheet-bg: #f7f7f5;
+  --mi-sheet-bg: #ecece9;
   --mi-panel-bg: var(--bg-soft);
   --mi-card-bg: var(--panel);
   --mi-s1-bg: #1e4f9c; --mi-s1-fg: #ffffff; --mi-s1-bd: #1e4f9c;
@@ -1617,7 +1617,7 @@ button, button * { font-family: var(--font-button); }
 }
 :root[data-theme="light"] {
   --sb-sh: 0 -12px 30px -6px rgba(15,15,15,.14);
-  --mi-sheet-bg: #f7f7f5;
+  --mi-sheet-bg: #ecece9;
   --mi-panel-bg: var(--bg-soft);
   --mi-card-bg: var(--panel);
   --mi-s1-bg: #1e4f9c; --mi-s1-fg: #ffffff; --mi-s1-bd: #1e4f9c;
@@ -1634,7 +1634,9 @@ button, button * { font-family: var(--font-button); }
    (active-opt-3) থেকে হুবহু; dark মান একই চিকিৎসার থিম-মানানসই
    রূপ (ছায়া গাঢ়, বৃত্ত হালকা গায়ে গাঢ় chevron)।
    হালনাগাদ (মকআপ swaplight-2, user's approval, 2026-12-02):
-   শুধু light-এ সাজটা বদলেছে — প্যানেলের গা এখন #f7f7f5
+   শুধু light-এ সাজটা বদলেছে — প্যানেলের গা এখন #ecece9
+   (আগের #f7f7f5 থেকে আরেকটু ধূসর, user's update, 2026-12-02 —
+   ভাঁজ বক্স #fcfcfa যাতে প্যানেলের বিপরীতে স্পষ্ট দেখা যায়)
    (--mi-sheet-bg, ওপরের ব্লকে), ভাঁজ বক্স #fcfcfa ও বর্ডারহীন,
    খোলা বক্স একদম সাদা (নিচে light-scoped rule-এ) — বর্ডারও
    নেই, ছায়াও নেই; অ্যাক্টিভ বোঝা যায় শুধু সাদা গা + বোল্ড
@@ -1789,6 +1791,15 @@ button, button * { font-family: var(--font-button); }
 #masterOverlay .src-card,
 #masterOverlay .upd-item { background: var(--mi-card-bg); border-radius: 16px; }
 #masterOverlay .filter-status .status-picker { border-radius: 12px; box-shadow: var(--sb-sh); }
+/* লাইট থিমে অবস্থা সেগমেন্টের পেছনের শ্যাডো নেই (user's update,
+   2026-12-02): ওপরের rule-এর --sb-sh ছায়াটা লাইটে সেগমেন্টগুলোর
+   (নতুন / পরে দেখব / দেখা শেষ) পেছনে বাড়তি ছায়া হয়ে বসে ছিল —
+   লাইটে none; ডার্কে আগের মতোই থাকে। দেখা (Gallery/Board) .seg-এর
+   কোনো rule-এই শ্যাডো নেই, তাই ওখানে সরানোর কিছু নেই। */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) #masterOverlay .filter-status .status-picker { box-shadow: none; }
+}
+:root[data-theme="light"] #masterOverlay .filter-status .status-picker { box-shadow: none; }
 #masterOverlay .seg,
 #masterOverlay .fav-filter,
 #masterOverlay .filter-reset,
@@ -2339,7 +2350,7 @@ button, button * { font-family: var(--font-button); }
 :root[data-theme="dark"] #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .src-summary,
 :root[data-theme="dark"] #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .src-card { background: #17171a; }
 /* লাইট থিমে খোলা বক্সের সাদা গা (মকআপ swaplight-2, user's
-   approval, 2026-12-02): প্যানেলের গা #f7f7f5-এর ওপর খোলা
+   approval, 2026-12-02): প্যানেলের গা #ecece9-এর ওপর খোলা
    বক্স একদম সাদা #ffffff — বর্ডার ও ছায়া ভেরিয়েবলেই বাদ
    (transparent/none); অ্যাক্টিভ বোঝা যায় শুধু এই সাদা গা,
    বোল্ড হেডিং আর ভরা বৃত্তের chevron দিয়ে। শুধু লাইট

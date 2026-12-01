@@ -2130,8 +2130,18 @@ var BN = "০১২৩৪৫৬৭৮৯";
       function saveUpdEntries() { saveStore("library-updates-v1", updEntries); }
       function updListEl() { return document.querySelector("#masterOverlay .upd-list"); }
       function stepLabelOf(htext) {
-        var m = String(htext || "").match(/(?:ধাপ|টেকনিক|প্রম্পট|Prompt)\s*[০-৯0-9]+/);
-        return m ? m[0].replace(/\s+/g, " ") : "";
+        var t = String(htext || "");
+        var m = t.match(/(?:ধাপ|টেকনিক|প্রম্পট|Prompt)\s*[০-৯0-9]+/);
+        if (m) return m[0].replace(/\s+/g, " ");
+        // Some cards number their step headings without naming
+        // the unit ("৬. The Cartoon Doppelgänger"): fall back
+        // to the site's generic step word so the entry still
+        // says which step it is — "ধাপ ৬" (user's format,
+        // 2026-12-02: card part first, then the step part).
+        var lead = t.match(/^\s*([০-৯0-9]+)\s*[.)]/);
+        if (!lead) return "";
+        var num = lead[1].replace(/[০-৯]/g, function (d) { return "০১২৩৪৫৬৭৮৯".indexOf(d); });
+        return "ধাপ " + bnNum(parseInt(num, 10));
       }
       // Card title / step label / step-heading text for a
       // request key ("<id>:p<i>" or "<id>:box"), read back from
@@ -2196,6 +2206,18 @@ var BN = "০১২৩৪৫৬৭৮৯";
         "66|Whisk-এ ফ্রি লাইফস্টাইল ছবি": "Whisk লাইফস্টাইল ছবি"
       };
       function shortTitleOf(e) { return SHORT_TITLES[e.cardId] || e.title; }
+      // A PENDING entry's short part stays within 2–3 words
+      // (user's rule, 2026-12-02) so the heading fits on one
+      // line on mobile: the curated SHORT_TITLES already
+      // comply; an unlisted card falls back to its title's
+      // first 3 words — 2 when one of those words is long.
+      // Completed entries keep shortTitleOf exactly as before.
+      function pendingShortTitleOf(e) {
+        if (SHORT_TITLES[e.cardId]) return SHORT_TITLES[e.cardId];
+        var words = String(e.title || "").split(/\s+/).filter(Boolean);
+        var take = words.slice(0, 3).some(function (w) { return w.length > 9; }) ? 2 : 3;
+        return words.slice(0, take).join(" ");
+      }
       // Swipe wrapper for one entry: the entry button slides
       // inside this clipped wrapper and reveals the Delete
       // button parked at its right edge.
@@ -2234,7 +2256,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
           b.setAttribute("data-upd-key", e.key);
           if (e.match) b.setAttribute("data-step-match", e.match);
           var stepPart = e.stepLabel || STEP_SHORT_LABELS[e.cardId + "|" + e.match] || stepLabelOf(e.match) || "";
-          var label = shortTitleOf(e) + (stepPart ? " · " + stepPart : "");
+          var label = (e.builtTs ? shortTitleOf(e) : pendingShortTitleOf(e)) + (stepPart ? " · " + stepPart : "");
           if (e.builtTs) {
             b.innerHTML = '<span class="upd-main">' + esc(label) + '</span>' +
               '<span class="upd-meta">তৈরির সময় · ' + esc(bnDateTime(e.builtTs)) + '</span>';
