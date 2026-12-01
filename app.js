@@ -3223,7 +3223,18 @@ var BN = "০১২৩৪৫৬৭৮৯";
         // Dynamic entries are the newest: they go above the
         // hand-written ones, newest first among themselves.
         list.insertBefore(frag, list.firstChild);
+        updateLiveCount();
       }
+function updateLiveCount() {
+  var el = document.getElementById("miLiveCount");
+  if (!el) return;
+  var seen = {};
+  Array.prototype.forEach.call(document.querySelectorAll("#masterOverlay .upd-item.upd-done"), function (b) {
+    var cid = b.getAttribute("data-card-id");
+    if (cid) seen[cid] = 1;
+)};
+el.textContent = bnNum(Object.keys(seen).length);
+}
       // A request was just made (toggleExample): its entry
       // appears at the top of the Updates list in the same moment.
       function addUpdateRequest(key, meta, ts) {
@@ -3396,6 +3407,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
           var w = itemEl.closest ? itemEl.closest(".upd-swipe") : null;
           if (w) w.remove(); else itemEl.remove();
         }
+        updateLiveCount();
       }
       // In-card twin of the entry delete above (user's request,
       // 2026-12-02): the ডিলিট option in a built example's
@@ -4941,7 +4953,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
             // প্রম্পট ৩'s example (2026-12-02). The arrival
             // scroll lands exactly on the image.
             var scrollToSlot = function (instant) {
-              slot.scrollIntoView({ block: "start", behavior: instant || reduceMotion ? "auto" : "smooth" });
+              slot.scrollIntoView({ block: "center", behavior: instant || reduceMotion ? "auto" : "smooth" });
             };
             window.requestAnimationFrame(function () { scrollToSlot(false); });
             var tImg = slot.querySelector("img");
