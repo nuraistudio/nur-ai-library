@@ -1947,3 +1947,31 @@ button, button * { font-family: var(--font-button); }
   .prompt-tools .tool-btn svg { width: 13px; height: 13px; }
   .prompt-tools .tool-btn.prompt-copy { padding-left: 7px; padding-right: 7px; }
 }
+
+/* ---------- Live-verification fixes (2026-12-01) ----------
+   1) সতর্কতা red tint: the preview-scoped .step-act rule carries an
+   ID, so it outranked .step-act.is-warn and warning bands stayed
+   green. Same scope + .is-warn restores the very light red. */
+#sheetPrompt.preview .step-act.is-warn {
+  background: var(--warn-bg-vlight);
+  color: var(--warn-fg);
+}
+#sheetPrompt.preview .steps-final.is-warn {
+  background: var(--warn-bg-vlight);
+}
+/* 2) Detail ★: overlay it on the thumbnail's top-right corner,
+   the same look as the gallery cards' .card .fav. */
+#sheetThumb { position: relative; }
+#sheetThumb > .fav {
+  position: absolute; top: 8px; right: 8px; z-index: 3;
+  width: 38px; height: 38px;
+  border: 0; border-radius: 50%;
+  background: rgba(0,0,0,.25); box-shadow: none;
+  color: #fff;
+  font-size: 19px; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0;
+  transform: none; transition: none; animation: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#sheetThumb > .fav.on { color: #ffd94d; }
