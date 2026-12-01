@@ -2153,12 +2153,13 @@ button, button * { font-family: var(--font-button); }
 #masterOverlay .filter-status { margin-top: 0; padding-top: 0; }
 
 /* Account card at the very top of the panel. No border around
-   it (user's update, 2026-12-02: "ওটা লাগবে না") — only the
-   soft background separates it from the panel. */
+   it (user's update, 2026-12-02: "ওটা লাগবে না"), and no
+   background either (user's update, 2026-12-02) — the block
+   sits directly on the panel in both themes. */
 .mi-acct {
   display: flex; align-items: center; gap: 11px;
   margin-top: 14px;
-  background: var(--bg-soft);
+  background: transparent;
   border: 0;
   border-radius: 16px;
   padding: 12px 13px;
