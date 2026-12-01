@@ -1879,9 +1879,160 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // or Escape closes the popup.
       var exampleLightboxEl = null;
       function closeExampleLightbox() {
-        if (!exampleLightboxEl) return;
+        if (!exampleLightboxEl || exampleLightboxEl.hidden) return;
         exampleLightboxEl.hidden = true;
         exampleLightboxEl.innerHTML = "";
+        unlockScroll();
+      }
+      // Pinch zoom inside the popup (user's report, 2026-12-02):
+      // pinching used to zoom the whole PAGE — the browser
+      // took the gesture because the popup had no touch
+      // handling of its own. Now the gesture belongs to the
+      // image alone: the overlay carries touch-action:none
+      // (styles.css) plus the handlers below, the page behind
+      // stays frozen (the shared scroll lock is held for the
+      // popup's lifetime too), and only the img is transformed
+      // — the × and ⋮ buttons are its siblings, so they never
+      // move and stay tappable. Two fingers pinch (1×–4×), one
+      // finger drags the zoomed image, a double-tap toggles
+      // 1× ↔ 2× toward the tapped point. State lives here, not
+      // on the element, and resets on every open (the img is
+      // rebuilt then anyway, so no transform can carry over).
+      var lbScale = 1, lbTx = 0, lbTy = 0;
+      var lbPinchDist = 0, lbPinchScale = 1;
+      var lbPanX = 0, lbPanY = 0, lbPanTx = 0, lbPanTy = 0;
+      var lbGestured = false;
+      var lbLastTapAt = 0, lbLastTapX = 0, lbLastTapY = 0;
+      var lbSuppressClick = false, lbSuppressTimer = null;
+      function lbImg() {
+        return exampleLightboxEl ? exampleLightboxEl.querySelector(".example-lightbox-box > img") : null;
+      }
+      function lbApply() {
+        var img = lbImg();
+        if (!img) return;
+        if (lbScale <= 1.001) { lbScale = 1; lbTx = 0; lbTy = 0; }
+        img.style.transform = lbScale === 1 ? "" : "translate(" + lbTx + "px, " + lbTy + "px) scale(" + lbScale + ")";
+      }
+      function lbClampPan() {
+        var img = lbImg();
+        if (!img) return;
+        var mx = (img.offsetWidth || 0) * (lbScale - 1) / 2 + 24;
+        var my = (img.offsetHeight || 0) * (lbScale - 1) / 2 + 24;
+        if (lbTx > mx) lbTx = mx;
+        if (lbTx < -mx) lbTx = -mx;
+        if (lbTy > my) lbTy = my;
+        if (lbTy < -my) lbTy = -my;
+      }
+      function lbTouchDist(t) {
+        var dx = t[0].clientX - t[1].clientX;
+        var dy = t[0].clientY - t[1].clientY;
+        return Math.sqrt(dx * dx + dy * dy);
+      }
+      // A pinch or a pan must never end as a "tap": the click
+      // a browser may still synthesise after the gesture is
+      // swallowed once, so the backdrop-tap close only ever
+      // answers a genuine tap. The flag clears itself shortly
+      // after, so a real tap that follows is never eaten.
+      function lbSuppressNextClick() {
+        lbSuppressClick = true;
+        if (lbSuppressTimer) clearTimeout(lbSuppressTimer);
+        lbSuppressTimer = setTimeout(function () {
+          lbSuppressClick = false;
+          lbSuppressTimer = null;
+        }, 400);
+      }
+      // Gestures belong to the image and the backdrop only —
+      // never to the × / ⋮ / menu buttons, whose taps must
+      // reach their own click handlers untouched.
+      function lbInZoomArea(target) {
+        if (!target || !target.closest) return false;
+        if (target.closest("button") || target.closest(".example-menu-wrap")) return false;
+        return target === exampleLightboxEl || target === lbImg();
+      }
+      function lbTouchStart(ev) {
+        if (!lbInZoomArea(ev.target)) return;
+        if (ev.touches.length === 2) {
+          lbPinchDist = lbTouchDist(ev.touches);
+          lbPinchScale = lbScale;
+          lbGestured = true;
+          ev.preventDefault();
+        } else if (ev.touches.length === 1) {
+          lbPanX = ev.touches[0].clientX;
+          lbPanY = ev.touches[0].clientY;
+          lbPanTx = lbTx;
+          lbPanTy = lbTy;
+          lbGestured = false;
+        }
+      }
+      function lbTouchMove(ev) {
+        if (ev.touches.length === 2 && lbPinchDist > 0) {
+          ev.preventDefault();
+          lbScale = Math.min(4, Math.max(1, lbPinchScale * lbTouchDist(ev.touches) / lbPinchDist));
+          lbClampPan();
+          lbApply();
+        } else if (ev.touches.length === 1 && lbScale > 1 && lbInZoomArea(ev.target)) {
+          var dx = ev.touches[0].clientX - lbPanX;
+          var dy = ev.touches[0].clientY - lbPanY;
+          if (!lbGestured && Math.abs(dx) + Math.abs(dy) < 5) return;
+          lbGestured = true;
+          ev.preventDefault();
+          lbTx = lbPanTx + dx;
+          lbTy = lbPanTy + dy;
+          lbClampPan();
+          lbApply();
+        }
+      }
+      function lbTouchEnd(ev) {
+        if (ev.touches.length === 1) {
+          // One finger lifted off a pinch: re-anchor the pan
+          // to the remaining finger so the image does not
+          // jump, and keep the sequence marked as a gesture.
+          lbPinchDist = 0;
+          lbPanX = ev.touches[0].clientX;
+          lbPanY = ev.touches[0].clientY;
+          lbPanTx = lbTx;
+          lbPanTy = lbTy;
+          lbGestured = true;
+          return;
+        }
+        if (ev.touches.length > 0) return;
+        var wasPinch = lbPinchDist > 0;
+        lbPinchDist = 0;
+        if (wasPinch || lbGestured) {
+          lbGestured = false;
+          lbSuppressNextClick();
+          return;
+        }
+        // A plain tap: only a double-tap ON THE IMAGE toggles
+        // zoom. Taps anywhere else just reset the pairing, so
+        // a backdrop tap can never pair with an image tap.
+        var img = lbImg();
+        if (!img || ev.target !== img || !ev.changedTouches || ev.changedTouches.length !== 1) {
+          lbLastTapAt = 0;
+          return;
+        }
+        var t = ev.changedTouches[0];
+        var now = Date.now();
+        if (now - lbLastTapAt < 300 && Math.abs(t.clientX - lbLastTapX) < 40 && Math.abs(t.clientY - lbLastTapY) < 40) {
+          lbLastTapAt = 0;
+          if (lbScale > 1) {
+            lbScale = 1;
+            lbTx = 0;
+            lbTy = 0;
+          } else {
+            var r = img.getBoundingClientRect();
+            lbScale = 2;
+            lbTx = r.left + r.width / 2 - t.clientX;
+            lbTy = r.top + r.height / 2 - t.clientY;
+            lbClampPan();
+          }
+          lbApply();
+          lbSuppressNextClick();
+        } else {
+          lbLastTapAt = now;
+          lbLastTapX = t.clientX;
+          lbLastTapY = t.clientY;
+        }
       }
       function openExampleLightbox(built, onDelete) {
         if (!exampleLightboxEl) {
@@ -1892,13 +2043,26 @@ var BN = "০১২৩৪৫৬৭৮৯";
           exampleLightboxEl.hidden = true;
           document.body.appendChild(exampleLightboxEl);
           exampleLightboxEl.addEventListener("click", function (ev) {
+            if (lbSuppressClick) {
+              lbSuppressClick = false;
+              if (lbSuppressTimer) { clearTimeout(lbSuppressTimer); lbSuppressTimer = null; }
+              return;
+            }
             if (ev.target === exampleLightboxEl) closeExampleLightbox();
           });
+          exampleLightboxEl.addEventListener("touchstart", lbTouchStart, { passive: false });
+          exampleLightboxEl.addEventListener("touchmove", lbTouchMove, { passive: false });
+          exampleLightboxEl.addEventListener("touchend", lbTouchEnd, { passive: false });
+          exampleLightboxEl.addEventListener("touchcancel", lbTouchEnd, { passive: false });
+          // iOS Safari's own pinch gesture event: blocking it
+          // keeps the browser from page-zooming over the popup.
+          exampleLightboxEl.addEventListener("gesturestart", function (ev) { ev.preventDefault(); });
           document.addEventListener("keydown", function (ev) {
             if (ev.key === "Escape" && !exampleLightboxEl.hidden) closeExampleLightbox();
           });
         }
         closeExampleMenus();
+        var wasHidden = exampleLightboxEl.hidden;
         exampleLightboxEl.innerHTML =
           '<div class="example-lightbox-box">' +
           '<img src="' + built.img + '" alt="' + esc(built.alt || "") + '">' +
@@ -1906,6 +2070,13 @@ var BN = "০১২৩৪৫৬৭৮৯";
           exampleMenuHtml(onDelete) +
           "</div>";
         exampleLightboxEl.hidden = false;
+        if (wasHidden) lockScroll();
+        lbScale = 1;
+        lbTx = 0;
+        lbTy = 0;
+        lbPinchDist = 0;
+        lbGestured = false;
+        lbLastTapAt = 0;
         exampleLightboxEl.querySelector(".example-lightbox-close").addEventListener("click", function () { closeExampleLightbox(); });
         if (onDelete) {
           wireExampleMenu(exampleLightboxEl, built, function () { closeExampleLightbox(); onDelete(); });
