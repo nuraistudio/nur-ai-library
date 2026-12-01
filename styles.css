@@ -1628,25 +1628,26 @@ button, button * { font-family: var(--font-button); }
 /* ---------- Menu section boxes (four theme contexts) ----------
    ফিল্টার / সোর্স collapsible অংশ আর লাইভ উদাহরণ অংশের হালকা বক্স
    (user's update, 2026-12-02): ভাঁজ অবস্থায় হালকা বক্স; খোলা
-   অবস্থায় স্পষ্ট accent-টিন্ট (নীল) — এক নজরেই অ্যাক্টিভ বোঝা
-   যায়। রঙগুলো সাইটের নিজের নীল accent পরিবার থেকে নেওয়া। */
+   অবস্থায় বডিতে হালকা টিন্ট থাকে, আর হেডিং-বার ও বর্ডার সাইটের
+   নিজের সিলেক্টেড-চিপের রঙে (--chip-active-bg) — গাঢ় নীলটা
+   UI-এর সঙ্গে ম্যাচ হয়নি বলে ব্যবহারকারী বাদ দিয়েছেন। */
 :root {
   --mi-box-bg: #f7f7f5; --mi-box-bd: #d9d9d6;
-  --mi-box-open-bg: #dbeafe; --mi-box-open-bd: #1e4f9c;
+  --mi-box-open-bg: #dbeafe;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --mi-box-bg: #242424; --mi-box-bd: #3d3d3d;
-    --mi-box-open-bg: #1d3557; --mi-box-open-bd: #2563eb;
+    --mi-box-open-bg: #1d3557;
   }
 }
 :root[data-theme="dark"] {
   --mi-box-bg: #242424; --mi-box-bd: #3d3d3d;
-  --mi-box-open-bg: #1d3557; --mi-box-open-bd: #2563eb;
+  --mi-box-open-bg: #1d3557;
 }
 :root[data-theme="light"] {
   --mi-box-bg: #f7f7f5; --mi-box-bd: #d9d9d6;
-  --mi-box-open-bg: #dbeafe; --mi-box-open-bd: #1e4f9c;
+  --mi-box-open-bg: #dbeafe;
 }
 
 /* ---------- করণীয় / সতর্কতা very-light tints (four theme contexts) ---------- */
@@ -2137,12 +2138,14 @@ button, button * { font-family: var(--font-button); }
    spacing — its section label sits directly above it. */
 #masterOverlay .filter-status { margin-top: 0; padding-top: 0; }
 
-/* Account card at the very top of the panel. */
+/* Account card at the very top of the panel. No border around
+   it (user's update, 2026-12-02: "ওটা লাগবে না") — only the
+   soft background separates it from the panel. */
 .mi-acct {
   display: flex; align-items: center; gap: 11px;
   margin-top: 14px;
   background: var(--bg-soft);
-  border: 1px solid var(--border);
+  border: 0;
   border-radius: 16px;
   padding: 12px 13px;
 }
@@ -2226,11 +2229,14 @@ button, button * { font-family: var(--font-button); }
   width: 8px; height: 8px; border-radius: 50%;
   background: #e5484d;
   flex: none;
-  animation: live-dot-pulse 1.6s ease-in-out infinite;
+  animation: live-dot-blink 1.2s ease-in-out infinite;
 }
-@keyframes live-dot-pulse {
+/* আসল blink (user's refinement, 2026-12-02): আগের মৃদু pulse
+   (opacity .45) ছবিতে ধরা পড়ত না — এখন ~1.2s চক্রে প্রায়
+   অদৃশ্য (opacity .1) হয়ে জ্বলা-নেভাটা এক নজরেই বোঝা যায়। */
+@keyframes live-dot-blink {
   0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: .45; transform: scale(.82); }
+  50% { opacity: .1; transform: scale(.7); }
 }
 @media (prefers-reduced-motion: reduce) {
   .live-dot { animation: none; }
@@ -2248,20 +2254,36 @@ button, button * { font-family: var(--font-button); }
   padding: 12px 13px;
   transition: background .18s ease, border-color .18s ease;
 }
-/* খোলা/অ্যাক্টিভ অবস্থা: হালকা নয় — স্পষ্ট accent-টিন্ট গা আর
-   শক্ত accent বর্ডার, হেডিংয়ের লেখা ও chevron-ও accent রঙে,
-   যাতে ভাঁজ অবস্থার সঙ্গে তফাতটা এক নজরেই ধরা পড়ে। */
+/* খোলা/অ্যাক্টিভ অবস্থা: বক্সের গায়ে হালকা টিন্ট থাকে, আর
+   হেডিংয়ের সারি ও বর্ডার সাইটের নিজের সিলেক্টেড-চিপের রঙে
+   (--chip-active-bg) — যাতে ভাঁজ অবস্থার সঙ্গে তফাতটা এক
+   নজরেই ধরা পড়ে। */
 .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) {
   background: var(--mi-box-open-bg);
-  border-color: var(--mi-box-open-bd);
+  border-color: var(--chip-active-bg);
+}
+/* খোলা অবস্থায় হেডিংয়ের সারি: "অ্যাক্টিভ হলে হালকা কালার
+   থাকবে না" (user's refinement, 2026-12-02) — সারিটা বক্সের
+   কিনারা পর্যন্ত টানা (negative margin) পুরো সলিড, রঙ সাইটের
+   নিজের সিলেক্টেড-চিপের রঙ (--chip-active-bg: light-এ #37352f,
+   dark-এ #e9e9e7); গাঢ় নীল (#1e4f9c/#2563eb) UI-এর সঙ্গে ম্যাচ
+   হয়নি বলে ব্যবহারকারী বাদ দিয়েছেন। লেখা/আইকন/chevron নেয়
+   চিপের লেখার রঙ (--chip-active-text)। */
+.mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .mi-sec-toggle {
+  background: var(--chip-active-bg);
+  margin: -12px -13px 0;
+  padding: 12px 13px;
+  border-radius: 15px 15px 0 0;
+  transition: background .18s ease;
 }
 .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .mi-sec-label,
 .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .mi-sec-chev,
 .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .mi-sec-ico {
-  color: var(--mi-box-open-bd);
+  color: var(--chip-active-text);
 }
 @media (prefers-reduced-motion: reduce) {
   .mi-box { transition: none; }
+  .mi-box .mi-sec-toggle { transition: none; }
 }
 /* Heading icons (ফিল্টার = funnel, সোর্স = link): ছোট inline SVG,
    লেখার আগে, muted রঙে লেখার সঙ্গে সারিবদ্ধ। লাইভ উদাহরণের
