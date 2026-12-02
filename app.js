@@ -5317,13 +5317,38 @@ function profileFromCloud(local, cloudRaw) {
   if (!(cloud.updatedAt > ((local && local.updatedAt) || 0))) return null;
   return cloud;
 }
+// প্রোফাইল একদম ফাঁকা কিনা (কোনো ফিল্ডও ভরা নয়, ছবিও নেই)।
+function profileIsEmpty(p) {
+  if (!p) return true;
+  if (p.photo) return false;
+  for (var i = 0; i < PROFILE_FIELDS.length; i++) { if (p[PROFILE_FIELDS[i]]) return false; }
+  return true;
+}
+// Batch -52 (2026-12-02): প্রোফাইল সিঙ্ক এখন দুইমুখী। আগে
+// শুধু ক্লাউড → লোকাল হতো, আর লোকাল → ক্লাউড হতো শুধু সেভ
+// বোতাম চাপার মুহূর্তে — Firebase/owner তৈরি না থাকলে সেই
+// push চুপচাপ হারিয়ে যেত (ব্যবহারকারীর মোবাইলে সাজানো
+// প্রোফাইল ক্লাউডে পৌঁছায়ইনি, userState-এ __profile__ ডকই
+// ছিল না)। এখন প্রতিবার userState লোড/স্ন্যাপশটে দুই দিকই
+// মেলানো হয়: ক্লাউড নতুন হলে লোকালে নামে; লোকাল ভরা ও
+// নতুন হলে (বা ক্লাউড ডক না থাকলে) ক্লাউডে ওঠে। ফাঁকা
+// লোকাল কখনো ভরা ক্লাউডের ওপর চাপে না, আর ফাঁকা লোকাল
+// ভরা ক্লাউডকে নামতেও আটকায় না।
 window.__applyProfileFromState = function () {
+  var local = getProfile();
   var doc = userState["__profile__"];
-  if (!doc || !doc.profile) return;
-  var merged = profileFromCloud(getProfile(), doc.profile);
-  if (!merged) return;
-  saveProfileLocal(merged);
-  if (typeof refreshProfileUI === "function") refreshProfileUI();
+  var cloud = (doc && doc.profile) ? cleanProfile(doc.profile) : null;
+  if (cloud && !profileIsEmpty(cloud)) {
+    var merged = profileFromCloud(local, cloud);
+    if (merged || profileIsEmpty(local)) {
+      saveProfileLocal(merged || cloud);
+      if (typeof refreshProfileUI === "function") refreshProfileUI();
+      return;
+    }
+  }
+  if (!profileIsEmpty(local) && (!cloud || profileIsEmpty(cloud) || (local.updatedAt || 0) > (cloud.updatedAt || 0))) {
+    persistProfile();
+  }
 };
 // ==== PROFILE LOGIC END ====
 
@@ -5519,7 +5544,8 @@ function initFirebase() {
       var unsubExampleReqs = null;
       authMod.onAuthStateChanged(auth, function (user) {
         fb.user = user;
-        fb.isOwner = !!(user && user.email === OWNER_EMAIL);
+        fb.isOwner = !!(user && user.email === A
+B);
         syncAuthUI(user);
         userState = {};
         if (unsubUserState) { try { unsubUserState(); } catch (e) {} unsubUserState = null; }
