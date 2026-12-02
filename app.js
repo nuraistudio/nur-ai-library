@@ -80,19 +80,19 @@ function persistState(cardId, patch) {
   userState[key] = merged;
   if (!fb || !fb.isOwner) return;
   // Batch -54 (2026-12-02, ছবি-ঝলকানি ফিক্স): patch-এর প্রতিটা
-    // মানই যদি ইতিমধ্যে সেভ করা মানের হুবহু একই হয়, Firestore-এ
-    // আবার লিখবে না। আগে প্রতিটা sync-পথ (adopt / sweep /
-    // completion check / mirror) অপরিবর্তিত মানও লিখে দিত — সেই
-    // লেখার echo snapshot হয়ে ফিরে এসে পুরো গ্যালারি + খোলা
-    // শিট আবার বানাত, আর প্রতিটা <img> নতুন হয়ে ছবি ঝলকাত
-    // (ব্যবহারকারীর পাঠানো স্ক্রিন-রেকর্ডিং)। অপরিবর্তিত লেখা
-    // বাদ দিলে echo-লুপটাই থেমে যায়।
-    var unchanged = true;
-    for (var q in patch) {
-          if (JSON.stringify(cur[q]) !== JSON.stringify(patch[q])) { unchanged = false; break; }
-    }
-    if (unchanged) return;
-    var f = fb.fns;
+// মানই যদি ইতিমধ্যে সেভ করা মানের হুবহু একই হয়, Firestore-এ
+// আবার লিখবে না। আগে প্রতিটা sync-পথ (adopt / sweep /
+// completion check / mirror) অপরিবর্তিত মানও লিখে দিত — সেই
+// লেখার echo snapshot হয়ে ফিরে এসে পুরো গ্যালারি + খোলা
+// শিট আবার বানাত, আর প্রতিটা <img> নতুন হয়ে ছবি ঝলকাত
+// (ব্যবহারকারীর পাঠানো স্ক্রিন-রেকর্ডিং)। অপরিবর্তিত লেখা
+// বাদ দিলে echo-লুপটাই থেমে যায়।
+var unchanged = true;
+for (var q in patch) {
+  if (JSON.stringify(cur[q]) !== JSON.stringify(patch[q])) { unchanged = false; break; }
+}
+if (unchanged) return;
+var f = fb.fns;
   f.setDoc(f.doc(fb.db, 'userState', key),
     Object.assign({}, patch, { updatedAt: f.serverTimestamp() }), { merge: true })
     .catch(function (e) {
