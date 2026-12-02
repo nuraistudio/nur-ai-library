@@ -5544,8 +5544,7 @@ function initFirebase() {
       var unsubExampleReqs = null;
       authMod.onAuthStateChanged(auth, function (user) {
         fb.user = user;
-        fb.isOwner = !!(user && user.email === A
-B);
+        fb.isOwner = !!(user && user.email === OWNER_EMAIL);
         syncAuthUI(user);
         userState = {};
         if (unsubUserState) { try { unsubUserState(); } catch (e) {} unsubUserState = null; }
