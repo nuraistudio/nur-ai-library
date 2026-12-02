@@ -2728,6 +2728,10 @@ var BN = "০১২৩৪৫৬৭৮৯";
       window.__setFsDoneRequests = function (map) {
         fsDoneRequests = map || {};
         checkExampleRequestsDone();
+        // Batch -52: devices that never held a done request
+        // locally still gain its completed entry from the
+        // shared done map (see ensureDoneEntries below).
+        ensureDoneEntries(fsDoneRequests);
       };
       // ---------- Pending-request adoption (batch -36,
       // 2026-12-02): a request's Firestore document is written
@@ -2843,6 +2847,80 @@ var BN = "০১২৩৪৫৬৭৮৯";
         saveStore("library-example-requests-v1", exampleRequests);
         Object.keys(touchedCards).forEach(function (cid) { syncExampleRequestToState(cid + ":sync"); });
       };
+      // ---------- Ghost-request sweep (batch -52, 2026-12-02):
+      // a pending record could outlive its Firestore document —
+      // mirrored in from userState (exampleRequestKeys) or kept
+      // from a request whose document write never landed — and
+      // then sat in the লাইভ উদাহরণ list as a permanent "চলমান"
+      // ghost: Firestore pending is 0, yet a device kept showing
+      // pending entries, and every device's counts drifted
+      // apart. The exampleRequests snapshot (applyExampleRequestsSnap)
+      // knows the LIVE pending set; after cancels, adoption and
+      // the completion check have run, any local record that is
+      // (a) not in that live set AND (b) past its own countdown
+      // is a ghost and is cleared here — record, stale document
+      // registration and pending entry together, with the
+      // userState mirror rewritten so the ghost does not travel
+      // to the next device. A record whose countdown is still
+      // running is NEVER swept: it may be a fresh request made
+      // on this very device whose document write is still in
+      // flight. Silent — no toast.
+      window.__sweepGhostRequests = function (livePendingKeys) {
+        var changedReq = false, changedDocs = false;
+        var touchedCards = {};
+        Object.keys(exampleRequests).forEach(function (key) {
+          if (livePendingKeys && livePendingKeys[key]) return;
+          var ts = 0;
+          try { ts = tsOfRequest(key) || 0; } catch (e) {}
+          if (ts && !countdownDone(key)) return;
+          delete exampleRequests[key];
+          changedReq = true;
+          touchedCards[String(key).split(":")[0]] = true;
+          if (exampleRequestDocs[key]) { delete exampleRequestDocs[key]; changedDocs = true; }
+          removeUpdateRequest(key);
+        });
+        if (changedDocs) saveStore("library-example-request-docs-v1", exampleRequestDocs);
+        if (!changedReq) return;
+        saveStore("library-example-requests-v1", exampleRequests);
+        Object.keys(touchedCards).forEach(function (cid) { syncExampleRequestToState(cid + ":sync"); });
+        if (window.__syncUpdateEntries) window.__syncUpdateEntries();
+      };
+      // ---------- Completed-entry convergence (batch -52,
+      // 2026-12-02): a completed dynamic entry used to exist
+      // only on devices that had held the request while it was
+      // pending. A device that signed in after Mini had already
+      // marked the document "done" never held the key, so it
+      // never gained the entry — and the green counts differed
+      // per device. The snapshot's done map is a shared source:
+      // for every done key with no entry here, whose step has a
+      // built example (builtForKey skips undone/deleted steps,
+      // so a swipe-deleted example is NOT resurrected) and no
+      // hand-written twin, the completed entry is created from
+      // that shared data alone. Idempotent — runs on every
+      // snapshot, adds only what is missing.
+      function ensureDoneEntries(doneMap) {
+        var changed = false;
+        Object.keys(doneMap || {}).forEach(function (key) {
+          if (updEntries.some(function (e) { return e.key === key; })) return;
+          var cardId = +String(key).split(":")[0];
+          if (!cardId || deletedCards[cardId]) return;
+          var b = builtForKey(key);
+          if (!b) return;
+          if (staticCovers(cardId, b.match)) return;
+          var meta = stepMetaForKey(key);
+          if (!meta) return;
+          updEntries.push({
+            key: key, cardId: cardId, title: meta.title, stepLabel: meta.stepLabel, match: meta.match,
+            reqTs: +doneMap[key] || 0,
+            builtTs: b.ts || (+doneMap[key] || 0) || Date.now()
+          });
+          changed = true;
+        });
+        if (!changed) return;
+        saveUpdEntries();
+        if (window.__syncUpdateEntries) window.__syncUpdateEntries();
+        else renderUpdateEntries();
+      }
       // ---------- Deleted-example sync (batch -38, 2026-12-02):
       // syncItemsFromState hands this device the per-card
       // `undoneExamples` arrays from userState (written by
@@ -3362,6 +3440,39 @@ function updateLiveCount() {
           changed = true;
         });
         updEntries.sort(function (a, b2) { return (b2.builtTs || b2.reqTs || 0) - (a.builtTs || a.reqTs || 0); });
+        // Batch -52 (2026-12-02): one entry per step, one entry
+        // per completed step identity. The filters above key on
+        // the request key, but a completed step could still be
+        // counted twice — a dynamic twin whose built match the
+        // heading check could no longer resolve (step data moved
+        // after the entry was stored), or two keys resolving to
+        // the same built example after prompt indices shifted.
+        // Entries are newest-first here, so the first of each
+        // identity wins: same key twice → drop the repeat; a
+        // completed entry whose step key is exactly the key a
+        // hand-written entry covers (findStepKeyForMatch) → the
+        // dynamic twin goes; two completed entries resolving to
+        // the same built match → keep only the newest.
+        var seenKeys = {}, seenBuilt = {};
+        updEntries = updEntries.filter(function (e) {
+          if (seenKeys[e.key]) { changed = true; return false; }
+          seenKeys[e.key] = true;
+          if (!e.builtTs) return true;
+          var b = builtForKey(e.key);
+          if (!b) {
+            var statics = document.querySelectorAll("#masterOverlay .upd-item:not(.dyn)");
+            for (var i = 0; i < statics.length; i++) {
+              if (+statics[i].getAttribute("data-card-id") !== e.cardId) continue;
+              var sm = statics[i].getAttribute("data-step-match") || "";
+              if (sm && findStepKeyForMatch(e.cardId, sm) === e.key) { changed = true; return false; }
+            }
+            return true;
+          }
+          var idn = e.cardId + "|" + b.match;
+          if (seenBuilt[idn]) { changed = true; return false; }
+          seenBuilt[idn] = true;
+          return true;
+        });
         if (changed) saveUpdEntries();
         renderUpdateEntries();
       }
@@ -5629,6 +5740,16 @@ function initFirebase() {
             // path, marking its document "done").
             if (window.__adoptFsPendingRequests) window.__adoptFsPendingRequests(pendingList);
             if (window.__setFsDoneRequests) window.__setFsDoneRequests(doneMap);
+            // Ghost sweep LAST (batch -52): with the live
+            // pending set now known, local records that are in
+            // no live pending document and past their countdown
+            // are ghosts — cleared so every device's লাইভ
+            // উদাহরণ counts agree.
+            if (window.__sweepGhostRequests) {
+              var livePending = {};
+              pendingList.forEach(function (p) { livePending[p.key] = true; });
+              window.__sweepGhostRequests(livePending);
+            }
           };
           if (fsMod.onSnapshot) {
             unsubUserState = fsMod.onSnapshot(fsMod.collection(db, 'userState'), applyUserStateSnap, function (e) { console.warn('userState লাইভ সিঙ্ক হয়নি:', e); done(); });
