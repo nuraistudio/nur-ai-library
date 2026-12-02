@@ -1410,7 +1410,7 @@
 }
 #masterOverlay .upd-item:hover { background: var(--bg-hover); }
 #masterOverlay .upd-item:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
-.mi-sheet .upd-item .upd-main { display: block; font-family: var(--font-small); font-weight: 600; font-size: 15.5px; }
+.mi-sheet .upd-item .upd-main { display: block; font-family: var(--font-small); font-weight: 600; font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mi-sheet .upd-item .upd-meta {
   display: block; margin-top: 3px;
   font-family: var(--font-small);
@@ -2731,3 +2731,18 @@ button, button * { font-family: var(--font-button); }
   cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 .profile-cancel:hover { background: var(--bg-hover); }
+
+/* Batch -54 (ব্যবহারকারী, 2026-12-02): লাইভ উদাহরণের এন্ট্রির
+   হেডিং সবসময় এক লাইনেই থাকবে — মোবাইলে দুই-তিন লাইনে ভেঙে
+   বড় দেখাচ্ছিল (স্ক্রিন-রেকর্ডিং)। লম্বা হেডিং এক লাইনে
+   ellipsis দিয়ে কাটা পড়বে; নিচের "তৈরির সময়" / কাউন্টডাউন
+   লাইন যেমন আছে তেমনই। মোবাইলে ফন্ট সামান্য ছোট, যাতে
+   কাটা পড়ার আগে বেশি অংশ দেখা যায়। */
+#masterOverlay .mi-sheet .upd-item .upd-main {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 480px) {
+  #masterOverlay .mi-sheet .upd-item .upd-main { font-size: 14.5px; }
+}
