@@ -3173,10 +3173,19 @@ var BN = "০১২৩৪৫৬৭৮৯";
         // countdownHTML(key) from the SAME stored request
         // moment, so the two places always show the same
         // remaining time.
+        // Batch -55 (ব্যবহারকারী, 2026-12-02): কোনো উদাহরণ-
+        // এন্ট্রির কাউন্টডাউন এই টিকে শেষ হলে (অনুরোধ →
+        // চলমান) সেটা ধরে রাখা হয় — নিচে তালিকাটা আবার
+        // সাজানো হবে, যাতে চলমান এন্ট্রি নিজে থেকে তার
+        // দলের জায়গায় (তৈরির উপরে) উঠে যায়।
+        var updFlipped = false;
         Array.prototype.forEach.call(document.querySelectorAll(".example-count[data-count-key], .upd-count[data-count-key]"), function (el) {
           var key = el.getAttribute("data-count-key");
+          var wasDone = el.classList.contains("count-done");
+          var nowDone = countdownDone(key);
           el.innerHTML = countdownHTML(key);
-          el.classList.toggle("count-done", countdownDone(key));
+          el.classList.toggle("count-done", nowDone);
+          if (nowDone && !wasDone && el.classList.contains("upd-count")) updFlipped = true;
         });
         // The menu header's three live counts ride this same
         // tick, so a request crossing its deadline moves from
@@ -3184,6 +3193,9 @@ var BN = "০১২৩৪৫৬৭৮৯";
         // (updateLiveCount itself only writes when the counts
         // actually changed).
         if (typeof updateLiveCount === "function") updateLiveCount();
+        // Batch -55: চলমান-বদলের মুহূর্তে তালিকা আবার সাজাও
+        // (syncUpdateEntries দল-ক্রমে সাজিয়ে আবার আঁকে)।
+        if (updFlipped && window.__syncUpdateEntries) window.__syncUpdateEntries();
         // The chat's pending-request lines tick from this same
         // refresh (the helpers live with the chat code below);
         // each line carries its stored start + estimate on the
@@ -3401,9 +3413,25 @@ var BN = "০১২৩৪৫৬৭৮৯";
         btn.parentNode.insertBefore(wrap, btn);
         wrap.appendChild(btn);
       }
+      // Batch -55 (ব্যবহারকারী, 2026-12-02): একটা এন্ট্রির
+      // অবস্থা-দল — ০ = অনুরোধ (কাউন্টডাউন চলছে), ১ = চলমান
+      // (সময় পেরিয়েছে, তৈরি হয়নি), ২ = তৈরি। লাইভ উদাহরণের
+      // তালিকা সবসময় এই দল-ক্রমে সাজানো থাকবে।
+      function updStatusRank(e) {
+        if (e.builtTs) return 2;
+        return countdownDone(e.key) ? 1 : 0;
+      }
+      function sortUpdEntries() {
+        updEntries.sort(function (a, b2) {
+          var ra = updStatusRank(a), rb = updStatusRank(b2);
+          if (ra !== rb) return ra - rb;
+          return (b2.builtTs || b2.reqTs || 0) - (a.builtTs || a.reqTs || 0);
+        });
+      }
       function renderUpdateEntries() {
         var list = updListEl();
         if (!list) return;
+        sortUpdEntries();
         Array.prototype.forEach.call(list.querySelectorAll(".upd-item.dyn"), function (el) {
           var w = el.closest ? el.closest(".upd-swipe") : null;
           if (w) w.remove(); else el.remove();
@@ -3529,7 +3557,14 @@ function updateLiveCount() {
           });
           changed = true;
         });
-        updEntries.sort(function (a, b2) { return (b2.builtTs || b2.reqTs || 0) - (a.builtTs || a.reqTs || 0); });
+        // Batch -55 (ব্যবহারকারী, 2026-12-02): সিরিয়াল সবসময়
+        // অবস্থা-দল অনুযায়ী — অনুরোধ → চলমান → তৈরি — তার
+        // ভেতরে নতুন আগে (sortUpdEntries, উপরে সংজ্ঞাযিত)।
+        // আগে শুধু সময় দিয়ে সাজানো হতো, তাই সময় পেরিয়ে
+        // চলমান হওয়া এন্ট্রি নতুন তৈরি এন্ট্রির নিচে পড়ে
+        // থাকত (ওয়েবে দেখা গেছে; সংখ্যা ঠিকই ছিল, কারণ
+        // সংখ্যা DOM-এর ক্লাস থেকে আসে)।
+        sortUpdEntries();
         // Batch -52 (2026-12-02): one entry per step, one entry
         // per completed step identity. The filters above key on
         // the request key, but a completed step could still be
