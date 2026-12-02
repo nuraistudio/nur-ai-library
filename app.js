@@ -2389,7 +2389,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         // when the fulfilment time is recorded (built.ts). The
         // same form as the উদাহরণ tab's done entries. Examples
         // with no recorded time show no time line.
-        var timeLine = built.ts ? '<p class="example-time-line">তৈরির সময় · ' + esc(bnDateTime(built.ts)) + "</p>" : "";
+        var timeLine = built.ts ? '<p class="example-time-line"><span class="done-word">তৈরির সময়</span> · ' + esc(bnDateTime(built.ts)) + "</p>" : "";
         if (built.video || built.type === "video") {
           // Video examples: the player exactly as before —
           // no caption-line menu, no image popup (user's
@@ -2430,7 +2430,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         if (built.ts) {
           tp = document.createElement("p");
           tp.className = "example-time-line";
-          tp.textContent = "তৈরির সময় · " + bnDateTime(built.ts);
+          tp.innerHTML = '<span class="done-word">তৈরির সময়</span> · ' + esc(bnDateTime(built.ts));
           tp.hidden = true;
           slot.appendChild(tp);
         }
@@ -2913,31 +2913,31 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // turns green. Requests restored from Firestore (stored
       // as a plain `true`, no moment recorded) read as time-up.
       var STEP_WAIT_MS = {
-        "6:p0": 180000, "6:p1": 220000, "6:p2": 220000, "6:p3": 220000, "6:p4": 300000,
-        "13:p1": 190000,
-        "16:box": 220000,
-        "26:p0": 375000, "26:p1": 375000, "26:p2": 375000, "26:p3": 430000,
-        "27:p0": 430000,
-        "32:p0": 430000, "32:p1": 300000,
-        "39:p0": 300000, "39:p1": 300000, "39:p2": 220000, "39:p3": 300000, "39:p4": 220000, "39:p5": 220000, "39:p6": 375000,
-        "43:p0": 430000, "43:p1": 325000,
-        "48:p0": 430000,
-        "49:p2": 300000, "49:p4": 190000,
-        "50:p2": 325000, "50:p3": 300000, "50:p4": 300000, "50:p5": 300000,
-        "52:p0": 375000, "52:p1": 300000,
-        "53:p1": 300000,
-        "55:p0": 190000, "55:p1": 220000, "55:p2": 220000, "55:p3": 220000, "55:p4": 185000, "55:p6": 185000, "55:p7": 300000,
-        "58:p0": 480000, "58:p1": 325000,
-        "65:p0": 220000, "65:p1": 220000, "65:p2": 190000, "65:p3": 300000, "65:p4": 190000, "65:p5": 190000,
-        "66:p0": 185000, "66:p1": 430000,
-        "70:p3": 300000,
-        "74:p1": 300000, "74:p2": 190000, "74:p3": 220000, "74:p4": 300000, "74:p5": 300000, "74:p6": 220000, "74:p7": 300000,
-        "75:p0": 325000, "75:p3": 300000,
-        "78:p0": 375000, "78:p1": 325000, "78:p2": 300000, "78:p3": 325000, "78:p4": 300000, "78:p5": 300000, "78:p6": 325000, "78:p7": 300000, "78:p8": 180000
+        "6:p0": 120000, "6:p1": 144000, "6:p2": 144000, "6:p3": 144000, "6:p4": 192000,
+        "13:p1": 126000,
+        "16:box": 144000,
+        "26:p0": 237000, "26:p1": 237000, "26:p2": 237000, "26:p3": 270000,
+        "27:p0": 270000,
+        "32:p0": 270000, "32:p1": 192000,
+        "39:p0": 192000, "39:p1": 192000, "39:p2": 144000, "39:p3": 192000, "39:p4": 144000, "39:p5": 144000, "39:p6": 237000,
+        "43:p0": 270000, "43:p1": 207000,
+        "48:p0": 270000,
+        "49:p2": 192000, "49:p4": 126000,
+        "50:p2": 207000, "50:p3": 192000, "50:p4": 192000, "50:p5": 192000,
+        "52:p0": 237000, "52:p1": 192000,
+        "53:p1": 192000,
+        "55:p0": 126000, "55:p1": 144000, "55:p2": 144000, "55:p3": 144000, "55:p4": 123000, "55:p6": 123000, "55:p7": 192000,
+        "58:p0": 300000, "58:p1": 207000,
+        "65:p0": 144000, "65:p1": 144000, "65:p2": 126000, "65:p3": 192000, "65:p4": 126000, "65:p5": 126000,
+        "66:p0": 123000, "66:p1": 270000,
+        "70:p3": 192000,
+        "74:p1": 192000, "74:p2": 126000, "74:p3": 144000, "74:p4": 192000, "74:p5": 192000, "74:p6": 144000, "74:p7": 192000,
+        "75:p0": 207000, "75:p3": 192000,
+        "78:p0": 237000, "78:p1": 207000, "78:p2": 192000, "78:p3": 207000, "78:p4": 192000, "78:p5": 192000, "78:p6": 207000, "78:p7": 192000, "78:p8": 120000
       };
       // The step's own estimated wait for a request key. The
       // fallback only covers a key with no estimate on record.
-      var FALLBACK_WAIT_MS = 300000;
+      var FALLBACK_WAIT_MS = 192000;
       function waitMsForKey(key) {
         var w = STEP_WAIT_MS[key];
         return (typeof w === "number" && isFinite(w) && w > 0) ? w : FALLBACK_WAIT_MS;
@@ -2951,15 +2951,14 @@ var BN = "০১২৩৪৫৬৭৮৯";
         if (rec && typeof rec === "object" && typeof rec.ts === "number" && isFinite(rec.ts)) return rec.ts;
         return 0;
       }
-      function countdownText(key) {
+      function countdownHTML(key) {
         var ts = tsOfRequest(key);
-        if (!ts) return "সময় হয়ে গেছে — Mini যোগ করছে";
-        var left = ts + waitMsForKey(key) - Date.now();
-        if (left <= 0) return "সময় হয়ে গেছে — Mini যোগ করছে";
+        var left = ts ? ts + waitMsForKey(key) - Date.now() : 0;
+        if (!ts || left <= 0) return '<span class="cd-run">চলমান</span> · অপেক্ষা করুন AI তৈরি করছে';
         var secs = Math.ceil(left / 1000);
         var mins = Math.floor(secs / 60);
         var rem = secs % 60;
-        return "বাকি " + (mins > 0 ? bnNum(mins) + " মিনিট " : "") + bnNum(rem) + " সেকেন্ড";
+        return '<span class="cd-req">অনুরোধ</span> · বাকি ' + (mins > 0 ? bnNum(mins) + " মিনিট " : "") + bnNum(rem) + " সেকেন্ড";
       }
       // True once a request's own step estimate is up (or no
       // request moment was ever recorded): the line then reads
@@ -2979,9 +2978,10 @@ var BN = "০১২৩৪৫৬৭৮৯";
         // remaining time.
         Array.prototype.forEach.call(document.querySelectorAll(".example-count[data-count-key], .upd-count[data-count-key]"), function (el) {
           var key = el.getAttribute("data-count-key");
-          el.textContent = countdownText(key);
+          el.innerHTML = countdownHTML(key);
           el.classList.toggle("count-done", countdownDone(key));
         });
+        if (typeof updateLiveCount === "function") updateLiveCount();        
         // The chat's pending-request lines tick from this same
         // refresh (the helpers live with the chat code below);
         // each line carries its stored start + estimate on the
@@ -3000,7 +3000,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         // the countdown is a SEPARATE line under it, never
         // merged into or replacing the note text.
         slot.innerHTML = '<p class="example-note">উদাহরণের অনুরোধ হয়েছে — Mini বানিয়ে যোগ করবে।</p>' +
-          '<p class="example-count' + (countdownDone(key) ? " count-done" : "") + '" data-count-key="' + esc(key) + '">' + esc(countdownText(key)) + '</p>';
+          '<p class="example-count' + (countdownDone(key) ? " count-done" : "") + '" data-count-key="' + esc(key) + '">' + countdownHTML(key) + '</p>';
         slot.hidden = false;
       }
       // ---------- Updates tab: SHORT entries — heading + status only ----------
@@ -3213,10 +3213,10 @@ var BN = "০১২৩৪৫৬৭৮৯";
           var label = (e.builtTs ? shortTitleOf(e) : pendingShortTitleOf(e)) + (stepPart ? " · " + stepPart : "");
           if (e.builtTs) {
             b.innerHTML = '<span class="upd-main">' + esc(label) + '</span>' +
-              '<span class="upd-meta">তৈরির সময় · ' + esc(bnDateTime(e.builtTs)) + '</span>';
+              '<span class="upd-meta"><span class="done-word">তৈরির সময়</span> · ' + esc(bnDateTime(e.builtTs)) + '</span>';
           } else {
             b.innerHTML = '<span class="upd-main">' + esc(label) + '</span>' +
-              '<span class="upd-count' + (countdownDone(e.key) ? " count-done" : "") + '" data-count-key="' + esc(e.key) + '">' + esc(countdownText(e.key)) + '</span>';
+              '<span class="upd-count' + (countdownDone(e.key) ? " count-done" : "") + '" data-count-key="' + esc(e.key) + '">' + countdownHTML(e.key) + '</span>';
           }
           frag.appendChild(updSwipeWrap(b));
         });
@@ -3228,12 +3228,16 @@ var BN = "০১২৩৪৫৬৭৮৯";
 function updateLiveCount() {
   var el = document.getElementById("miLiveCount");
   if (!el) return;
-  var seen = {};
-  Array.prototype.forEach.call(document.querySelectorAll("#masterOverlay .upd-item.upd-done"), function (b) {
-    var cid = b.getAttribute("data-card-id");
-    if (cid) seen[cid] =1;
+  var req = 0, run = 0, done = 0;
+  Array.prototype.forEach.call(document.querySelectorAll("#masterOverlay .upd-item"), function (b) {
+    if (b.classList.contains("upd-done")) { done++; return; }
+    var c = b.querySelector(".upd-count");
+    if (c && c.classList.contains("count-done")) run++; else req++;
   });
-el.textContent = bnNum(Object.keys(seen).length);
+  var html = '<span class="lc-req">' + bnNum(req) + 'টি</span> · ' +
+      '<span class="lc-run">' + bnNum(run) + 'টি</span> · ' +
+    '<span class="lc-done">' + bnNum(done) + 'টি</span>';
+  if (el._lcHtml !== html) { el._lcHtml = html; el.innerHTML = html; }
 }
       // A request was just made (toggleExample): its entry
       // appears at the top of the Updates list in the same moment.
@@ -5306,10 +5310,7 @@ function renderProfilePhotoPreview() {
     box.classList.add("is-letter");
   } else {
     box.innerHTML = AVATAR_SILHOUETTE;
-  }
-  document.getElementById("profilePhotoRemove").hidden = !photo;
-}
-function fillProfileForm() {
+  }function fillProfileForm() {
   var p = getProfile();
   profilePhotoDraft = null;
   PROFILE_FIELDS.forEach(function (k) {
@@ -5362,10 +5363,6 @@ profileFileEl.addEventListener("change", function () {
     showToast("ছবিটা পড়া যায়নি — আরেকটা ছবি বেছে নাও");
   };
   img.src = url;
-});
-document.getElementById("profilePhotoRemove").addEventListener("click", function () {
-  profilePhotoDraft = "";
-  renderProfilePhotoPreview();
 });
 document.getElementById("profileSave").addEventListener("click", function () {
   var prev = getProfile();
