@@ -1419,13 +1419,11 @@
 .mi-sheet .upd-item .upd-count {
   display: block; margin-top: 3px;
   font-family: var(--font-small);
-  font-size: 12.5px; line-height: 1.45; color: var(--count-run);
+  font-size: 12.5px; line-height: 1.45; color: var(--muted);
 }
-.mi-sheet .upd-item .upd-count.count-done { color: var(--check, #1e7a34); }
-/* A completed entry: ONLY its status line turns green — no
-   checkmark, no green background (user's final format). */
-#masterOverlay .upd-item.upd-done .upd-meta { color: var(--check, #1e7a34); }
-
+.cd-req { color: #e5484d; font-weight: 600; }
+.cd-run { color: #e8930c; font-weight: 600; }
+   .done-word { color: #1f9d55; font-weight: 600; }
 /* ---------- Updates entries: swipe right-to-left to delete ---------- */
 .upd-swipe {
   position: relative;
@@ -1534,9 +1532,7 @@
 .example-menu button { background: none; border: 0; padding: 8px 10px; margin: 0; text-align: left; cursor: pointer; font-family: var(--font-small); font-size: 13.5px; font-weight: 500; color: var(--text); border-radius: 6px; white-space: nowrap; }
 .example-menu button:hover { background: var(--bg-hover); }
 .example-menu button.example-menu-del { color: #c2434e; }
-.example-count { margin: 6px 0 0; font-size: 13.5px; font-weight: 600; color: var(--count-run); }
-.example-count.count-done { color: var(--check, #1e7a34); }
-
+.example-count { margin: 6px 0 0; font-size: 13.5px; font-weight: 400; color: var(--muted); }
 /* ---------- Detail content box, dark only (user, 2026-12-02):
    under বিস্তারিত / সোর্স the content box (.sheet .prompt-box)
    sat on --bg-soft (#202020 in dark), too close to the sheet
@@ -2257,7 +2253,7 @@ button, button * { font-family: var(--font-button); }
   font-family: var(--font-small);
   font-size: 12.5px;
   line-height: 1.45;
-  color: var(--check, #1e7a34);
+  color: var(--muted);
   text-align: left;
   margin: 6px 0 0;
 }
@@ -2500,7 +2496,10 @@ button, button * { font-family: var(--font-button); }
    The modifier class scopes the flex alignment to this one label
    only; every other .mi-sec-label stays exactly as it was. */
 .mi-sec-label-live { display: flex; align-items: center; gap: 6px; }
-.mi-live-count { margin-left: auto; font-family: var(--font-small); color: var(--muted); }
+.mi-live-count { margin-left: auto; font-family: var(--font-small); font-weight: 600; color: var(--muted); white-space: nowrap; }
+.mi-live-count .lc-req { color: #e5484d; }
+.mi-live-count .lc-run { color: #e8930c; }
+.mi-live-count .lc-done { color: #1f9d55; }
 .live-dot {
   width: 8px; height: 8px; border-radius: 50%;
   background: #e5484d;
