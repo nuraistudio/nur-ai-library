@@ -1932,7 +1932,8 @@ var BN = "০১২৩৪৫৬৭৮৯";
           { match: "Watch-Time Strategist", ts: Date.UTC(2026, 10, 30, 20, 0, 35), img: "assets/example-card26-prompt3.webp", alt: "Prompt ৩-এর উদাহরণ — রিটেনশন গ্রাফ ও এডিট টাইমলাইনসহ ক্রিয়েটরের ডেস্ক" }
         ],
         "87": [
-          { match: "The Email Master", ts: Date.UTC(2026, 11, 2, 8, 6, 0), img: "assets/example-card87-step2.webp", alt: "ধাপ ২-এর উদাহরণ — ল্যাপটপে প্রফেশনাল ইমেইল লিখছেন আত্মবিশ্বাসী পেশাজীবী" }
+          { match: "The Email Master", ts: Date.UTC(2026, 11, 2, 8, 6, 0), img: "assets/example-card87-step2.webp", alt: "ধাপ ২-এর উদাহরণ — ল্যাপটপে প্রফেশনাল ইমেইল লিখছেন আত্মবিশ্বাসী পেশাজীবী" },
+          { match: "The Meeting Intelligence", ts: Date.UTC(2026, 11, 2, 8, 59, 0), img: "assets/example-card87-step3.webp", alt: "ধাপ ৩-এর উদাহরণ — ল্যাপটপে মিটিং নোটস থেকে সাজানো সিদ্ধান্ত, অ্যাকশন আইটেম ও ডেডলাইনের সারাংশ" }
         ],
         "96": [
           { match: "প্রতিদিনের ক্যাজুয়াল চ্যাট", ts: Date.UTC(2026, 11, 2, 8, 6, 0), img: "assets/example-card96-step1.webp", alt: "ধাপ ১-এর উদাহরণ — ক্যাফেতে বন্ধুর সঙ্গে ক্যাজুয়াল ইংরেজি চ্যাট" },
@@ -1944,6 +1945,9 @@ var BN = "০১২৩৪৫৬৭৮৯";
         ],
         "91": [
           { match: "প্রম্পট", ts: Date.UTC(2026, 11, 2, 8, 6, 0), img: "assets/example-card91-prompt.webp", alt: "প্রম্পটের উদাহরণ — বাক্সের ভেতর ছোট্ট ঘর, ওপরে দৈত্য — একই মানুষের তিন রূপ" }
+        ],
+        "100": [
+          { match: "ল্যান্ডিং পেজ কপি", ts: Date.UTC(2026, 11, 2, 8, 59, 0), img: "assets/example-card100-step5.webp", alt: "ধাপ ৫-এর উদাহরণ — ল্যাপটপে ক্যাশ অন ডেলিভারি ব্যাজসহ বাংলাদেশি ই-কমার্স ল্যান্ডিং পেজ, পাশে ফোনে ফেসবুক অ্যাডস" }
         ]
       };
       // Built examples the reader has undone by deleting their
