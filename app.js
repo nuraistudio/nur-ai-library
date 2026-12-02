@@ -1889,7 +1889,8 @@ var BN = "০১২৩৪৫৬৭৮৯";
           { match: "কাস্টমার ব্যবহারের সিন", ts: Date.UTC(2026, 10, 30, 14, 11, 34), img: "assets/example-card6-step4.webp", alt: "ধাপ ৪-এর উদাহরণ — সকালের নাশতার টেবিলে কাস্টমার টোস্টে মধু ঢালছে" }
         ],
         "75": [
-          { match: "বিশেষজ্ঞের ভূমিকা", ts: Date.UTC(2026, 10, 30, 15, 2, 0), img: "assets/example-card75-technique1.webp", alt: "টেকনিক ১-এর উদাহরণ — বিশেষজ্ঞ মার্কেটিং স্ট্রাটেজিস্ট কাজ করছে" }
+          { match: "বিশেষজ্ঞের ভূমিকা", ts: Date.UTC(2026, 11, 2, 8, 6, 0), img: "assets/example-card75-technique1-v2.webp", alt: "টেকনিক ১-এর নতুন উদাহরণ — হোয়াইটবোর্ডে সেলস ফানেল বোঝাচ্ছেন সিনিয়র মার্কেটিং স্ট্রাটেজিস্ট" },
+          { match: "নিজের পছন্দের নমুনা", ts: Date.UTC(2026, 11, 2, 8, 6, 0), img: "assets/example-card75-technique4.webp", alt: "টেকনিক ৪-এর উদাহরণ — হাতে লেখা নমুনা আর ল্যাপটপে নতুন লেখা, রাতের ডেস্ক" }
         ],
         "66": [
           { match: "Whisk", ts: Date.UTC(2026, 10, 30, 15, 15, 26), img: "assets/example-card66-lifestyle.webp", alt: "ঢাকার ক্যাফেতে ঘড়ি পরা তরুণ — golden hour-এ তোলা লাইফস্টাইল ছবি" }
@@ -1929,6 +1930,20 @@ var BN = "০১২৩৪৫৬৭৮৯";
         "26": [
           { match: "Documentary & Suspense", ts: Date.UTC(2026, 10, 30, 20, 0, 9), img: "assets/example-card26-prompt2.webp", alt: "Prompt ২-এর উদাহরণ — কুয়াশা-ভোরে নদীতে নৌকায় জেলে, ডকুমেন্টারি মুড" },
           { match: "Watch-Time Strategist", ts: Date.UTC(2026, 10, 30, 20, 0, 35), img: "assets/example-card26-prompt3.webp", alt: "Prompt ৩-এর উদাহরণ — রিটেনশন গ্রাফ ও এডিট টাইমলাইনসহ ক্রিয়েটরের ডেস্ক" }
+        ],
+        "87": [
+          { match: "The Email Master", ts: Date.UTC(2026, 11, 2, 8, 6, 0), img: "assets/example-card87-step2.webp", alt: "ধাপ ২-এর উদাহরণ — ল্যাপটপে প্রফেশনাল ইমেইল লিখছেন আত্মবিশ্বাসী পেশাজীবী" }
+        ],
+        "96": [
+          { match: "প্রতিদিনের ক্যাজুয়াল চ্যাট", ts: Date.UTC(2026, 11, 2, 8, 6, 0), img: "assets/example-card96-step1.webp", alt: "ধাপ ১-এর উদাহরণ — ক্যাফেতে বন্ধুর সঙ্গে ক্যাজুয়াল ইংরেজি চ্যাট" },
+          { match: "বিদেশি ক্লায়েন্টের সঙ্গে মিটিং", ts: Date.UTC(2026, 11, 2, 8, 6, 0), img: "assets/example-card96-step3.webp", alt: "ধাপ ৩-এর উদাহরণ — হেডসেট পরে ল্যাপটপে বিদেশি ক্লায়েন্টের সঙ্গে মিটিং" }
+        ],
+        "89": [
+          { match: "Media Buying Blueprint", ts: Date.UTC(2026, 11, 2, 8, 6, 0), img: "assets/example-card89-mediabuying.webp", alt: "Media Buying Blueprint প্রম্পটের উদাহরণ — অ্যাডস ড্যাশবোর্ড আর বাজেটের নোটবুক" },
+          { match: "৫টি ভিন্ন Ad Variation", ts: Date.UTC(2026, 11, 2, 8, 6, 0), img: "assets/example-card89-advariation.webp", alt: "৫টি ভিন্ন Ad Variation প্রম্পটের উদাহরণ — ডেস্কে সাজানো ৫টি আলাদা অ্যাড কনসেপ্ট" }
+        ],
+        "91": [
+          { match: "প্রম্পট", ts: Date.UTC(2026, 11, 2, 8, 6, 0), img: "assets/example-card91-prompt.webp", alt: "প্রম্পটের উদাহরণ — বাক্সের ভেতর ছোট্ট ঘর, ওপরে দৈত্য — একই মানুষের তিন রূপ" }
         ]
       };
       // Built examples the reader has undone by deleting their
@@ -2385,10 +2400,12 @@ var BN = "০১২৩৪৫৬৭৮৯";
       function showBuiltExample(slot, built, onReady, onDelete) {
         // Creation time (user's flow, 2026-12-01): caption line
         // first, then the image, then — BELOW the image, on the
-        // left — "তৈরির সময় · তারিখ · সময়" in small green text
-        // when the fulfilment time is recorded (built.ts). The
-        // same form as the উদাহরণ tab's done entries. Examples
-        // with no recorded time show no time line.
+        // left — "তৈরির সময় · তারিখ · সময়" in small text when
+        // the fulfilment time is recorded (built.ts); only the
+        // words "তৈরির সময়" are green, the date and time stay
+        // muted (2026-12-02). The same form as the উদাহরণ tab's
+        // done entries. Examples with no recorded time show no
+        // time line.
         var timeLine = built.ts ? '<p class="example-time-line"><span class="done-word">তৈরির সময়</span> · ' + esc(bnDateTime(built.ts)) + "</p>" : "";
         if (built.video || built.type === "video") {
           // Video examples: the player exactly as before —
@@ -2892,26 +2909,32 @@ var BN = "০১২৩৪৫৬৭৮৯";
         if (window.__syncUpdateEntries) window.__syncUpdateEntries();
       };
       // ---------- Request countdown (user's FINAL rule,
-      // 2026-11-30, ported from the Muse page 2026-12-01):
+      // 2026-11-30, ported from the Muse page 2026-12-01;
+      // line format + estimate scale updated 2026-12-02):
       // there is NO single wait time. Every step that carries
       // an উদাহরণ button has its OWN estimated time in
       // STEP_WAIT_MS below, judged from that step's prompt —
       // the real time it takes Mini to make the step's example
       // AND place it, so the example lands at about the moment
       // the countdown ends. The easiest / shortest prompts get
-      // ~3 minutes, medium ones ~5 minutes, and the longest,
-      // most complex ones ~8 minutes. A request's countdown
-      // starts from ITS step's estimate, counted from the
-      // stored request moment; the card's own countdown line
-      // and the Updates tab's pending entry both read
-      // countdownText(key) from that same moment and that same
-      // per-step estimate, so the two places always agree digit
-      // for digit. The remaining time reads in Bangla digits
-      // with minutes AND seconds ("বাকি ২ মিনিট ৩২ সেকেন্ড"),
-      // ticking live every second; once the step's time is up
-      // the line reads "সময় হয়ে গেছে — Mini যোগ করছে" and
-      // turns green. Requests restored from Firestore (stored
-      // as a plain `true`, no moment recorded) read as time-up.
+      // ~2 minutes, medium ones ~3 minutes, and the longest,
+      // most complex ones ~5 minutes (the whole scale was
+      // compressed from 3–8 minutes down to 2–5 minutes on
+      // 2026-12-02, per-step order preserved). A request's
+      // countdown starts from ITS step's estimate, counted
+      // from the stored request moment; the card's own
+      // countdown line and the Updates tab's pending entry
+      // both read countdownHTML(key) from that same moment and
+      // that same per-step estimate, so the two places always
+      // agree digit for digit. While counting, the line reads
+      // "অনুরোধ · বাকি X মিনিট Y সেকেন্ড" in Bangla digits,
+      // ticking live every second — ONLY the word "অনুরোধ" is
+      // red, the rest is the normal muted colour. Once the
+      // step's time is up and the example is still not placed,
+      // the line reads "চলমান · অপেক্ষা করুন AI তৈরি করছে" —
+      // ONLY "চলমান" is amber, the rest muted. Requests
+      // restored from Firestore (stored as a plain `true`, no
+      // moment recorded) read as time-up.
       var STEP_WAIT_MS = {
         "6:p0": 120000, "6:p1": 144000, "6:p2": 144000, "6:p3": 144000, "6:p4": 192000,
         "13:p1": 126000,
@@ -2951,6 +2974,11 @@ var BN = "০১২৩৪৫৬৭৮৯";
         if (rec && typeof rec === "object" && typeof rec.ts === "number" && isFinite(rec.ts)) return rec.ts;
         return 0;
       }
+      // The countdown line as HTML (user's rule, 2026-12-02):
+      // only the leading state word carries a colour — "অনুরোধ"
+      // red while counting, "চলমান" amber once the time is up —
+      // and the rest of the line stays the normal muted colour
+      // (the .cd-req / .cd-run spans carry the colours).
       function countdownHTML(key) {
         var ts = tsOfRequest(key);
         var left = ts ? ts + waitMsForKey(key) - Date.now() : 0;
@@ -2962,8 +2990,9 @@ var BN = "০১২৩৪৫৬৭৮৯";
       }
       // True once a request's own step estimate is up (or no
       // request moment was ever recorded): the line then reads
-      // "সময় হয়ে গেছে — Mini যোগ করছে" and turns green via
-      // the .count-done class.
+      // "চলমান · অপেক্ষা করুন AI তৈরি করছে" and the element
+      // carries the .count-done class (which the menu header
+      // counts read to split pending into অনুরোধ vs চলমান).
       function countdownDone(key) {
         var ts = tsOfRequest(key);
         if (!ts) return true;
@@ -2973,7 +3002,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         // Both countdown homes tick from this one refresh: the
         // line inside the card (.example-count) and the
         // Updates-tab entry's line (.upd-count). Both read
-        // countdownText(key) from the SAME stored request
+        // countdownHTML(key) from the SAME stored request
         // moment, so the two places always show the same
         // remaining time.
         Array.prototype.forEach.call(document.querySelectorAll(".example-count[data-count-key], .upd-count[data-count-key]"), function (el) {
@@ -2981,7 +3010,12 @@ var BN = "০১২৩৪৫৬৭৮৯";
           el.innerHTML = countdownHTML(key);
           el.classList.toggle("count-done", countdownDone(key));
         });
-        if (typeof updateLiveCount === "function") updateLiveCount();        
+        // The menu header's three live counts ride this same
+        // tick, so a request crossing its deadline moves from
+        // the red count to the amber one without a re-render
+        // (updateLiveCount itself only writes when the counts
+        // actually changed).
+        if (typeof updateLiveCount === "function") updateLiveCount();
         // The chat's pending-request lines tick from this same
         // refresh (the helpers live with the chat code below);
         // each line carries its stored start + estimate on the
@@ -3012,13 +3046,14 @@ var BN = "০১২৩৪৫৬৭৮৯";
       //     is only the card/step heading (short card name +
       //     step number); its one small line is only the LIVE
       //     remaining time, minutes AND seconds — the same
-      //     countdownText(key) the card's own countdown line
+      //     countdownHTML(key) the card's own countdown line
       //     shows, so the card and the tab always agree digit
       //     for digit, ticking every second.
       //   - When that example is BUILT, the same entry flips:
       //     the countdown line is replaced by "তৈরির সময় · [built
       //     moment]" — no checkmark, no green background; only
-      //     that status line turns green.
+      //     the words "তৈরির সময়" are green, the date and time
+      //     stay the normal muted colour (2026-12-02).
       //   - Cancelling a request removes its entry again.
       //   - Swiping an entry right-to-left reveals Delete:
       //     deleting removes the entry and undoes that step's
@@ -3226,6 +3261,14 @@ var BN = "০১২৩৪৫৬৭৮৯";
         updateLiveCount();
       }
 function updateLiveCount() {
+  // Menu "লাইভ উদাহরণ" header, right side (user's final form,
+  // 2026-12-02): THREE counts, numbers only, dot-separated —
+  // pending-not-yet-due in red, pending-past-deadline
+  // ("চলমান") in amber, completed in green, e.g. "২টি · ১টি ·
+  // ১৯টি". Derived from the rendered entries themselves: a
+  // pending entry whose countdown line carries .count-done
+  // (kept current every second by refreshCountdowns) counts
+  // as চলমান, any other pending entry as অনুরোধ.
   var el = document.getElementById("miLiveCount");
   if (!el) return;
   var req = 0, run = 0, done = 0;
@@ -3235,7 +3278,7 @@ function updateLiveCount() {
     if (c && c.classList.contains("count-done")) run++; else req++;
   });
   var html = '<span class="lc-req">' + bnNum(req) + 'টি</span> · ' +
-      '<span class="lc-run">' + bnNum(run) + 'টি</span> · ' +
+    '<span class="lc-run">' + bnNum(run) + 'টি</span> · ' +
     '<span class="lc-done">' + bnNum(done) + 'টি</span>';
   if (el._lcHtml !== html) { el._lcHtml = html; el.innerHTML = html; }
 }
@@ -5292,7 +5335,7 @@ function refreshProfileUI() { syncAuthUI(authAvatarUser); }
 // ---------- প্রোফাইল পপ-আপ (শুধু মেনু থেকেই খোলে) ----------
 var profileOverlay = document.getElementById("profileOverlay");
 var profileFileEl = document.getElementById("profileFile");
-var profilePhotoDraft = null; // null = অপরিবর্তিত, "" = সরানো, dataURL = নতুন ছবি
+var profilePhotoDraft = null; // null = অপরিবর্তিত, dataURL = নতুন ছবি (ছবি সরানোর বাটন নেই — user's note, 2026-12-02)
 var PROFILE_INPUTS = { name: "pfName", role: "pfRole", brand: "pfBrand", niche: "pfNiche", bio: "pfBio", link: "pfLink", tone: "pfTone" };
 function renderProfilePhotoPreview() {
   var box = document.getElementById("profilePhotoPreview");
@@ -5310,7 +5353,9 @@ function renderProfilePhotoPreview() {
     box.classList.add("is-letter");
   } else {
     box.innerHTML = AVATAR_SILHOUETTE;
-  }}function fillProfileForm() {
+  }
+}
+function fillProfileForm() {
   var p = getProfile();
   profilePhotoDraft = null;
   PROFILE_FIELDS.forEach(function (k) {
