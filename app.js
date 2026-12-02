@@ -5447,7 +5447,7 @@ function profileIsEmpty(p) {
 // ভরা ক্লাউডকে নামতেও আটকায় না।
 window.__applyProfileFromState = function () {
   var local = getProfile();
-  var doc = userState["__profile__"];
+  var doc = userState["profile"];
   var cloud = (doc && doc.profile) ? cleanProfile(doc.profile) : null;
   if (cloud && !profileIsEmpty(cloud)) {
     var merged = profileFromCloud(local, cloud);
@@ -5466,7 +5466,7 @@ window.__applyProfileFromState = function () {
 function persistProfile() {
   if (!fb || !fb.isOwner) return;
   var f = fb.fns;
-  f.setDoc(f.doc(fb.db, "userState", "__profile__"),
+  f.setDoc(f.doc(fb.db, "userState", "profile"),
     { profile: Object.assign({}, getProfile()), updatedAt: f.serverTimestamp() }, { merge: true })
     .catch(function (e) { console.warn("প্রোফাইল সেভ হয়নি:", e); });
 }
