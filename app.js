@@ -1861,20 +1861,29 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // other tool icons.
       var VIDEO_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg>';
       var CONTENT_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/><path d="M9 13h6"/><path d="M9 17h6"/></svg>';
-      // The উদাহরণ button's icon follows the example's type
+      // Batch -55 (2026-12-02, example-icon fix): the step prompt's
+// marked type wins here - a "content" prompt's built example
+// used to fall through to the image icon, because this helper
+// could never return "content".
+// The উদাহরণ button's icon follows the example's type
       // (user's rule, 2026-11-30): a video example gets the video
       // icon, an image example the image icon. A built example
       // that declares its type wins; otherwise the type is
       // inferred from the step heading + prompt text (video
       // keywords → video); the default is image.
-      function exampleTypeFor(built, headingText, promptText) {
-        if (built && built.type) return built.type === "video" ? "video" : "image";
+      function exampleTypeFor(built, headingText, promptText, markedType) {
+        if (markedType === "image" || markedType === "video" || markedType === "content") return markedType;
+        if (built && built.type) {
+          if (built.type === "content") return "content";
+          return built.type === "video" ? "video" : "image";
+        }
         var t = ((headingText || "") + " " + (promptText || "")).toLowerCase();
         if (/ভিডিও|রিল|শর্টস|ইউটিউব|video|reel|shorts|youtube/.test(t)) return "video";
         return "image";
       }
-      function exampleIconFor(built, headingText, promptText) {
-        return exampleTypeFor(built, headingText, promptText) === "video" ? VIDEO_SVG : IMG_SVG;
+      function exampleIconFor(built, headingText, promptText, markedType) {
+        var t = exampleTypeFor(built, headingText, promptText, markedType);
+        return t === "video" ? VIDEO_SVG : (t === "content" ? CONTENT_SVG : IMG_SVG);
       }
       // Swap a tool button's icon, keeping its current label text.
       function setBtnIcon(btn, svg) {
@@ -4033,7 +4042,7 @@ function updateLiveCount() {
             var ptype = pel.getAttribute("data-ptype") || (PROMPT_TYPES[it.id] && PROMPT_TYPES[it.id][i]) || "content";
             var eb = null;
             if (ptype === "image" || ptype === "video" || ptype === "content") {
-              eb = makeToolBtn(ptype === "image" ? IMG_SVG : (ptype === "video" ? VIDEO_SVG : CONTENT_SVG), "উদাহরণ", "এই ধাপের উদাহরণ");
+              eb = makeToolBtn(exampleIconFor(built, headingText, ptext, ptype), "উদাহরণ", "এই ধাপের উদাহরণ");
             }
             // Updates-tab identity for this step (card, title,
             // step label, heading text) — handed to toggleExample
