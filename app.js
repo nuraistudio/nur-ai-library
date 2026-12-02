@@ -1167,6 +1167,11 @@ var BN = "০১২৩৪৫৬৭৮৯";
       function openSheet(id) {
         var it = ITEMS.filter(function (x) { return x.id === id; })[0];
         if (!it || deletedCards[it.id]) return;
+        // Batch -56 (2026-12-03): on sheet open, refresh THIS
+        // card's example state (done/cancelled/pending) with a
+        // cardId-filtered read instead of relying on a
+        // whole-collection snapshot (__fetchCardExampleState).
+        if (window.__fetchCardExampleState) window.__fetchCardExampleState(id);
         // Batch -54 (2026-12-02, ছবি-ঝলকানি ফিক্স): এই কার্ডের
         // শিট ইতিমধ্যে খোলা থাকলে (background sync-এর done()
         // আবার openSheet ডাকে) পুরো শিট আবার বানাবে না — নিচের
@@ -1273,17 +1278,11 @@ var BN = "০১২৩৪৫৬৭৮৯";
         refreshExampleSection();
         preloadBuiltExamples(it.id);
         setupPromptTools(it);
-        renderChat();
-        syncChatPreview(it);
-        document.getElementById("chatInput").value = "";
-        document.getElementById("chatNote").hidden = true;
-        stopRecognition();
         overlay.classList.add("open");
         lockScroll();
         document.getElementById("closeSheet").focus();
       }
       function closeSheet() {
-        stopRecognition();
         var wasOpen = overlay.classList.contains("open");
         overlay.classList.remove("open");
         // Forget any half-finished double-tap pair, so the tap that
@@ -3196,16 +3195,6 @@ var BN = "০১২৩৪৫৬৭৮৯";
         // Batch -55: চলমান-বদলের মুহূর্তে তালিকা আবার সাজাও
         // (syncUpdateEntries দল-ক্রমে সাজিয়ে আবার আঁকে)।
         if (updFlipped && window.__syncUpdateEntries) window.__syncUpdateEntries();
-        // The chat's pending-request lines tick from this same
-        // refresh (the helpers live with the chat code below);
-        // each line carries its stored start + estimate on the
-        // element itself, so a reload keeps the true remaining
-        // time instead of restarting the wait.
-        Array.prototype.forEach.call(document.querySelectorAll(".chat-pend-line[data-pend-start]"), function (el) {
-          var req = { start: Number(el.getAttribute("data-pend-start")) || 0, est: Number(el.getAttribute("data-pend-est")) || CHAT_REQ_EST_SECONDS };
-          el.textContent = chatPendText(req);
-          el.classList.toggle("count-done", chatPendDone(req));
-        });
       }
       // Live tick: refresh every visible countdown every second.
       setInterval(refreshCountdowns, 1000);
@@ -4340,620 +4329,14 @@ function updateLiveCount() {
         }
       }
 
-      // ---------- Mini chat (per card, at the bottom of the detail sheet) ----------
-      var chatLogEl = document.getElementById("chatLog");
-      var chatPendingEl = document.getElementById("chatPending");
-      var chatInputEl = document.getElementById("chatInput");
-      var chatMicBtn = document.getElementById("chatMic");
-      var chatNoteEl = document.getElementById("chatNote");
-      var chatPlusBtn = document.getElementById("chatPlus");
-      var chatBodyEl = document.getElementById("chatBody");
-      var chatDotEl = document.getElementById("chatDot");
-      var chatAttachBtn = document.getElementById("chatAttach");
-      var chatFileEl = document.getElementById("chatFile");
-      var chatAttachPreviewEl = document.getElementById("chatAttachPreview");
-      var chatAttachImgEl = document.getElementById("chatAttachImg");
-      var chatAttachRemoveBtn = document.getElementById("chatAttachRemove");
-      // Green dot beside the "Mini-কে বলুন" heading (user's rule,
-      // 2026-12-01, meaning extended the same day): the section
-      // stays collapsed, so the dot is the sign that something
-      // inside needs his eyes — it now marks UNREAD Mini replies
-      // for this card (replies merged from the chatReplies
-      // collection while the chat body was closed). Opening the
-      // chat clears the card's unread set (markChatRead). NOTE:
-      // this supersedes the dot's first meaning (lit whenever a
-      // conversation merely existed) — an old conversation with
-      // nothing new no longer lights it; only an unseen reply does.
-      function syncChatDot() {
-        if (!chatDotEl) return;
-        var un = currentItem ? chatUnreadStore[currentItem.id] : null;
-        chatDotEl.hidden = !(un && Object.keys(un).length);
-      }
-      function markChatRead(id) {
-        if (id == null) return;
-        if (chatUnreadStore[id]) {
-          delete chatUnreadStore[id];
-          saveStore("library-chat-unread-v1", chatUnreadStore);
-        }
-        syncChatDot();
-      }
-      // Note 3 (every card, since the 2026-11-29 rollout): the
-      // "Mini-কে বলুন" line carries a bare chevron toggle at its
-      // right end; the hint, the conversation and the pending list
-      // live in the collapsible body under that line and start
-      // hidden — the chevron opens/closes them. The input row below
-      // is outside the body and always stays visible.
-      function syncChatPreview(it) {
-        var pv = isPreview(it);
-        chatPlusBtn.hidden = !pv;
-        chatBodyEl.hidden = pv;
-        chatPlusBtn.setAttribute("aria-expanded", "false");
-        syncChatDot();
-      }
-      chatPlusBtn.addEventListener("click", function () {
-        var open = chatBodyEl.hidden;
-        chatBodyEl.hidden = !open;
-        chatPlusBtn.setAttribute("aria-expanded", open ? "true" : "false");
-        if (open) {
-          chatLogEl.scrollTop = chatLogEl.scrollHeight;
-          if (currentItem) markChatRead(currentItem.id);
-        }
-      });
-      // Sending from the always-visible input opens the body on a
-      // preview card, so the reply is never hidden from the user.
-      function expandChatPreview() {
-        if (currentItem && isPreview(currentItem) && chatBodyEl.hidden) {
-          chatBodyEl.hidden = false;
-          chatPlusBtn.setAttribute("aria-expanded", "true");
-          markChatRead(currentItem.id);
-        }
-      }
-
-      // Message time for the line under each chat bubble: the
-      // Bangla day-period + 12-hour clock with minutes, e.g.
-      // "রাত ৯:১৫" (user's rule, 2026-12-01). Messages stored
-      // before timestamps existed carry no ts and show no line.
-      function chatTimeLabel(ts) {
-        if (!ts) return "";
-        var d = new Date(ts);
-        if (isNaN(d.getTime())) return "";
-        var h = d.getHours(), m = d.getMinutes();
-        var period = h < 4 ? "রাত" : h < 6 ? "ভোর" : h < 12 ? "সকাল" : h < 15 ? "দুপুর" : h < 18 ? "বিকেল" : h < 20 ? "সন্ধ্যা" : "রাত";
-        var h12 = h % 12; if (h12 === 0) h12 = 12;
-        var mm = (m < 10 ? "0" : "") + m;
-        return period + " " + bnNum(h12) + ":" + bnNum(mm);
-      }
-
-      // ---------- Pending chat request countdown (user's rule,
-      // 2026-12-01) ----------
-      // A message that went to Mini as a chatRequests doc carries
-      // a req marker { start, est, fsid } in the local history.
-      // Under it the chat shows a live pending line — "অনুরোধ
-      // পেয়েছি — বাকি X মিনিট Y সেকেন্ড", yellow while counting;
-      // once the estimate is up and no reply has come, the line
-      // turns green: "সময় হয়ে গেছে — Mini কাজ করছে" (the
-      // example-request countdown's pattern). The marker lives
-      // in library-chat-v1, so the countdown survives reloads
-      // with the true remaining time; Mini's reply (chatReplies,
-      // matched by chatRequestId) removes the marker and the
-      // line with it.
-      function chatPendDone(req) {
-        if (!req || !req.start) return true;
-        return req.start + (req.est || CHAT_REQ_EST_SECONDS) * 1000 - Date.now() <= 0;
-      }
-      function chatPendText(req) {
-        if (chatPendDone(req)) return "সময় হয়ে গেছে — Mini কাজ করছে";
-        var left = req.start + (req.est || CHAT_REQ_EST_SECONDS) * 1000 - Date.now();
-        var secs = Math.ceil(left / 1000);
-        var mins = Math.floor(secs / 60);
-        var rem = secs % 60;
-        return "অনুরোধ পেয়েছি — বাকি " + (mins > 0 ? bnNum(mins) + " মিনিট " : "") + bnNum(rem) + " সেকেন্ড";
-      }
-      function chatPendLineHtml(msg) {
-        var req = msg.req;
-        return '<div class="chat-pend-line' + (chatPendDone(req) ? " count-done" : "") + '" data-pend-start="' + req.start + '" data-pend-est="' + (req.est || CHAT_REQ_EST_SECONDS) + '">' + esc(chatPendText(req)) + "</div>";
-      }
-
-      function renderChat() {
-        if (!currentItem) return;
-        var hist = chatStore[currentItem.id] || [];
-        chatLogEl.innerHTML = hist.map(function (msg) {
-          var img = msg.img ? '<img class="chat-img" src="' + msg.img + '" alt="সংযুক্ত ছবি" />' : "";
-          var time = msg.ts ? '<span class="chat-time">' + esc(chatTimeLabel(msg.ts)) + "</span>" : "";
-          var html = '<div class="chat-msg ' + (msg.from === "me" ? "me" : "mini") + '">' +
-            '<span class="who">' + (msg.from === "me" ? "তুমি" : "Mini") + "</span>" + esc(msg.text) + img + time + "</div>";
-          if (msg.from === "me" && msg.req) html += chatPendLineHtml(msg);
-          return html;
-        }).join("");
-        chatLogEl.scrollTop = chatLogEl.scrollHeight;
-        // Looking at the open chat = the replies in it are read.
-        if (chatBodyEl && !chatBodyEl.hidden) markChatRead(currentItem.id);
-        syncChatDot();
-        var pend = pendingStore[currentItem.id] || [];
-        if (pend.length) {
-          chatPendingEl.hidden = false;
-          chatPendingEl.innerHTML = "<strong>অপেক্ষমাণ অনুরোধ</strong> — Mini আপডেট করে দেবে:" +
-            "<ul>" + pend.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul>";
-        } else {
-          chatPendingEl.hidden = true;
-          chatPendingEl.innerHTML = "";
-        }
-        syncChatFromFirestore();
-        syncChatReplies();
-      }
-
-      // ---------- Chat history sync from Firestore (fix, 2026-12-01) ----------
-      // The conversation itself lives ONLY in this device's
-      // localStorage (library-chat-v1), and saveStore swallows
-      // quota errors silently — a photo message's data URL can
-      // push the store past the quota, the save then fails
-      // without a word, and the photo is gone after a reload,
-      // even on the same device; on any other device the whole
-      // conversation is missing. The image messages DO exist
-      // server-side as chatRequests docs, so when the owner is
-      // signed in, this card's docs are read back and merged
-      // into the local history: the photos and their texts then
-      // appear on every device and survive reloads. Dedup: a
-      // message stamped with its doc id (fsid, stamped at send
-      // time in sendChatRequest) is never merged twice; an
-      // unstamped local photo message is matched to its doc by
-      // text + closest send time and stamped, not duplicated.
-      // Signed-out behaviour is untouched (the read is the
-      // owner-only pattern the exampleRequests read already uses).
-      var chatFsFetched = {};
-      function syncChatFromFirestore() {
-        if (!currentItem) return;
-        if (!fb || !fb.isOwner || !fb.fns || !fb.fns.getDocs) return;
-        var cid = String(currentItem.id);
-        if (chatFsFetched[cid]) return;
-        chatFsFetched[cid] = true;
-        var f = fb.fns;
-        f.getDocs(f.collection(fb.db, "chatRequests")).then(function (snap) {
-          var docs = [];
-          snap.forEach(function (d) {
-            var v = d.data() || {};
-            if (String(v.cardId) !== cid) return;
-            var ts = 0;
-            try { ts = v.createdAt && v.createdAt.toMillis ? v.createdAt.toMillis() : 0; } catch (e) {}
-            docs.push({ id: d.id, text: v.text || "", image: v.image || "", ts: ts, status: v.status || "" });
-          });
-          if (!docs.length) return;
-          docs.sort(function (a, b) { return a.ts - b.ts; });
-          var hist = chatStore[currentItem.id] || (chatStore[currentItem.id] = []);
-          var changed = false;
-          docs.forEach(function (doc) {
-            var stamped = false, stampedMsg = null, best = null, bestDiff = Infinity;
-            hist.forEach(function (m) {
-              if (m.fsid === doc.id) { stamped = true; stampedMsg = m; }
-              else if (!m.fsid && m.from === "me" && m.img && (m.text || "") === doc.text) {
-                var diff = doc.ts && m.ts ? Math.abs(m.ts - doc.ts) : 0;
-                if (diff < bestDiff) { bestDiff = diff; best = m; }
-              }
-            });
-            // Pending-marker sync from the doc's own status: a
-            // doc still awaiting Mini gives its message the req
-            // marker (this is how a request sent from ANOTHER
-            // device gets its countdown line here, counting from
-            // the doc's send moment); a done/cancelled doc — or
-            // one a merged reply already answers — clears it.
-            function applyDocReq(m) {
-              var resolved = doc.status === "done" || doc.status === "cancelled";
-              var answered = false;
-              hist.forEach(function (x) { if (x.from === "mini" && x.replyTo === doc.id) answered = true; });
-              if (resolved || answered) {
-                if (m.req) { delete m.req; return true; }
-                return false;
-              }
-              if (!m.req) {
-                m.req = { start: doc.ts || m.ts || Date.now(), est: CHAT_REQ_EST_SECONDS, fsid: doc.id };
-                return true;
-              }
-              return false;
-            }
-            if (stamped) { if (stampedMsg && applyDocReq(stampedMsg)) changed = true; return; }
-            if (best) { best.fsid = doc.id; applyDocReq(best); changed = true; return; }
-            var newMsg = { from: "me", text: doc.text, img: doc.image || undefined, ts: doc.ts || Date.now(), fsid: doc.id };
-            hist.push(newMsg);
-            applyDocReq(newMsg);
-            changed = true;
-          });
-          if (!changed) return;
-          hist.sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); });
-          if (hist.length > 80) chatStore[currentItem.id] = hist.slice(hist.length - 80);
-          saveStore("library-chat-v1", chatStore);
-          if (currentItem && String(currentItem.id) === cid) renderChat();
-        }).catch(function (e) {
-          console.warn("chatRequests পড়া যায়নি:", e);
-          delete chatFsFetched[cid];
-        });
-      }
-
-      // ---------- Mini's real replies: chatReplies (2026-12-01) ----------
-      // When Mini finishes a chat request (e.g. used the photo
-      // in an example), the auto-check writes a reply doc to the
-      // chatReplies collection { cardId, text, createdAt,
-      // chatRequestId } and marks the chatRequests doc done.
-      // Here the replies are read back (owner-only, same pattern
-      // as chatRequests) and merged into the local history as
-      // Mini messages stamped with the reply doc id (fsid) and
-      // the request they answer (replyTo). A reply whose
-      // chatRequestId matches a pending marker clears that
-      // marker — the countdown line is replaced by the answer —
-      // and drops the matching entry from the pending list. A
-      // reply merged while the chat body is closed is recorded
-      // in the unread store, which lights the green dot beside
-      // the heading until the chat is opened. Refetch is
-      // throttled per card so renderChat can call this freely.
-      var chatReplyFetchedAt = {};
-      function syncChatReplies() {
-        if (!currentItem) return;
-        if (!fb || !fb.isOwner || !fb.fns || !fb.fns.getDocs) return;
-        var cid = String(currentItem.id);
-        var lastFetch = chatReplyFetchedAt[cid] || 0;
-        if (Date.now() - lastFetch < 20000) return;
-        chatReplyFetchedAt[cid] = Date.now();
-        var f = fb.fns;
-        f.getDocs(f.collection(fb.db, "chatReplies")).then(function (snap) {
-          var docs = [];
-          snap.forEach(function (d) {
-            var v = d.data() || {};
-            if (String(v.cardId) !== cid) return;
-            var ts = 0;
-            try { ts = v.createdAt && v.createdAt.toMillis ? v.createdAt.toMillis() : 0; } catch (e) {}
-            docs.push({ id: d.id, text: v.text || "", ts: ts, reqId: v.chatRequestId || "" });
-          });
-          if (!docs.length) return;
-          docs.sort(function (a, b) { return a.ts - b.ts; });
-          var hist = chatStore[currentItem.id] || (chatStore[currentItem.id] = []);
-          var changed = false;
-          var chatOpen = !!(chatBodyEl && !chatBodyEl.hidden);
-          docs.forEach(function (doc) {
-            if (!doc.text) return;
-            // The answer retires its request's pending marker
-            // (runs even for an already-merged reply, so a
-            // marker re-attached by the history sync above is
-            // cleared again on the next pass).
-            if (doc.reqId) {
-              hist.forEach(function (m) {
-                if (m.req && (m.req.fsid === doc.reqId || m.fsid === doc.reqId)) { delete m.req; changed = true; }
-              });
-              var pend = pendingStore[currentItem.id];
-              if (pend && pend.length) {
-                var src = null;
-                hist.forEach(function (m) { if (m.fsid === doc.reqId) src = m; });
-                if (src) {
-                  var ix = pend.indexOf(src.text || "");
-                  if (ix !== -1) { pend.splice(ix, 1); saveStore("library-pending-v1", pendingStore); changed = true; }
-                }
-              }
-            }
-            var exists = false;
-            hist.forEach(function (m) { if (m.from === "mini" && m.fsid === doc.id) exists = true; });
-            if (exists) return;
-            hist.push({ from: "mini", text: doc.text, ts: doc.ts || Date.now(), fsid: doc.id, replyTo: doc.reqId || undefined });
-            changed = true;
-            if (!chatOpen) {
-              var un = chatUnreadStore[currentItem.id] || (chatUnreadStore[currentItem.id] = {});
-              if (!un[doc.id]) { un[doc.id] = 1; saveStore("library-chat-unread-v1", chatUnreadStore); }
-            }
-          });
-          if (!changed) return;
-          hist.sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); });
-          if (hist.length > 80) chatStore[currentItem.id] = hist.slice(hist.length - 80);
-          saveStore("library-chat-v1", chatStore);
-          if (currentItem && String(currentItem.id) === cid) renderChat();
-        }).catch(function (e) {
-          console.warn("chatReplies পড়া যায়নি:", e);
-          delete chatReplyFetchedAt[cid];
-        });
-      }
-
-      function cleanCmdTail(s) {
-        return s.replace(/\s*(করে দাও|করে দিন|করো|করুন|দাও|দিন)\s*[।.]*\s*$/, "")
-                .replace(/^[“"']+|[”"']+$/g, "").trim();
-      }
-
-      // Applies what the page can apply itself; anything else is kept as a
-      // pending request for Mini (no fake success). Returns reply lines.
-      // When the request falls through to Mini, out.toMini is set and
-      // sendChat owns how the wait is presented (countdown line for the
-      // owner path, the old fixed line when signed out).
-      function processChatMessage(it, raw, out) {
-        var t = raw.trim();
-        var replies = [];
-        if (!canEdit() && /উদাহরণ\s*[:：]|পছন্দ|পরে দেখব|দেখা শেষ|ব্যবহার করেছি|টাইটেল|শিরোনাম|সারাংশ/.test(t)) { replies.push("এটা বদলাতে মালিককে Google দিয়ে সাইন ইন করতে হবে।"); return replies; }
-        var exM = t.match(/উদাহরণ\s*[:：]\s*([\s\S]+)/);
-        if (exM && exM[1].trim()) {
-          saveExampleFor(it, exM[1].trim());
-          replies.push("হয়ে গেছে — তোমার উদাহরণটা এই কার্ডে সেভ করে রাখলাম।");
-          return replies;
-        }
-        var tm = t.match(/(?:টাইটেল|শিরোনাম)\s*(?:বদলে|বদলিয়ে|পরিবর্তন করে)\s*[:：]?\s*([\s\S]+)/);
-        var sm = t.match(/সারাংশ\s*(?:বদলে|বদলিয়ে|পরিবর্তন করে)\s*[:：]?\s*([\s\S]+)/);
-        if (tm && cleanCmdTail(tm[1])) {
-          var nt = cleanCmdTail(tm[1]);
-          it.title = nt;
-          (overrides[it.id] = overrides[it.id] || {}).title = nt;
-          saveStore("library-overrides-v1", overrides);
-          document.getElementById("sheetTitle").textContent = nt;
-          linkifyEl(document.getElementById("sheetTitle"));
-          replies.push("টাইটেল বদলে দেওয়া হলো: “" + nt + "”");
-        }
-        if (sm && cleanCmdTail(sm[1])) {
-          var ns = cleanCmdTail(sm[1]);
-          it.summary = ns;
-          (overrides[it.id] = overrides[it.id] || {}).summary = ns;
-          saveStore("library-overrides-v1", overrides);
-          document.getElementById("sheetSummary").textContent = ns;
-          linkifyEl(document.getElementById("sheetSummary"));
-          replies.push("সারাংশ বদলে দেওয়া হলো।");
-        }
-        if (t.indexOf("পছন্দ") !== -1) {
-          if (/তুলে|সরিয়ে|সরাও|বাদ দাও|মুছে|উঠিয়ে/.test(t)) {
-            if (favs[it.id]) { setFav(it.id, false); replies.push("পছন্দ থেকে সরিয়ে দেওয়া হলো।"); }
-            else replies.push("এই কার্ডটা আগেই পছন্দে ছিল না।");
-          } else {
-            if (!favs[it.id]) { setFav(it.id, true); replies.push("★ পছন্দে যোগ করা হলো।"); }
-            else replies.push("এই কার্ডটা আগেই পছন্দে আছে।");
-          }
-        }
-        if (!tm && !sm) {
-          var newStatus = null;
-          if (t.indexOf("পরে দেখব") !== -1) newStatus = "পরে দেখব";
-          else if (t.indexOf("দেখা শেষ") !== -1 || t.indexOf("ব্যবহার করেছি") !== -1) newStatus = "দেখা শেষ";
-          else if (t.indexOf("নতুন") !== -1 && (t.indexOf("অবস্থা") !== -1 || /নতুন\s*(করো|করুন|রাখো|করে দাও)/.test(t) || t === "নতুন")) newStatus = "নতুন";
-          if (newStatus) {
-            if (it.status !== newStatus) { setStatus(it, newStatus); replies.push("অবস্থা বদলে “" + newStatus + "” করা হলো।"); }
-            else replies.push("অবস্থা আগেই “" + newStatus + "” আছে।");
-          }
-        }
-        if (!replies.length) {
-          (pendingStore[it.id] = pendingStore[it.id] || []).push(t);
-          saveStore("library-pending-v1", pendingStore);
-          if (out) out.toMini = true;
-        }
-        return replies;
-      }
-
-      // ---------- Chat image attach (user's rule, 2026-12-01) ----------
-      // The attach button beside voice/send opens the device image
-      // picker. The chosen image is downscaled on a canvas — a
-      // max-1200px copy for the Firestore chatRequests doc (so Mini
-      // can actually retrieve and use it later, e.g. with an
-      // image-generation prompt) and a max-900px copy kept in the
-      // local conversation so it stays visible in the log.
-      var pendingChatImage = null; // { local: dataURL, remote: dataURL }
-      function clearChatAttach() {
-        pendingChatImage = null;
-        chatAttachPreviewEl.hidden = true;
-        chatAttachImgEl.removeAttribute("src");
-        chatFileEl.value = "";
-      }
-      chatAttachBtn.addEventListener("click", function () { chatFileEl.click(); });
-      chatAttachRemoveBtn.addEventListener("click", clearChatAttach);
-      function downscaleImage(img, maxDim, quality) {
-        var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
-        var scale = Math.min(1, maxDim / Math.max(w, h));
-        var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
-        var cv = document.createElement("canvas");
-        cv.width = cw; cv.height = ch;
-        cv.getContext("2d").drawImage(img, 0, 0, cw, ch);
-        try { return cv.toDataURL("image/webp", quality); }
-        catch (e) { return cv.toDataURL("image/jpeg", quality); }
-      }
-      chatFileEl.addEventListener("change", function () {
-        var file = chatFileEl.files && chatFileEl.files[0];
-        if (!file) return;
-        var url = URL.createObjectURL(file);
-        var img = new Image();
-        img.onload = function () {
-          URL.revokeObjectURL(url);
-          pendingChatImage = {
-            remote: downscaleImage(img, 1200, 0.85),
-            local: downscaleImage(img, 900, 0.8)
-          };
-          chatAttachImgEl.src = pendingChatImage.local;
-          chatAttachPreviewEl.hidden = false;
-        };
-        img.onerror = function () {
-          URL.revokeObjectURL(url);
-          showToast("ছবিটা পড়া যায়নি — আরেকটা ছবি বেছে নাও");
-        };
-        img.src = url;
-      });
-      // The chatRequests write follows the exampleRequests pattern:
-      // owner-only, one doc per request sent to Mini — an image
-      // message, or a text request the page could not apply
-      // itself (image ""). Mini reads the pending docs, does the
-      // work, writes a chatReplies doc and marks them done. Needs
-      // the chatRequests block in firestore.rules to be published
-      // in the Firebase Console — until then the write fails and
-      // the failure is reported, never faked.
-      function sendChatRequest(it, text, imageData, msg) {
-        if (!fb || !fb.isOwner) return; // signed-out: local preview only
-        var f = fb.fns;
-        f.addDoc(f.collection(fb.db, "chatRequests"), {
-          cardId: String(it.id),
-          cardTitle: it.title || "",
-          text: text || "",
-          image: imageData || "",
-          // প্রোফাইল snapshot (batch -42): উদাহরণ বানানোর সময়
-          // Mini যেন অনুরোধের সঙ্গে মালিকের তথ্য (নাম, ব্র্যান্ড,
-          // নিশ, ছবি…) পায়। শুধু ভরা ফিল্ডগুলোই যায়।
-          profile: profileSnapshot(),
-          createdAt: f.serverTimestamp(),
-          status: "pending"
-        }).then(function (ref) {
-          // Stamp the local message with its Firestore doc id, so
-          // the history sync above recognises it on every device
-          // and never merges a duplicate copy of it. The pending
-          // marker gets the same stamp — Mini's reply names this
-          // id (chatRequestId) and clears the countdown line.
-          if (msg && ref && ref.id) {
-            msg.fsid = ref.id;
-            if (msg.req) msg.req.fsid = ref.id;
-            saveStore("library-chat-v1", chatStore);
-          }
-        }).catch(function (e) {
-          console.warn("chatRequests লেখা যায়নি:", e);
-          // The request never reached Mini: drop the countdown
-          // marker so the line does not promise a wait that will
-          // never end, and say so plainly.
-          if (msg && msg.req) {
-            delete msg.req;
-            saveStore("library-chat-v1", chatStore);
-            if (currentItem && String(currentItem.id) === String(it.id)) renderChat();
-          }
-          showToast(imageData ? "ছবিটা Mini-র কাছে পাঠানো যায়নি — শুধু এই ডিভাইসে রাখা হয়েছে" : "বার্তাটা Mini-র কাছে পাঠানো যায়নি — শুধু এই ডিভাইসে রাখা হয়েছে");
-        });
-      }
-
-      function sendChat() {
-        if (!currentItem) return;
-        var text = chatInputEl.value.trim();
-        var attach = pendingChatImage;
-        if (!text && !attach) return;
-        chatInputEl.value = "";
-        var now = Date.now();
-        var hist = chatStore[currentItem.id] || (chatStore[currentItem.id] = []);
-        var myMsg = { from: "me", text: text, ts: now };
-        if (attach) myMsg.img = attach.local;
-        hist.push(myMsg);
-        var replies = [];
-        var owner = !!(fb && fb.isOwner);
-        if (attach) {
-          if (owner) {
-            // The live countdown line under the message replaces
-            // the old fixed "পাঠিয়ে দিলাম" reply: it shows the
-            // wait as it passes and is retired by Mini's real
-            // answer (chatReplies) when the work is done.
-            myMsg.req = { start: now, est: CHAT_REQ_EST_SECONDS };
-            sendChatRequest(currentItem, text, attach.remote, myMsg);
-          } else {
-            replies.push("ছবিসহ বার্তাটা Mini-র কাছে পাঠিয়ে দিলাম।");
-          }
-          clearChatAttach();
-        }
-        if (text) {
-          var chatOut = {};
-          processChatMessage(currentItem, text, chatOut).forEach(function (r) { replies.push(r); });
-          if (chatOut.toMini) {
-            if (owner) {
-              // A text request the page could not apply itself
-              // now also travels as a chatRequests doc (text
-              // only, no image) so Mini can actually see it, work
-              // on it and answer it — unless the image above
-              // already carries this same text in its own doc.
-              if (!myMsg.req) {
-                myMsg.req = { start: now, est: CHAT_REQ_EST_SECONDS };
-                sendChatRequest(currentItem, text, "", myMsg);
-              }
-            } else {
-              replies.push("অনুরোধটা রেখে দিলাম — এটা পেজ নিজে এখনই করতে পারছে না, Mini আপডেট করে দেবে।");
-            }
-          }
-        }
-        replies.forEach(function (r) { hist.push({ from: "mini", text: r, ts: Date.now() }); });
-        if (hist.length > 80) chatStore[currentItem.id] = hist.slice(hist.length - 80);
-        saveStore("library-chat-v1", chatStore);
-        renderChat();
-        expandChatPreview();
-        syncStatusPicker();
-        refreshExampleSection();
-        render();
-      }
-      document.getElementById("chatSend").addEventListener("click", sendChat);
-      chatInputEl.addEventListener("keydown", function (e) {
-        if (e.key === "Enter") { e.preventDefault(); sendChat(); }
-      });
-
-      // Voice input: Web Speech API (bn-BD). The recognizer is started
-      // DIRECTLY inside the mic tap (user gesture) — no getUserMedia
-      // round-trip first. The old flow asked getUserMedia for permission
-      // and only started recognition in its async callback; on iPhone
-      // Safari that reliably killed recognition with
-      // "service-not-allowed" (gesture context lost + the getUserMedia
-      // audio session conflicts with the system speech service), which
-      // surfaced as "এই ব্রাউজার/অ্যাপে ভয়েস চালু করা যাচ্ছে না". The
-      // recognizer itself triggers the microphone permission prompt.
-      // Interim results land in the input live; the final transcript
-      // stays in the input, ready to send.
-      var recognition = null, listening = false;
-      function stopRecognition() {
-        if (recognition && listening) { try { recognition.stop(); } catch (e) {} }
-        listening = false;
-        chatMicBtn.classList.remove("listening");
-      }
-      function startRecognition(isRetry) {
-        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        recognition = new SR();
-        recognition.lang = "bn-BD";
-        recognition.interimResults = true;
-        recognition.continuous = false;
-        recognition.maxAlternatives = 1;
-        listening = true;
-        chatMicBtn.classList.add("listening");
-        chatNoteEl.hidden = false;
-        chatNoteEl.textContent = "শুনছি… বলো, লেখাটা ইনপুটে এসে বসবে।";
-        var baseText = chatInputEl.value || "";
-        var finalText = "";
-        recognition.onresult = function (ev) {
-          var interim = "", fin = "";
-          for (var i = ev.resultIndex; i < ev.results.length; i++) {
-            if (ev.results[i].isFinal) fin += ev.results[i][0].transcript;
-            else interim += ev.results[i][0].transcript;
-          }
-          if (fin) finalText += fin;
-          var sep = baseText && (finalText || interim) && !/\s$/.test(baseText) ? " " : "";
-          chatInputEl.value = baseText + sep + finalText + interim;
-        };
-        recognition.onend = function () {
-          listening = false;
-          chatMicBtn.classList.remove("listening");
-          if (chatNoteEl.textContent.indexOf("শুনছি") === 0) {
-            chatNoteEl.hidden = true;
-            chatInputEl.focus();
-          }
-        };
-        recognition.onerror = function (ev) {
-          listening = false;
-          chatMicBtn.classList.remove("listening");
-          if (ev.error === "service-not-allowed" && !isRetry) {
-            // iPhone Safari sometimes refuses the first start while the
-            // speech service spins up — retry once, shortly after.
-            chatNoteEl.hidden = false;
-            chatNoteEl.textContent = "ভয়েস চালু হচ্ছে… এক মুহূর্ত।";
-            setTimeout(function () { if (!listening) startRecognition(true); }, 400);
-            return;
-          }
-          chatNoteEl.hidden = false;
-          if (ev.error === "not-allowed") {
-            chatNoteEl.textContent = "মাইক্রোফোনের অনুমতি দেওয়া হয়নি — ব্রাউজারের সেটিংসে এই সাইটের জন্য মাইক্রোফোন Allow করে আবার মাইক বাটনে চাপ দাও।";
-          } else if (ev.error === "service-not-allowed") {
-            chatNoteEl.textContent = "ভয়েস সার্ভিসটা চালু করা যাচ্ছে না। iPhone-এ Safari দিয়ে সাইটটা খোলো, আর ফোনের Settings → General → Keyboard-এ Dictation চালু আছে কিনা দেখে আবার চেষ্টা করো।";
-          } else if (ev.error === "no-speech") {
-            chatNoteEl.textContent = "কিছু শোনা যায়নি — আবার মাইক বাটনে চাপ দিয়ে বলো।";
-          } else if (ev.error === "network") {
-            chatNoteEl.textContent = "ভয়েসের জন্য ইন্টারনেট সংযোগ লাগে — সংযোগটা দেখে আবার চেষ্টা করো।";
-          } else if (ev.error === "aborted") {
-            chatNoteEl.hidden = true;
-          } else {
-            chatNoteEl.textContent = "ভয়েস শোনা যায়নি (" + ev.error + ") — আবার মাইক বাটনে চাপ দিয়ে চেষ্টা করো।";
-          }
-        };
-        try { recognition.start(); }
-        catch (e) { listening = false; chatMicBtn.classList.remove("listening"); }
-      }
-      chatMicBtn.addEventListener("click", function () {
-        var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SR) {
-          chatNoteEl.hidden = false;
-          chatNoteEl.textContent = "দুঃখিত — এই ব্রাউজারে ভয়েস ইনপুট সাপোর্ট নেই। iPhone-এ Safari দিয়ে সাইটটা খুললে ভয়েস চলবে।";
-          return;
-        }
-        if (listening) { stopRecognition(); return; }
-        startRecognition(false);
-      });
+      // ---------- Card chat removed (Batch -57, 2026-12-03) ----------
+      // The user removed the "AI ke bolun" chat section from the
+      // card detail sheet: he works through the example buttons
+      // and will ask if he wants chat back. The Firestore
+      // chatRequests/chatReplies documents are untouched (they
+      // stay as records and standing photo references), and the
+      // local chat stores are left in place -- only the UI and
+      // its code are gone.
 
       // ---------- Controls ----------
       // অবস্থা ফিল্টার: ONE segmented .status-picker in the menu's
@@ -5829,7 +5212,16 @@ function initFirebase() {
           // here (batch -38). Fully defensive — until the
           // exampleRequests rule is published this read simply
           // fails and nothing changes.
-          var applyExampleRequestsSnap = function (snap) {
+          // Batch -56 (2026-12-03): the live listener below now
+          // hears ONLY pending documents, so the done map can no
+          // longer be rebuilt from every snapshot. Done documents
+          // arrive through the per-card filtered read
+          // (__fetchCardExampleState) and are MERGED here --
+          // newest moment per key wins -- and the merged map is
+          // what __setFsDoneRequests receives, so a pending-only
+          // snapshot never wipes done state learned earlier.
+          var fsDoneMerged = {};
+          var applyExampleRequestsSnap = function (snap, scopedCardId) {
             var doneMap = {};
             var pendingList = [];
             var cancelledList = [];
@@ -5864,24 +5256,64 @@ function initFirebase() {
             // example already exists clears through the usual
             // path, marking its document "done").
             if (window.__adoptFsPendingRequests) window.__adoptFsPendingRequests(pendingList);
-            if (window.__setFsDoneRequests) window.__setFsDoneRequests(doneMap);
+            // Batch -56: merge this snapshot's done documents
+            // into the shared done map (never replace it from a
+            // partial snapshot), then hand the merged map over.
+            var fsDoneTouched = false;
+            Object.keys(doneMap).forEach(function (dk) {
+              if (!(dk in fsDoneMerged) || doneMap[dk] > fsDoneMerged[dk]) { fsDoneMerged[dk] = doneMap[dk]; fsDoneTouched = true; }
+            });
+            if ((fsDoneTouched || scopedCardId != null) && window.__setFsDoneRequests) window.__setFsDoneRequests(fsDoneMerged);
             // Ghost sweep LAST (batch -52): with the live
             // pending set now known, local records that are in
             // no live pending document and past their countdown
             // are ghosts — cleared so every device's লাইভ
             // উদাহরণ counts agree.
-            if (window.__sweepGhostRequests) {
+            // Batch -56: the ghost sweep only runs for the
+            // UNSCOPED snapshot (the live pending listener),
+            // whose pending set is complete. A card-scoped read
+            // sees only that card's documents -- sweeping from
+            // it would mistake every other card's live record
+            // for a ghost.
+            if (!scopedCardId && window.__sweepGhostRequests) {
               var livePending = {};
               pendingList.forEach(function (p) { livePending[p.key] = true; });
               window.__sweepGhostRequests(livePending);
             }
           };
+          // Batch -56 (2026-12-03): the exampleRequests live
+          // listener now subscribes ONLY to pending documents
+          // (status == "pending") -- the board's live part
+          // (requested/running states) needs nothing else, and
+          // the 100+ done/cancelled documents are no longer
+          // re-read on every connect or change, which is what
+          // drained the Firestore read quota. Completed entries
+          // still come from BUILT_STEP_EXAMPLES plus the done
+          // map (ensureDoneEntries), and a card's own
+          // done/cancelled state is refreshed by the filtered
+          // per-card read below whenever its sheet opens.
+          var cardExampleFetchAt = {};
+          window.__fetchCardExampleState = function (cardId) {
+            if (!fb || !fb.isOwner || !fsMod.query || !fsMod.where || !fsMod.getDocs) return;
+            var cid = String(cardId);
+            var nowMs = Date.now();
+            if (cardExampleFetchAt[cid] && nowMs - cardExampleFetchAt[cid] < 30000) return;
+            cardExampleFetchAt[cid] = nowMs;
+            var cardQuery = fsMod.query(fsMod.collection(db, 'exampleRequests'), fsMod.where('cardId', '==', cid));
+            fsMod.getDocs(cardQuery).then(function (snap) { applyExampleRequestsSnap(snap, cid); }).catch(function () { /* ignore */ });
+          };
+          var examplePendingQuery = function () {
+            if (fsMod.query && fsMod.where) {
+              return fsMod.query(fsMod.collection(db, 'exampleRequests'), fsMod.where('status', '==', 'pending'));
+            }
+            return fsMod.collection(db, 'exampleRequests');
+          };
           if (fsMod.onSnapshot) {
             unsubUserState = fsMod.onSnapshot(fsMod.collection(db, 'userState'), applyUserStateSnap, function (e) { console.warn('userState লাইভ সিঙ্ক হয়নি:', e); done(); });
-            unsubExampleReqs = fsMod.onSnapshot(fsMod.collection(db, 'exampleRequests'), applyExampleRequestsSnap, function () { /* collection rule not published yet — ignore */ });
+            unsubExampleReqs = fsMod.onSnapshot(examplePendingQuery(), applyExampleRequestsSnap, function () { /* collection rule not published yet — ignore */ });
           } else {
             fsMod.getDocs(fsMod.collection(db, 'userState')).then(applyUserStateSnap).catch(function (e) { console.warn('userState পড়া যায়নি:', e); done(); });
-            fsMod.getDocs(fsMod.collection(db, 'exampleRequests')).then(applyExampleRequestsSnap).catch(function () { /* ignore */ });
+            fsMod.getDocs(examplePendingQuery()).then(function (snap) { applyExampleRequestsSnap(snap); }).catch(function () { /* ignore */ });
           }
         } else {
           done();
