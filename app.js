@@ -5310,7 +5310,7 @@ function renderProfilePhotoPreview() {
     box.classList.add("is-letter");
   } else {
     box.innerHTML = AVATAR_SILHOUETTE;
-  }function fillProfileForm() {
+  }}function fillProfileForm() {
   var p = getProfile();
   profilePhotoDraft = null;
   PROFILE_FIELDS.forEach(function (k) {
