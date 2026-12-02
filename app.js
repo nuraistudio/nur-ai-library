@@ -881,15 +881,27 @@ var BN = "০১২৩৪৫৬৭৮৯";
         var list = filtered();
         favBtn.setAttribute("aria-pressed", state.favOnly ? "true" : "false");
 
-        galleryEl.innerHTML = list.map(cardHTML).join("");
-        Array.prototype.forEach.call(galleryEl.querySelectorAll(".card"), function (card) {
-          card.addEventListener("click", function (e) {
-            openSheet(+card.getAttribute("data-id"));
+        // Batch -54 (2026-12-02, ছবি-ঝলকানি ফিক্স): তৈরি HTML
+        // আগের render-এর সঙ্গে হুবহু একই হলে DOM ছোঁবেই না।
+        // আগে প্রতিটা background sync-এ innerHTML বদলে সব
+        // থাম্বনেইল <img> নতুন করে বানানো হতো — লোড হওয়া ছবি
+        // ফাঁকা হয়ে আবার আসত (ঝলকানি)। HTML একই মানে কার্ড,
+        // ক্রম, অবস্থা সব একই — listener-ও আগেরগুলোই চলবে।
+        // applyAllFrames শুধু style বসায় (নোড বদলায় না), তাই
+        // সেটা সবসময়ই চলতে পারে — ফ্রেম বদলালে সেটাই যথেষ্ট।
+        var galleryHTML = list.map(cardHTML).join("");
+        if (galleryHTML !== render._gHTML) {
+          render._gHTML = galleryHTML;
+          galleryEl.innerHTML = galleryHTML;
+          Array.prototype.forEach.call(galleryEl.querySelectorAll(".card"), function (card) {
+            card.addEventListener("click", function (e) {
+              openSheet(+card.getAttribute("data-id"));
+            });
+            card.addEventListener("keydown", function (e) {
+              if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSheet(+card.getAttribute("data-id")); }
+            });
           });
-          card.addEventListener("keydown", function (e) {
-            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSheet(+card.getAttribute("data-id")); }
-          });
-        });
+        }
         applyAllFrames(galleryEl);
 
         // Board columns are grouped by status. Column counts are
@@ -900,7 +912,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         // show just their header with the real count.
         var boardList = filtered(true);
         var cols = ["নতুন", "পরে দেখব", "দেখা শেষ"];
-        boardEl.innerHTML = cols.map(function (st) {
+        var boardHTML = cols.map(function (st) {
           var inCol = boardList.filter(function (it) { return it.status === st; });
           var showCards = state.status === "all" || state.status === st;
           var cards = "";
@@ -915,9 +927,15 @@ var BN = "০১২৩৪৫৬৭৮৯";
           }
           return '<div class="col"><h4><span class="status ' + statusClass(st) + '">' + st + '</span> ' + bnNum(inCol.length) + 'টা</h4>' + cards + '</div>';
         }).join("");
-        Array.prototype.forEach.call(boardEl.querySelectorAll(".mini"), function (b) {
-          b.addEventListener("click", function () { openSheet(+b.getAttribute("data-id")); });
-        });
+        // Batch -54: গ্যালারির মতোই — বোর্ডের HTML অপরিবর্তিত
+        // থাকলে DOM আবার বানাবে না (উপরে দেখো)।
+        if (boardHTML !== render._bHTML) {
+          render._bHTML = boardHTML;
+          boardEl.innerHTML = boardHTML;
+          Array.prototype.forEach.call(boardEl.querySelectorAll(".mini"), function (b) {
+            b.addEventListener("click", function () { openSheet(+b.getAttribute("data-id")); });
+          });
+        }
 
         galleryEl.hidden = state.view !== "gallery";
         boardEl.hidden = state.view !== "board";
@@ -1136,6 +1154,29 @@ var BN = "০১২৩৪৫৬৭৮৯";
       function openSheet(id) {
         var it = ITEMS.filter(function (x) { return x.id === id; })[0];
         if (!it || deletedCards[it.id]) return;
+        // Batch -54 (2026-12-02, ছবি-ঝলকানি ফিক্স): এই কার্ডের
+        // শিট ইতিমধ্যে খোলা থাকলে (background sync-এর done()
+        // আবার openSheet ডাকে) পুরো শিট আবার বানাবে না — নিচের
+        // পূর্ণ বিল্ড প্রম্পট-বক্সের innerHTML বদলে প্রতিটা
+        // উদাহরণের <img> নতুন করে বানায়, লোড-কাউন্টডাউন আবার
+        // শুরু হয়, আর দেখানো ছবি আসে-যায় করে (ব্যবহারকারীর
+        // স্ক্রিন-রেকর্ডিং)। শুধু সস্তা টেক্সট-অবস্থাটুকু
+        // (অবস্থা পিকার, নিজের-উদাহরণ অংশ, ★-এর রঙ) জায়গায়
+        // বসিয়ে ফিরে যাবে — ছবির কোনো নোড ছোঁয়া হবে না।
+        // sheetScrollY-ও এখানে আবার সেভ হবে না, নইলে বন্ধ
+        // করার ফেরার জায়গাটা নষ্ট হতো।
+        if (currentItem && currentItem.id === id && overlay.classList.contains("open")) {
+          syncStatusPicker();
+          refreshExampleSection();
+          var sheetFavBtn = document.querySelector("#sheetThumb [data-sheet-fav]");
+          if (sheetFavBtn) {
+            var favOn = !!favs[id];
+            sheetFavBtn.classList.toggle("on", favOn);
+            sheetFavBtn.setAttribute("aria-pressed", favOn ? "true" : "false");
+            sheetFavBtn.setAttribute("aria-label", favOn ? "পছন্দ থেকে সরান" : "পছন্দে যোগ করুন");
+          }
+          return;
+        }
         // Save the page's scroll position at the very moment the
         // card opens (user's rule, 2026-11-30): closing the card
         // returns to exactly this spot. (For a card opened from the
@@ -2424,6 +2465,20 @@ var BN = "০১২৩৪৫৬৭৮৯";
           if (onReady) onReady();
           return;
         }
+        // Batch -54 (2026-12-02, ছবি-ঝলকানি ফিক্স): এই স্লটে
+        // হুবহু এই ছবিটাই যদি ইতিমধ্যে বসে থাকে, স্লট আবার
+        // বানাবে না — নতুন <img> মানেই লোড হওয়া ছবি ফাঁকা
+        // হয়ে যাওয়া আর লোড-কাউন্টডাউন নতুন করে শুরু।
+        // ছবিটা এসে গিয়ে থাকলে onReady তখনই চলবে (বাটনের
+        // লেবেল বদলানোর নিয়ম আগের মতোই — ছবি আসার পরেই);
+        // এখনো লোড হতে থাকলে আগের ডাকের finishLoad-ই
+        // onReady চালাবে।
+        var existingImg = slot.querySelector("img");
+        if (slot._builtSrc === built.img && existingImg) {
+          if (existingImg.complete && existingImg.naturalWidth > 0 && onReady) onReady();
+          return;
+        }
+        slot._builtSrc = built.img;
         if (slot._loadTimer) { clearInterval(slot._loadTimer); slot._loadTimer = null; }
         slot.innerHTML = '<p class="example-cap"><span>প্রম্পট দিয়ে বানানো</span><span class="example-load" hidden></span></p>';
         var loadEl = slot.querySelector(".example-load");
