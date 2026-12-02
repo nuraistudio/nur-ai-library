@@ -1991,8 +1991,10 @@ var BN = "০১২৩৪৫৬৭৮৯";
           { match: "Content That Converts", ts: Date.UTC(2026, 11, 1, 16, 46, 0), img: "assets/example-card50-prompt6.webp", alt: "প্রম্পট ৬-এর উদাহরণ — ফোনে কাস্টমারের কমেন্ট ও মেসেজ, পাশে নোটবুকে কনটেন্ট আইডিয়া ও মধুর জার" }
         ],
         "26": [
+          { match: "High-Retention Viral Specialist", ts: Date.UTC(2026, 11, 2, 14, 54, 0), img: "assets/example-card26-prompt1.webp", alt: "Prompt ১-এর উদাহরণ — হোম স্টুডিওতে ক্যামেরার দিকে ঝুঁকে হুক রেকর্ড করছেন ক্রিয়েটর, পাশে রিটেনশন গ্রাফ" },
           { match: "Documentary & Suspense", ts: Date.UTC(2026, 10, 30, 20, 0, 9), img: "assets/example-card26-prompt2.webp", alt: "Prompt ২-এর উদাহরণ — কুয়াশা-ভোরে নদীতে নৌকায় জেলে, ডকুমেন্টারি মুড" },
-          { match: "Watch-Time Strategist", ts: Date.UTC(2026, 10, 30, 20, 0, 35), img: "assets/example-card26-prompt3.webp", alt: "Prompt ৩-এর উদাহরণ — রিটেনশন গ্রাফ ও এডিট টাইমলাইনসহ ক্রিয়েটরের ডেস্ক" }
+          { match: "Watch-Time Strategist", ts: Date.UTC(2026, 10, 30, 20, 0, 35), img: "assets/example-card26-prompt3.webp", alt: "Prompt ৩-এর উদাহরণ — রিটেনশন গ্রাফ ও এডিট টাইমলাইনসহ ক্রিয়েটরের ডেস্ক" },
+          { match: "Human Psychology & Climax Builder", ts: Date.UTC(2026, 11, 2, 14, 54, 0), img: "assets/example-card26-prompt4.webp", alt: "Prompt ৪-এর উদাহরণ — গোধূলিতে পাহাড়ের চূড়ায় গল্পের ক্লাইম্যাক্সে পৌঁছানো গল্পকার, নিচে শ্রোতারা" }
         ],
         "87": [
           { match: "The Email Master", ts: Date.UTC(2026, 11, 2, 8, 6, 0), img: "assets/example-card87-step2.webp", alt: "ধাপ ২-এর উদাহরণ — ল্যাপটপে প্রফেশনাল ইমেইল লিখছেন আত্মবিশ্বাসী পেশাজীবী" },
