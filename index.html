@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=20261203-60" />
+    <link rel="stylesheet" href="styles.css?v=20261204-61" />
     <script>
       // Theme before first paint: any remembered choice (ai-lib-theme)
       // is cleared — the device's system setting always decides by
@@ -32,6 +32,8 @@
         <button type="button" id="masterOpenBtn" class="menu-avatar-btn" aria-label="মেনু খুলুন" aria-haspopup="dialog" title="মেনু"><img class="menu-avatar-img" id="menuAvatarImg" alt="" hidden /><span class="menu-avatar-fallback" id="menuAvatarFallback" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12a4.2 4.2 0 1 0-4.2-4.2A4.2 4.2 0 0 0 12 12zm0 2.1c-3.5 0-8.4 1.8-8.4 5.4v2.7h16.8v-2.7c0-3.6-4.9-5.4-8.4-5.4z"/></svg></span></button>
       </div>
       </div>
+
+      <p class="status-filter-line" id="statusFilterLine" hidden></p>
 
       <section id="galleryView" class="grid" aria-label="গ্যালারি ভিউ"></section>
 
@@ -126,13 +128,13 @@
             <button type="button" class="auth-btn ghost auth-icon-btn" id="signOutBtn" hidden aria-label="সাইন আউট" title="সাইন আউট"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
           </div>
           <div class="mi-sec mi-box">
-            <p class="mi-sec-label mi-sec-label-live"><span class="live-dot" aria-hidden="true"></span>লাইভ উদাহরণ<span class="mi-live-count" id="miLiveCount"></span></p>
+            <p class="mi-sec-label mi-sec-label-live"><span class="live-dot" aria-hidden="true"></span>লাইভ উদাহরণ<span class="mi-live-count" id="miLiveCount"></span><button type="button" class="mi-ai-switch" id="miAiSwitch" role="switch" aria-checked="false" aria-label="লাইভ উদাহরণ AI সিঙ্ক" title="লাইভ উদাহরণ AI সিঙ্ক"><span class="mi-ai-knob" aria-hidden="true"></span></button></p>
 
             <div class="upd-list">
               <button type="button" class="upd-item upd-done" data-card-id="108" data-step-match="প্রম্পট দিয়ে পুরো এডিট করান"><span class="upd-main">রিল এডিট · ধাপ ২</span><span class="upd-meta"><span class="done-word">তৈরির সময়</span> · ৩ ডিসেম্বর ২০২৬ · সন্ধ্যা ৫:৩৭</span></button>
               <button type="button" class="upd-item upd-done" data-card-id="6" data-step-match="কোলাজ স্টাইল পোস্টার"><span class="upd-main">ব্র্যান্ড পোস্টার · ধাপ ৬</span><span class="upd-meta"><span class="done-word">তৈরির সময়</span> · ৩ ডিসেম্বর ২০২৬ · দুপুর ২:০৬</span></button>
               <button type="button" class="upd-item upd-done" data-card-id="87" data-step-match="The Excel & Data Expert"><span class="upd-main">Claude প্রম্পট · ধাপ ৪</span><span class="upd-meta"><span class="done-word">তৈরির সময়</span> · ২ ডিসেম্বর ২০২৬ · সন্ধ্যা ৬:০০</span></button>
-              <button type="button" class="upd-item upd-done" data-card-id="87" data-step-match="The Work Automator"><span class="upd-main">Claude প্রম্পট · ধাপ ৫</span><span class="upd-meta"><span class="done-word">তৈরির সময়</span> · ২ ডিসেম্বর ২০২৬ · সন্ধ্যা ৬:০০</span></button>
+<button type="button" class="upd-item upd-done" data-card-id="87" data-step-match="The Work Automator"><span class="upd-main">Claude প্রম্পট · ধাপ ৫</span><span class="upd-meta"><span class="done-word">তৈরির সময়</span> · ২ ডিসেম্বর ২০২৬ · সন্ধ্যা ৬:০০</span></button>
               <button type="button" class="upd-item upd-done" data-card-id="100" data-step-match="AI প্রম্পট — পেজ রেস্ট্রিক্টেড হলে রিকভারি ক্যাম্পেইন"><span class="upd-main">ফেসবুক পেজ · ধাপ ৬</span><span class="upd-meta"><span class="done-word">তৈরির সময়</span> · ২ ডিসেম্বর ২০২৬ · সন্ধ্যা ৬:০০</span></button>
               <button type="button" class="upd-item upd-done" data-card-id="88" data-step-match="প্রম্পট"><span class="upd-main">ক্যারেক্টার কোলাজ · প্রম্পট</span><span class="upd-meta"><span class="done-word">তৈরির সময়</span> · ২ ডিসেম্বর ২০২৬ · বিকেল ৪:০৫</span></button>
               <button type="button" class="upd-item upd-done" data-card-id="87" data-step-match="The Email Master"><span class="upd-main">Claude প্রম্পট · ধাপ ২</span><span class="upd-meta"><span class="done-word">তৈরির সময়</span> · ২ ডিসেম্বর ২০২৬ · দুপুর ২:০৬</span></button>
@@ -188,9 +190,9 @@
             </div>
             <div class="filter-status" role="group" aria-label="অবস্থা অনুযায়ী ফিল্টার">
               <span class="status-picker">
-                <button type="button" class="st-new" data-fstatus="নতুন" aria-pressed="true">নতুন</button>
-                <button type="button" class="st-later" data-fstatus="পরে দেখব" aria-pressed="false">পরে দেখব</button>
-                <button type="button" class="st-used" data-fstatus="দেখা শেষ" aria-pressed="false">দেখা শেষ</button>
+                <button type="button" class="st-new" data-fstatus="নতুন" aria-pressed="true">নতুন লিস্ট</button>
+                <button type="button" class="st-later" data-fstatus="পরে দেখব" aria-pressed="false">পরে দেখার লিস্ট</button>
+                <button type="button" class="st-used" data-fstatus="দেখা শেষ" aria-pressed="false">দেখা হয়ে গেছে</button>
               </span>
             </div>
           </div>
@@ -266,6 +268,6 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite" hidden>প্রম্পট কপি হয়েছে</div>
 
-    <script type="module" src="app.js?v=20261203-60"></script>
+    <script type="module" src="app.js?v=20261204-61"></script>
   </body>
 </html>
