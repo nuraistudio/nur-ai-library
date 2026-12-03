@@ -395,7 +395,8 @@ function mulberry32(a) {
         ["radio.garden", "https://radio.garden"]
       ];
       // Creator-skills card repos: direct repo addresses not confirmed, so
-      // these link to a GitHub repository search for the name instead.  var REPO_SEARCH = ["hyperframes", "OpenMontage", "video-shotcraft", "remotion skills", "claude-animated-shorts", "Proton", "anime"];
+      // these link to a GitHub repository search for the name instead.
+      var REPO_SEARCH = ["hyperframes", "OpenMontage", "video-shotcraft", "remotion skills", "claude-animated-shorts", "Proton", "anime"];
       function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
       var LINKIFY_RE = (function () {
         var parts = [
@@ -1806,7 +1807,8 @@ var BN = "০১২৩৪৫৬৭৮৯";
         ta.value = stateOf(currentItem).myExample || "";
         ed.hidden = false;
         ta.focus();
-      });document.getElementById("cancelExample").addEventListener("click", function () {
+      });
+document.getElementById("cancelExample").addEventListener("click", function () {
         document.getElementById("exampleEditor").hidden = true;
       });
       document.getElementById("saveExample").addEventListener("click", function () {
@@ -3524,7 +3526,8 @@ function updateLiveCount() {
   var req = 0, run = 0, done = 0;
   Array.prototype.forEach.call(document.querySelectorAll("#masterOverlay .upd-item"), function (b) {
     if (b.classList.contains("upd-done")) { done++; return; }
-    var c = b.querySelector(".upd-count");if (c && c.classList.contains("count-done")) run++; else req++;
+    var c = b.querySelector(".upd-count");
+        if (c && c.classList.contains("count-done")) run++; else req++;
   });
   var html = '<span class="lc-req">' + bnNum(req) + 'টি</span> · ' +
     '<span class="lc-run">' + bnNum(run) + 'টি</span> · ' +
@@ -4230,7 +4233,8 @@ function updateLiveCount() {
           // also what made card 74's last step row look
           // different from its other steps: the last row alone
           // carried .prompt-divided — full-bleed side margins,
-          // extra bottom padding and the line under its// buttons. With the line gone the row is built
+          // extra bottom padding and the line under its
+                    // buttons. With the line gone the row is built
           // exactly like every other step's.)
           var firstDivided = sp.querySelector(".step-sec.prompt-divided");
           if (firstDivided) firstDivided.classList.remove("prompt-divided");
@@ -4451,7 +4455,8 @@ function updateLiveCount() {
         viewBtns[v].addEventListener("click", function () {
           state.view = v;
           Object.keys(viewBtns).forEach(function (k) { viewBtns[k].setAttribute("aria-pressed", k === v ? "true" : "false"); });
-          menuOkShow();render();
+          menuOkShow();
+                    render();
         });
       });
       // সোর্স section is collapsible (user's update, 2026-12-01):
