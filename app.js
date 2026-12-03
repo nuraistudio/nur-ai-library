@@ -498,7 +498,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
       }
       function srcName(it) { return SOURCES[it.src].name; }
-      // Footer date text for a card: "সময় · তারিখ" when the collected
+      // Footer date text for a card: "সময় · তারিখ" when the collected
       // data carries a post time for this entry (it.timeLabel, or
       // it.time as a fallback), otherwise just the date. A time is
       // never invented — entries without one keep the date alone.
@@ -4017,7 +4017,7 @@ function updateLiveCount() {
       // (chosen 2026-11-29): a deep slate-blue band (#1f2a44),
       // chips a slightly lighter blue (#2c3a5c), the label in pale
       // blue (#dbe7ff), the chip text in pure white (#ffffff —
-      // user's follow-up,2026-11-29: ONLY the chip text turned
+      // user's follow-up, 2026-11-29: ONLY the chip text turned
       // white; the label stays pale blue), and the arrows in light
       // blue (#8fa8d8). Chips stay flat (no border, no shadow) and the band stays
       // full width. The মূল শিক্ষা band on these preview cards no
