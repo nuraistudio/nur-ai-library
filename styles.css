@@ -2747,3 +2747,10 @@ button, button * { font-family: var(--font-button); }
 @media (max-width: 480px) {
   #masterOverlay .mi-sheet .upd-item .upd-main { font-size: 14.5px; }
 }
+
+/* Batch -57 (2026-12-03): chips in page heading; sticky menu bar */
+.page-head{flex-wrap:wrap}
+.page-head #chips{flex:1 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:visible}
+:root[data-theme="dark"] .page-head #chips .chip:not([aria-pressed="true"]){border-color:transparent}
+.mi-sticky-bar{position:sticky;bottom:0;z-index:5;background:var(--mi-box-bg);border:1px solid var(--mi-box-bd);border-radius:16px;padding:12px 13px;box-shadow:var(--shadow)}
+@media (max-width:720px){.page-head #chips{flex:1 1 100%;width:100%;overflow-x:auto;scrollbar-width:none}.page-head #chips::-webkit-scrollbar{display:none}}
