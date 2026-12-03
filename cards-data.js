@@ -1406,5 +1406,31 @@ export const CARDS = [
   "example": "",
   "hideExample": true,
   "defaultStatus": "নতুন"
-}
+},
+ {
+  "id": 108,
+  "title": "একটা প্রম্পটেই কাট-সাবটাইটেলসহ পুরো রিল এডিট — Claude Code + FFmpeg",
+  "summary": "Claude Code-কে একটা প্রম্পট দিলেই FFmpeg দিয়ে কাঁচা ভিডিওর নীরব অংশ কাটা, ৯:১৬ ক্রপ, Whisper সাবটাইটেল আর অডিও নরমালাইজ করে তৈরি রিল — ৩ ধাপের পুরো সিস্টেম",
+  "category": "প্রম্পট",
+  "sourceProfile": "Nasir Uddin Shamim",
+  "sourceKey": "nasir",
+  "sourceUrl": "https://www.facebook.com/NasirUShamim/posts/pfbid036QYiDjWyhyp8AdL98K1axoLEQz9g61cpHGYNyvPue6EesZXQAH4N1RasERiwehXJl",
+  "postDate": "2026-12-03",
+  "postDateLabel": "৩ ডিসেম্বর ২০২৬",
+  "collectedTimeLabel": "দুপুর ২:০০",
+  "cover": "assets/card-108-ai.webp",
+  "aiThumbs": [
+   "assets/card-108-ai.webp"
+  ],
+  "aiThumbsAll": [
+   "card-108-ai.webp"
+  ],
+  "useCases": "",
+  "boxLabel": "বিস্তারিত",
+  "bodyHtml": "<p class='steps-intro'>একটা প্রম্পটেই কাট, সাবটাইটেলসহ পুরো এডিট শেষ — Claude Code-কে নির্দেশ দিলেই FFmpeg দিয়ে কাঁচা ভিডিও থেকে তৈরি Instagram রিল বানিয়ে দেয়।</p><div class='step-sec'><h4>ধাপ ১: সেটআপ তৈরি করুন</h4><ul class='step-list'><li>কম্পিউটারে Claude Code ইনস্টল করুন, সঙ্গে FFmpeg ইনস্টল করুন — ভিডিওর আসল কাটাছেঁড়ার কাজটা FFmpeg দিয়েই হয়, Claude শুধু নির্দেশ দিয়ে সেটা চালায়।</li><li>একটা আলাদা ফোল্ডার বানান, কাঁচা ভিডিওগুলো সেখানে রাখুন — এই সেটআপ একবার করলেই প্রতিদিনের কাজের জন্য তৈরি।</li></ul></div><div class='step-sec'><h4>ধাপ ২: প্রম্পট দিয়ে পুরো এডিট করান</h4><ul class='step-list'><li>Claude Code খুলে কাঁচা ভিডিওর ফোল্ডারে গিয়ে এই প্রম্পটটা দিন — Claude নিজেই কমান্ড বানিয়ে চালাবে, সাবটাইটেলের জন্য Whisper ব্যবহার করবে, আর তৈরি ভিডিওটা ফোল্ডারেই পেয়ে যাবেন।</li></ul><p class='step-prompt'>\"Take the raw video in this folder and edit it into a finished Instagram Reel using FFmpeg. Trim the silent parts at the start and end, resize and crop it to 9:16 vertical format, generate accurate subtitles from the audio and burn them into the video in large bold text at the bottom, normalize the audio volume, and export the final file as reel-final.mp4 in the same folder. Show me each command before running it.\"</p></div><div class='step-sec'><h4>ধাপ ৩: চেক করে নিজের স্টাইলে সাজান</h4><ul class='step-list'><li>তৈরি ভিডিওটা একবার পুরো দেখুন — সাবটাইটেলে ভুল থাকলে Claude-কে শুধু সেই লাইনটা ঠিক করতে বলুন, পুরো এডিট আবার করতে হবে না।</li><li>নিজের ফন্ট, রং আর লোগোর নির্দেশ একবার প্রম্পটে যোগ করে রাখলে পরের প্রতিটা ভিডিওতেই সেই স্টাইল নিজে থেকে আসবে।</li></ul></div><div class='steps-lesson'><p class='lesson-label'>মনে রাখার কথা</p><p class='lesson-text'>এভাবেই প্রতিদিনের এডিটের সময় ঘণ্টা থেকে নেমে আসবে মিনিটে — সেটআপ একবার, তারপর শুধু প্রম্পট।</p></div>",
+  "promptText": "মূল কথা\nএকটা প্রম্পটেই কাট, সাবটাইটেলসহ পুরো এডিট শেষ — Claude Code-কে নির্দেশ দিলেই FFmpeg দিয়ে কাঁচা ভিডিও থেকে তৈরি Instagram রিল বানিয়ে দেয়।\n\nধাপ ১: সেটআপ তৈরি করুন\n• কম্পিউটারে Claude Code ইনস্টল করুন, সঙ্গে FFmpeg ইনস্টল করুন — ভিডিওর আসল কাটাছেঁড়ার কাজটা FFmpeg দিয়েই হয়, Claude শুধু নির্দেশ দিয়ে সেটা চালায়।\n• একটা আলাদা ফোল্ডার বানান, কাঁচা ভিডিওগুলো সেখানে রাখুন — এই সেটআপ একবার করলেই প্রতিদিনের কাজের জন্য তৈরি।\n\nধাপ ২: প্রম্পট দিয়ে পুরো এডিট করান\n• Claude Code খুলে কাঁচা ভিডিওর ফোল্ডারে গিয়ে এই প্রম্পটটা দিন — Claude নিজেই কমান্ড বানিয়ে চালাবে, সাবটাইটেলের জন্য Whisper ব্যবহার করবে, আর তৈরি ভিডিওটা ফোল্ডারেই পেয়ে যাবেন।\n\"Take the raw video in this folder and edit it into a finished Instagram Reel using FFmpeg. Trim the silent parts at the start and end, resize and crop it to 9:16 vertical format, generate accurate subtitles from the audio and burn them into the video in large bold text at the bottom, normalize the audio volume, and export the final file as reel-final.mp4 in the same folder. Show me each command before running it.\"\n\nধাপ ৩: চেক করে নিজের স্টাইলে সাজান\n• তৈরি ভিডিওটা একবার পুরো দেখুন — সাবটাইটেলে ভুল থাকলে Claude-কে শুধু সেই লাইনটা ঠিক করতে বলুন, পুরো এডিট আবার করতে হবে না।\n• নিজের ফন্ট, রং আর লোগোর নির্দেশ একবার প্রম্পটে যোগ করে রাখলে পরের প্রতিটা ভিডিওতেই সেই স্টাইল নিজে থেকে আসবে।\n\nমনে রাখার কথা\nএভাবেই প্রতিদিনের এডিটের সময় ঘণ্টা থেকে নেমে আসবে মিনিটে — সেটআপ একবার, তারপর শুধু প্রম্পট।",
+  "example": "",
+  "hideExample": true,
+  "defaultStatus": "নতুন"
+ }
 ];
