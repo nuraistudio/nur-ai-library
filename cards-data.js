@@ -1354,5 +1354,31 @@ export const CARDS = [
  "example": "",
  "hideExample": true,
  "defaultStatus": "নতুন"
+},
+ {
+ "id": 106,
+ "title": "ChatGPT ও Claude নিজেরাই দিচ্ছে ফ্রি কোর্স ও সার্টিফিকেট — ৯ দিনের প্ল্যান",
+ "summary": "ChatGPT আর Claude নিজেরাই ফ্রি কোর্স ও সার্টিফিকেট দিচ্ছে — Google, OpenAI, Microsoft, Anthropic আর Meta-র ৮টি কোর্স, প্রতিদিন একটা করে, ৯ দিনের প্ল্যান; শেষ দিনে সার্টিফিকেটগুলো LinkedIn আর CV-তে সাজানোর পালা",
+ "category": "ফ্রি রিসোর্স",
+ "sourceProfile": "Nasir Uddin Shamim",
+ "sourceKey": "nasir",
+ "sourceUrl": "https://www.facebook.com/NasirUShamim/posts/pfbid0xKASPtZo1LpqT9GbRpJchZd6V6H1VfLeSQxAwmci2h4jVC1hEYejNUVc6AQG3ngnl",
+ "postDate": "2026-12-03",
+ "postDateLabel": "৩ ডিসেম্বর ২০২৬",
+ "collectedTimeLabel": "সকাল ৯:০০",
+ "cover": "assets/card-106-ai.webp",
+ "aiThumbs": [
+  "assets/card-106-ai.webp"
+ ],
+ "aiThumbsAll": [
+  "card-106-ai.webp"
+ ],
+ "useCases": "",
+ "boxLabel": "বিস্তারিত",
+ "bodyHtml": "<p class='steps-intro'>ChatGPT এবং Claude নিজেরাই এখন ফ্রি কোর্স ও সার্টিফিকেট দিচ্ছে — কোন দিন কোন কোর্স করবেন, সব লিংক লেখকের কমেন্টে। ৯ দিনের প্ল্যান, প্রতিদিন একটা কোর্স।</p><div class='step-sec'><h4>দিন ১ — Google: Introduction to Generative AI</h4><ul class='step-list'><li>এই সার্টিফিকেটটা একবার দেখে নিলেই বুঝবেন GenAI জিনিসটা আসলে কী — প্রতিদিন মাত্র ৩০ মিনিট করে সময় দিন।</li><li>https://www.cloudskillsboost.google/course_templates/536</li></ul></div><div class='step-sec'><h4>দিন ২ — OpenAI Academy: AI Foundations</h4><ul class='step-list'><li>AI পাইপলাইন, প্রম্পটিং আর বিল্ডিং বেসিক ধাপে ধাপে শেখায়।</li><li>https://academy.openai.com/public/courses/ai-foundations-juzjs</li></ul></div><div class='step-sec'><h4>দিন ৩ — Microsoft: Get Started with Data Analytics</h4><ul class='step-list'><li>ডেটা সলিউশন আর কেস স্টাডির ফাউন্ডেশন পাবেন এই কোর্সে।</li><li>https://learn.microsoft.com/en-us/training/modules/get-started-data-analytics/</li></ul></div><div class='step-sec'><h4>দিন ৪ — Microsoft: Introduction to Generative AI and Agents</h4><ul class='step-list'><li>AI এজেন্টরা কীভাবে আসলে কাজ করে, তার পূর্ণ ধারণা পাবেন।</li><li>https://learn.microsoft.com/en-us/training/modules/fundamentals-generative-ai/</li></ul></div><div class='step-sec'><h4>দিন ৫ — Anthropic: Claude Code in Action</h4><ul class='step-list'><li>Claude-কে কোডিং অ্যাসিস্ট্যান্ট হিসেবে ব্যবহারের বাস্তব ওয়ার্কফ্লো শেখানো হয়েছে।</li><li>https://academy.claude.com/courses/claude-code-in-action</li></ul></div><div class='step-sec'><h4>দিন ৬ — Meta Blueprint</h4><ul class='step-list'><li>Meta প্ল্যাটফর্মে বিজ্ঞাপন, অডিয়েন্স আর ক্যাম্পেইন চালানোর প্র্যাকটিক্যাল স্কিল শেখায়।</li><li>https://www.facebookblueprint.com/</li></ul></div><div class='step-sec'><h4>দিন ৭ — Microsoft: Query Relational Data in Azure</h4><ul class='step-list'><li>T-SQL আর SQL Server দিয়ে ডেটা কুয়েরি শিখুন — এটা AI যুগে দরকারি স্কিল।</li><li>https://learn.microsoft.com/en-us/training/modules/query-relational-data/</li></ul></div><div class='step-sec'><h4>দিন ৮ — Anthropic: Introduction to Model Context Protocol</h4><ul class='step-list'><li>AI মডেলগুলোকে বিভিন্ন টুল আর ডেটার সাথে কানেক্ট করে কীভাবে ব্যবহার করা হয়, শিখবেন এই কোর্সে।</li><li>https://academy.claude.com/courses/introduction-to-model-context-protocol</li></ul></div><div class='step-sec'><h4>দিন ৯ — সার্টিফিকেট সাজানোর দিন</h4><ul class='step-list'><li>৯ম দিনে কোনো নতুন কোর্স নেই — এই ৮টা কোর্সের সার্টিফিকেটগুলো LinkedIn প্রোফাইল আর CV-তে যোগ করে পোর্টফোলিও সাজিয়ে নিন।</li></ul></div><div class='step-sec'><h4>জরুরি সতর্কতা</h4><ul class='step-list'><li>ফ্রি কোর্স বলেই সার্টিফিকেটের জন্য কিছু ক্ষেত্রে ছোট ফি লাগতে পারে — তাই এনরোল করার আগে সেটা একটু দেখে নেবেন।</li></ul></div><div class='steps-lesson'><p class='lesson-label'>মনে রাখার কথা</p><p class='lesson-text'>৯ দিনে ৮টি ফ্রি কোর্স — Google, OpenAI, Microsoft, Anthropic আর Meta-র সার্টিফিকেট একসাথে পোর্টফোলিওতে সাজালে AI শেখার প্রমাণটা হাতে থাকে।</p></div>",
+ "promptText": "মূল কথা\nChatGPT এবং Claude নিজেরাই এখন ফ্রি কোর্স ও সার্টিফিকেট দিচ্ছে — কোন দিন কোন কোর্স করবেন, সব লিংক লেখকের কমেন্টে। ৯ দিনের প্ল্যান, প্রতিদিন একটা কোর্স।\n\nদিন ১ — Google: Introduction to Generative AI\n• এই সার্টিফিকেটটা একবার দেখে নিলেই বুঝবেন GenAI জিনিসটা আসলে কী — প্রতিদিন মাত্র ৩০ মিনিট করে সময় দিন।\n• https://www.cloudskillsboost.google/course_templates/536\n\nদিন ২ — OpenAI Academy: AI Foundations\n• AI পাইপলাইন, প্রম্পটিং আর বিল্ডিং বেসিক ধাপে ধাপে শেখায়।\n• https://academy.openai.com/public/courses/ai-foundations-juzjs\n\nদিন ৩ — Microsoft: Get Started with Data Analytics\n• ডেটা সলিউশন আর কেস স্টাডির ফাউন্ডেশন পাবেন এই কোর্সে।\n• https://learn.microsoft.com/en-us/training/modules/get-started-data-analytics/\n\nদিন ৪ — Microsoft: Introduction to Generative AI and Agents\n• AI এজেন্টরা কীভাবে আসলে কাজ করে, তার পূর্ণ ধারণা পাবেন।\n• https://learn.microsoft.com/en-us/training/modules/fundamentals-generative-ai/\n\nদিন ৫ — Anthropic: Claude Code in Action\n• Claude-কে কোডিং অ্যাসিস্ট্যান্ট হিসেবে ব্যবহারের বাস্তব ওয়ার্কফ্লো শেখানো হয়েছে।\n• https://academy.claude.com/courses/claude-code-in-action\n\nদিন ৬ — Meta Blueprint\n• Meta প্ল্যাটফর্মে বিজ্ঞাপন, অডিয়েন্স আর ক্যাম্পেইন চালানোর প্র্যাকটিক্যাল স্কিল শেখায়।\n• https://www.facebookblueprint.com/\n\nদিন ৭ — Microsoft: Query Relational Data in Azure\n• T-SQL আর SQL Server দিয়ে ডেটা কুয়েরি শিখুন — এটা AI যুগে দরকারি স্কিল।\n• https://learn.microsoft.com/en-us/training/modules/query-relational-data/\n\nদিন ৮ — Anthropic: Introduction to Model Context Protocol\n• AI মডেলগুলোকে বিভিন্ন টুল আর ডেটার সাথে কানেক্ট করে কীভাবে ব্যবহার করা হয়, শিখবেন এই কোর্সে।\n• https://academy.claude.com/courses/introduction-to-model-context-protocol\n\nদিন ৯ — সার্টিফিকেট সাজানোর দিন\n• ৯ম দিনে কোনো নতুন কোর্স নেই — এই ৮টা কোর্সের সার্টিফিকেটগুলো LinkedIn প্রোফাইল আর CV-তে যোগ করে পোর্টফোলিও সাজিয়ে নিন।\n\nজরুরি সতর্কতা\n• ফ্রি কোর্স বলেই সার্টিফিকেটের জন্য কিছু ক্ষেত্রে ছোট ফি লাগতে পারে — তাই এনরোল করার আগে সেটা একটু দেখে নেবেন।\n\nমনে রাখার কথা\n৯ দিনে ৮টি ফ্রি কোর্স — Google, OpenAI, Microsoft, Anthropic আর Meta-র সার্টিফিকেট একসাথে পোর্টফোলিওতে সাজালে AI শেখার প্রমাণটা হাতে থাকে।",
+ "example": "",
+ "hideExample": true,
+ "defaultStatus": "নতুন"
 }
 ];
