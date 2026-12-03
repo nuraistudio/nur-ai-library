@@ -1276,5 +1276,57 @@ export const CARDS = [
   "example": "",
   "hideExample": true,
   "defaultStatus": "নতুন"
- }
+ },
+ {
+ "id": 103,
+ "title": "ডেটা সেন্টার এখন পৃথিবী ছেড়ে মহাকাশে যাচ্ছে",
+ "summary": "Nvidia আর SpaceX মিলে বানিয়েছে Kyber Galaxy — কক্ষপথের স্যাটেলাইটের ভেতরে AI ডেটা সেন্টার; একেকটায় ৭২টি Rubin GPU আর ৩৬টি CPU, চলবে পুরোপুরি সৌরবিদ্যুতে, প্রথম উৎক্ষেপণের লক্ষ্য ২০২৭ সাল",
+ "category": "AI খবর",
+ "sourceProfile": "Nasir Uddin Shamim",
+ "sourceKey": "nasir",
+ "sourceUrl": "https://www.facebook.com/NasirUShamim/posts/pfbid02hQmKTnaZNR9Y9hBPXxeXWirdWV41yGhHS7dLzw8YxoopmBQySAQrQUk46aHN8baGl",
+ "postDate": "2026-12-03",
+ "postDateLabel": "৩ ডিসেম্বর ২০২৬",
+ "collectedTimeLabel": "সকাল ৭:০০",
+ "cover": "assets/card-103-ai.webp",
+ "aiThumbs": [
+  "assets/card-103-ai.webp"
+ ],
+ "aiThumbsAll": [
+  "card-103-ai.webp"
+ ],
+ "useCases": "",
+ "boxLabel": "বিস্তারিত",
+ "bodyHtml": "<p class='steps-intro'>পৃথিবীর ডেটা সেন্টারগুলো এখন বিদ্যুৎ, জায়গা আর ঠান্ডা রাখার খরচে হাঁপিয়ে উঠছে — সেই সমস্যার সমাধান খুঁজতে এবার মহাকাশের দিকে গেল দুই জায়ান্ট।</p><div class='step-sec'><h4>Kyber Galaxy কী</h4><ul class='step-list'><li>Nvidia আর Elon Musk-এর SpaceX মিলে বানিয়েছে Kyber Galaxy নামের একটা সিস্টেম — পৃথিবীর কক্ষপথে ঘুরতে থাকা স্যাটেলাইটের ভেতরেই AI ডেটা সেন্টার চালাবে।</li><li>একেকটা সিস্টেমে থাকছে ৭২টা শক্তিশালী Rubin GPU আর ৩৬টা CPU।</li><li>চলবে পুরোপুরি সূর্যের বিদ্যুতে, আর ঠান্ডা হবে মহাকাশের শূন্যতায় তাপ ছড়িয়ে দিয়ে।</li></ul></div><div class='step-sec'><h4>Starmind নেটওয়ার্ক</h4><ul class='step-list'><li>SpaceX-এর Starmind নেটওয়ার্কে স্যাটেলাইট যেতে পারে ১০ লাখ পর্যন্ত — আমেরিকার নিয়ন্ত্রক সংস্থা FCC সেই অনুমতিও দিয়ে দিয়েছে।</li><li>প্রথম সিস্টেম কক্ষপথে যাওয়ার লক্ষ্য ২০২৭ সাল।</li></ul></div><div class='step-sec'><h4>চ্যালেঞ্জ</h4><ul class='step-list'><li>বিশেষজ্ঞরা বলছেন মহাকাশে তাপ বের করে দেওয়াই সবচেয়ে বড় চ্যালেঞ্জ।</li><li>ব্যবসায়িকভাবে এটা লাভজনক হবে কিনা তাও এখনো প্রমাণিত না।</li></ul></div><div class='steps-lesson'><p class='lesson-label'>মনে রাখার কথা</p><p class='lesson-text'>ডেটা সেন্টারের ভবিষ্যৎ হয়তো আর মাটিতে নয় — মহাকাশে; তবে তাপ সরানো আর লাভের হিসাব — দুটো প্রশ্নের উত্তর এখনো বাকি।</p></div>",
+ "promptText": "মূল কথা\nপৃথিবীর ডেটা সেন্টারগুলো এখন বিদ্যুৎ, জায়গা আর ঠান্ডা রাখার খরচে হাঁপিয়ে উঠছে — সেই সমস্যার সমাধান খুঁজতে এবার মহাকাশের দিকে গেল দুই জায়ান্ট।\n\nKyber Galaxy কী\n• Nvidia আর Elon Musk-এর SpaceX মিলে বানিয়েছে Kyber Galaxy নামের একটা সিস্টেম — পৃথিবীর কক্ষপথে ঘুরতে থাকা স্যাটেলাইটের ভেতরেই AI ডেটা সেন্টার চালাবে।\n• একেকটা সিস্টেমে থাকছে ৭২টা শক্তিশালী Rubin GPU আর ৩৬টা CPU।\n• চলবে পুরোপুরি সূর্যের বিদ্যুতে, আর ঠান্ডা হবে মহাকাশের শূন্যতায় তাপ ছড়িয়ে দিয়ে।\n\nStarmind নেটওয়ার্ক\n• SpaceX-এর Starmind নেটওয়ার্কে স্যাটেলাইট যেতে পারে ১০ লাখ পর্যন্ত — আমেরিকার নিয়ন্ত্রক সংস্থা FCC সেই অনুমতিও দিয়ে দিয়েছে।\n• প্রথম সিস্টেম কক্ষপথে যাওয়ার লক্ষ্য ২০২৭ সাল।\n\nচ্যালেঞ্জ\n• বিশেষজ্ঞরা বলছেন মহাকাশে তাপ বের করে দেওয়াই সবচেয়ে বড় চ্যালেঞ্জ।\n• ব্যবসায়িকভাবে এটা লাভজনক হবে কিনা তাও এখনো প্রমাণিত না।\n\nমনে রাখার কথা\nডেটা সেন্টারের ভবিষ্যৎ হয়তো আর মাটিতে নয় — মহাকাশে; তবে তাপ সরানো আর লাভের হিসাব — দুটো প্রশ্নের উত্তর এখনো বাকি।",
+ "example": "",
+ "hideExample": true,
+ "defaultStatus": "নতুন"
+},
+ {
+ "id": 104,
+ "title": "পেইড টুলের ফ্রি বিকল্প — ১৩টি, সেভ করে রাখুন",
+ "summary": "Cursor Pro-র বদলে Cline, ChatGPT Plus-এর বদলে Google AI Studio, Notion AI-এর বদলে Obsidian — দামি ১৩টি টুলের ফ্রি বিকল্প একসাথে, সেভ করে রাখার মতো তালিকা",
+ "category": "ফ্রি রিসোর্স",
+ "sourceProfile": "Nasir Uddin Shamim",
+ "sourceKey": "nasir",
+ "sourceUrl": "https://www.facebook.com/NasirUShamim/posts/pfbid02h6dpUuesRFKrV6V1jgZg1H7s677txw3v2osvv6PpLCzFiyZpETHNmev3JeGpuSN8l",
+ "postDate": "2026-12-03",
+ "postDateLabel": "৩ ডিসেম্বর ২০২৬",
+ "collectedTimeLabel": "সকাল ৬:৩০",
+ "cover": "assets/card-104-ai.webp",
+ "aiThumbs": [
+  "assets/card-104-ai.webp"
+ ],
+ "aiThumbsAll": [
+  "card-104-ai.webp"
+ ],
+ "useCases": "",
+ "boxLabel": "তালিকা",
+ "bodyHtml": "<p class='steps-intro'>পেইড টুলের ফ্রি বিকল্প — সেভ করে রাখুন। দামি ১৩টি টুলের বদলে এই ফ্রি টুলগুলো দিয়ে একই কাজ করা যায়।</p><div class='step-sec'><h4>১৩টি ফ্রি বিকল্প</h4><ul class='step-list'><li>Cursor Pro = Cline</li><li>ChatGPT Plus = Google AI Studio</li><li>Notion AI = Obsidian</li><li>Grammarly = LanguageTool</li><li>Zapier = n8n</li><li>Figma Pro = Penpot</li><li>Calendly = Cal.com</li><li>Loom = OBS Studio</li><li>Postman = Bruno</li><li>Firebase = Supabase</li><li>Vercel Pro = Cloudflare Pages</li><li>Otter = Whisper</li><li>Midjourney = Ideogram</li></ul></div><div class='steps-lesson'><p class='lesson-label'>মনে রাখার কথা</p><p class='lesson-text'>পেইড টুল কেনার আগে ফ্রি বিকল্পটা একবার দেখে নিন — বেশিরভাগ কাজ ফ্রিতেই হয়ে যায়।</p></div>",
+ "promptText": "মূল কথা\nপেইড টুলের ফ্রি বিকল্প — সেভ করে রাখুন। দামি ১৩টি টুলের বদলে এই ফ্রি টুলগুলো দিয়ে একই কাজ করা যায়।\n\n১৩টি ফ্রি বিকল্প\n• Cursor Pro = Cline\n• ChatGPT Plus = Google AI Studio\n• Notion AI = Obsidian\n• Grammarly = LanguageTool\n• Zapier = n8n\n• Figma Pro = Penpot\n• Calendly = Cal.com\n• Loom = OBS Studio\n• Postman = Bruno\n• Firebase = Supabase\n• Vercel Pro = Cloudflare Pages\n• Otter = Whisper\n• Midjourney = Ideogram\n\nমনে রাখার কথা\nপেইড টুল কেনার আগে ফ্রি বিকল্পটা একবার দেখে নিন — বেশিরভাগ কাজ ফ্রিতেই হয়ে যায়।",
+ "example": "",
+ "hideExample": true,
+ "defaultStatus": "নতুন"
+}
 ];
