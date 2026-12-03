@@ -12,9 +12,8 @@ var OWNER_EMAIL = 'nurmohammod346@gmail.com';
 
 // ---------- Sources ----------
 var SOURCES = {
-  nasir: { name: "Nasir Uddin Shamim", url: "https://www.facebook.com/NasirUShamim", label: "facebook.com/NasirUShamim" },
-  ashib: { name: "Ashib AI & Web Academy", url: "https://www.facebook.com/ashib.ai.academy", label: "facebook.com/ashib.ai.academy" },
-  asad: { name: "Md Asaduzzaman", url: "https://www.facebook.com/rajmeem", label: "facebook.com/rajmeem" }
+  nasir: { name: "Nasir Uddin Shamim", url: "https://www.facebook.com/NasirUShamim", label: "facebook.com/NasirUShamim", seen: 57, since: "১৯ নভেম্বর ২০২৬" },
+  ashib: { name: "Ashib AI & Web Academy", url: "https://www.facebook.com/ashib.ai.academy", label: "facebook.com/ashib.ai.academy", seen: 34, since: "২৪ নভেম্বর ২০২৬" }
 };
 
 // ---------- Items: website cards in the artifact's item shape ----------
@@ -199,7 +198,7 @@ function mulberry32(a) {
           : "";
         var patDef = "", patRect = "";
         if (patKind === 0) {
-          patDef = '<pattern id="mpt-' + uid + '" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.9" fill="#ffffff" opacity="0.13"/></pattern>';
+          patDef = '<pattern id="mpt-' + uid + '" width="26 height="26" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.9" fill="#ffffff" opacity="0.13"/></pattern>';
           patRect = '<rect width="400" height="225" fill="url(#mpt-' + uid + ')"/>';
         } else if (patKind === 1) {
           patDef = '<pattern id="mpt-' + uid + '" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M0 0H30M0 0V30" fill="none" stroke="#ffffff" stroke-width="1" opacity="0.07"/></pattern>';
@@ -396,8 +395,7 @@ function mulberry32(a) {
         ["radio.garden", "https://radio.garden"]
       ];
       // Creator-skills card repos: direct repo addresses not confirmed, so
-      // these link to a GitHub repository search for the name instead.
-      var REPO_SEARCH = ["hyperframes", "OpenMontage", "video-shotcraft", "remotion skills", "claude-animated-shorts", "Proton", "anime"];
+      // these link to a GitHub repository search for the name instead.  var REPO_SEARCH = ["hyperframes", "OpenMontage", "video-shotcraft", "remotion skills", "claude-animated-shorts", "Proton", "anime"];
       function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
       var LINKIFY_RE = (function () {
         var parts = [
@@ -1018,10 +1016,6 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // where the reader left it (see closeSheet).
       var sheetReturn = null;
       var sheetScrollY = null;
-      function sheetFavHTML(it) {
-        var on = !!favs[it.id];
-        return '<button type="button" class="fav' + (on ? " on" : "") + '" data-sheet-fav="' + it.id + '" aria-label="' + (on ? "পছন্দ থেকে সরান" : "পছন্দে যোগ করুন") + '" aria-pressed="' + (on ? "true" : "false") + '">★</button>';
-      }
       // The card's ⋮ menu (batch -39, user's rule, 2026-12-02):
       // a round glossy disc in the ★ button's own style, sitting
       // at the thumbnail's top-RIGHT corner — the corner the ★
@@ -1129,30 +1123,29 @@ var BN = "০১২৩৪৫৬৭৮৯";
         cardConfirmEl.hidden = false;
         if (wasHidden || !wasClosing) lockScroll();
       }
-      // The thumbnail area carries the ★ favourite button
-      // overlaid at its top-LEFT corner and the ⋮ card menu at
-      // its top-right (batch -39, user's rule, 2026-12-02 — the
-      // ★ used to sit top-right); Mini makes every card's AI
+      // The thumbnail area carries the ⋮ card menu at its
+      // top-right (batch -39, user's rule, 2026-12-02). Batch
+      // -60 (user's order, 2026-12-03): the ★ favourite button
+      // no longer sits on the thumbnail — it lives in the
+      // sheet's sticky bottom bar beside the status picker
+      // (see syncSheetBar below). Mini makes every card's AI
       // thumbnail itself and installs it as the default view.
       function renderSheetThumb() {
         var host = document.getElementById("sheetThumb");
         if (!currentItem) { host.innerHTML = ""; return; }
-        // The thumbnail itself, plus the ★ and ⋮ buttons —
-        // siblings of the .thumb-wrap, never inside it, so the
-        // framing gestures leave them alone.
-        host.innerHTML = thumbHTML(currentItem) + sheetFavHTML(currentItem) + sheetCardMenuHTML(currentItem);
+        // The thumbnail itself, plus the ⋮ button — a sibling
+        // of the .thumb-wrap, never inside it, so the framing
+        // gestures leave it alone.
+        host.innerHTML = thumbHTML(currentItem);
         applyAllFrames(host);
       }
-      // ★ and ⋮ on the detail thumbnail: one delegated click
-      // listener on the thumbnail host (both buttons are rebuilt
-      // with every renderSheetThumb). Toggling the ★ writes
-      // through setFav — the same store the ★ filter reads —
-      // and recolours in place: no re-render, and the sheet
-      // stays open. (Batch -39: the gallery cards carry no ★
-      // any more, so there is no second star to sync.) The ⋮
-      // opens the card menu; its শেয়ার / ডিলিট items act on
-      // the open card, ডিলিট always through the হ্যাঁ/না
-      // confirmation (askDeleteCard) and the owner guard.
+      // ⋮ on the detail thumbnail: one delegated click listener
+      // on the thumbnail host (the button is rebuilt with every
+      // renderSheetThumb). The ⋮ opens the card menu; its
+      // শেয়ার / ডিলিট items act on the open card, ডিলিট always
+      // through the হ্যাঁ/না confirmation (askDeleteCard) and
+      // the owner guard. (Batch -60: the ★ that used to share
+      // this listener moved to the bottom bar — syncSheetBar.)
       document.getElementById("sheetThumb").addEventListener("click", function (e) {
         var menuBtn = e.target && e.target.closest ? e.target.closest("[data-sheet-menu]") : null;
         if (menuBtn) {
@@ -1173,16 +1166,69 @@ var BN = "০১২৩৪৫৬৭৮৯";
           else if (act === "delete") { if (guardEdit()) askDeleteCard(currentItem); }
           return;
         }
-        var btn = e.target && e.target.closest ? e.target.closest("[data-sheet-fav]") : null;
-        if (!btn) return;
-        e.stopPropagation();
-        var id = +btn.getAttribute("data-sheet-fav");
-        var on = !favs[id];
-        setFav(id, on);
-        btn.classList.toggle("on", on);
-        btn.setAttribute("aria-pressed", on ? "true" : "false");
-        btn.setAttribute("aria-label", on ? "পছন্দ থেকে সরান" : "পছন্দে যোগ করুন");
       });
+      // ---------- Batch -60 (user's order, 2026-12-03): the
+      // detail sheet's sticky bottom bar carries, on ONE line,
+      // the status picker, the ★ প্রিয় button and the মূল
+      // পোস্ট link (মূল পোস্ট last). The bar is static markup
+      // in index.html, so its wiring binds once here;
+      // syncSheetBar() refreshes the ★ state and the post link
+      // for whichever card is open (called from openSheet on
+      // both its paths). Toggling the ★ writes through setFav —
+      // the same store the ★ filter reads — and the sheet
+      // stays open.
+      var sheetBarFav = document.getElementById("sheetBarFav");
+      var sheetPostLink = document.getElementById("sheetPostLink");
+      var sheetBarMenuSlot = document.getElementById("sheetBarMenuSlot");
+      // Amendment 1 (user, 2026-12-04): the bar is [round ★ icon
+      // at the left] [status picker] [round ⋮ menu at the right];
+      // ★ and ⋮ no longer sit on the thumbnail, and মূল পোস্ট
+      // moved out of the bar to beside the বিস্তারিত header.
+      function syncSheetBar() {
+        if (!currentItem) return;
+        if (sheetBarFav) {
+          var on = !!favs[currentItem.id];
+          sheetBarFav.classList.toggle("on", on);
+          sheetBarFav.setAttribute("aria-pressed", on ? "true" : "false");
+          sheetBarFav.setAttribute("aria-label", on ? "পছন্দ থেকে সরান" : "পছন্দে যোগ করুন");
+        }
+        if (sheetPostLink) {
+          var s = SOURCES[currentItem.src];
+          sheetPostLink.href = currentItem.postUrl || (s && s.url) || "#";
+        }
+        if (sheetBarMenuSlot) {
+          sheetBarMenuSlot.innerHTML = sheetCardMenuHTML(currentItem);
+        }
+      }
+      if (sheetBarMenuSlot) {
+        sheetBarMenuSlot.addEventListener("click", function (e) {
+          var menuBtn = e.target && e.target.closest ? e.target.closest("[data-sheet-menu]") : null;
+          if (menuBtn) {
+            e.stopPropagation();
+            wireExampleMenuDoc();
+            var wrap = menuBtn.closest ? menuBtn.closest(".example-menu-wrap") : null;
+            var menu = wrap ? wrap.querySelector(".example-menu") : null;
+            if (menu) toggleExampleMenu(menu);
+            return;
+          }
+          var actBtn = e.target && e.target.closest ? e.target.closest("[data-card-act]") : null;
+          if (actBtn) {
+            e.stopPropagation();
+            closeExampleMenus();
+            if (!currentItem) return;
+            var act = actBtn.getAttribute("data-card-act");
+            if (act === "share") shareCard(currentItem);
+            else if (act === "delete") { if (guardEdit()) askDeleteCard(currentItem); }
+          }
+        });
+      }
+      if (sheetBarFav) {
+        sheetBarFav.addEventListener("click", function () {
+          if (!currentItem) return;
+          setFav(currentItem.id, !favs[currentItem.id]);
+          syncSheetBar();
+        });
+      }
       function openSheet(id) {
         var it = ITEMS.filter(function (x) { return x.id === id; })[0];
         if (!it || deletedCards[it.id]) return;
@@ -1205,13 +1251,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         if (currentItem && currentItem.id === id && overlay.classList.contains("open")) {
           syncStatusPicker();
           refreshExampleSection();
-          var sheetFavBtn = document.querySelector("#sheetThumb [data-sheet-fav]");
-          if (sheetFavBtn) {
-            var favOn = !!favs[id];
-            sheetFavBtn.classList.toggle("on", favOn);
-            sheetFavBtn.setAttribute("aria-pressed", favOn ? "true" : "false");
-            sheetFavBtn.setAttribute("aria-label", favOn ? "পছন্দ থেকে সরান" : "পছন্দে যোগ করুন");
-          }
+          syncSheetBar();
           return;
         }
         // Save the page's scroll position at the very moment the
@@ -1222,6 +1262,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         sheetScrollY = window.scrollY || window.pageYOffset || 0;
         currentItem = it;
         renderSheetThumb();
+        syncSheetBar();
         document.getElementById("sheetTitle").textContent = it.title;
         linkifyEl(document.getElementById("sheetTitle"));
         document.getElementById("sheetSummary").textContent = it.summary;
@@ -1234,12 +1275,10 @@ var BN = "০১২৩৪৫৬৭৮৯";
         // filled in below), and the date lives only on this line.
         document.getElementById("sheetMeta").innerHTML = sheetMetaHTML(it);
         var s = SOURCES[it.src];
-        var postUrl = it.postUrl || s.url;
-        // The "সোর্স" link sits on the detail header line directly
-        // above the detail content block (under the অবস্থা row):
-        // "বিস্তারিত" on the left of that line, "সোর্স" at its
-        // right end; it opens this card's post.
-        document.getElementById("sheetSourceLink").href = postUrl;
+        // Batch -60: the card's post link no longer sits on the
+        // detail header line — it is the "মূল পোস্ট" button at
+        // the end of the sheet's sticky bottom bar, and
+        // syncSheetBar() (called above) sets its href.
         var catTagEl = document.getElementById("sheetCatTag");
         catTagEl.textContent = it.cat;
         var catStyle = CATS[it.cat];
@@ -1767,8 +1806,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         ta.value = stateOf(currentItem).myExample || "";
         ed.hidden = false;
         ta.focus();
-      });
-      document.getElementById("cancelExample").addEventListener("click", function () {
+      });document.getElementById("cancelExample").addEventListener("click", function () {
         document.getElementById("exampleEditor").hidden = true;
       });
       document.getElementById("saveExample").addEventListener("click", function () {
@@ -3045,7 +3083,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
       window.__applyUndoneExamples = function (map) {
         var changed = false;
         var fresh = [];
-        Object.keys(map || {}).forEach(function (cid) {
+        Object.keys(map ||{ }).forEach(function (cid) {
           (map[cid] || []).forEach(function (e) {
             if (!e) return;
             // Batch -41: entries arrive either as legacy plain
@@ -3486,8 +3524,7 @@ function updateLiveCount() {
   var req = 0, run = 0, done = 0;
   Array.prototype.forEach.call(document.querySelectorAll("#masterOverlay .upd-item"), function (b) {
     if (b.classList.contains("upd-done")) { done++; return; }
-    var c = b.querySelector(".upd-count");
-    if (c && c.classList.contains("count-done")) run++; else req++;
+    var c = b.querySelector(".upd-count");if (c && c.classList.contains("count-done")) run++; else req++;
   });
   var html = '<span class="lc-req">' + bnNum(req) + 'টি</span> · ' +
     '<span class="lc-run">' + bnNum(run) + 'টি</span> · ' +
@@ -3730,7 +3767,7 @@ function updateLiveCount() {
           });
         }
         var entryEl = null;
-        Array.prototype.forEach.call(document.querySelectorAll("#masterOverlay .upd-item"), function (el) {
+        Array.prototype.forEach.call(document.querySelectorAll("#masterOverlay .upd-item"), function (el){
           if (entryEl) return;
           if (+el.getAttribute("data-card-id") !== cardId) return;
           var k = el.getAttribute("data-upd-key") || "";
@@ -3977,7 +4014,7 @@ function updateLiveCount() {
       // (chosen 2026-11-29): a deep slate-blue band (#1f2a44),
       // chips a slightly lighter blue (#2c3a5c), the label in pale
       // blue (#dbe7ff), the chip text in pure white (#ffffff —
-      // user's follow-up, 2026-11-29: ONLY the chip text turned
+      // user's follow-up,2026-11-29: ONLY the chip text turned
       // white; the label stays pale blue), and the arrows in light
       // blue (#8fa8d8). Chips stay flat (no border, no shadow) and the band stays
       // full width. The মূল শিক্ষা band on these preview cards no
@@ -4193,8 +4230,7 @@ function updateLiveCount() {
           // also what made card 74's last step row look
           // different from its other steps: the last row alone
           // carried .prompt-divided — full-bleed side margins,
-          // extra bottom padding and the line under its
-          // buttons. With the line gone the row is built
+          // extra bottom padding and the line under its// buttons. With the line gone the row is built
           // exactly like every other step's.)
           var firstDivided = sp.querySelector(".step-sec.prompt-divided");
           if (firstDivided) firstDivided.classList.remove("prompt-divided");
@@ -4415,8 +4451,7 @@ function updateLiveCount() {
         viewBtns[v].addEventListener("click", function () {
           state.view = v;
           Object.keys(viewBtns).forEach(function (k) { viewBtns[k].setAttribute("aria-pressed", k === v ? "true" : "false"); });
-          menuOkShow();
-          render();
+          menuOkShow();render();
         });
       });
       // সোর্স section is collapsible (user's update, 2026-12-01):
@@ -4442,6 +4477,15 @@ function updateLiveCount() {
       // The menu body's collapsible সোর্স section above stays the
       // informational profile list it has always been.
       var miSrcList = document.getElementById("miSrcList");
+      // Batch -60 (user's order, 2026-12-04): the menu's upper
+      // সোর্স section is REMOVED; this popover now carries the
+      // same informational profile cards it had (avatar, name,
+      // entry count, profile link) — display only, NOT selectable
+      // (no source filtering from here, no tick). Below the cards
+      // sits the add-a-source option: the user pastes a page or
+      // profile link, it is written to the Firestore
+      // "sourceRequests" collection as pending, and Mini verifies
+      // and adds the source automatically.
       function buildSrcList() {
         if (!miSrcList) return;
         var counts = {};
@@ -4451,26 +4495,65 @@ function updateLiveCount() {
           total++;
           counts[it.src] = (counts[it.src] || 0) + 1;
         });
-        var rows = [{ key: "সব", name: "সব সোর্স", n: total }];
-        Object.keys(SOURCES).forEach(function (k) {
-          rows.push({ key: k, name: SOURCES[k].name, n: counts[k] || 0 });
+        var keys = Object.keys(SOURCES);
+        var html = '<div class="src-summary"><span class="src-summary-num">' + bnNum(total) + 'টা এন্ট্রি</span>' +
+          '<span class="src-summary-sub">' + bnNum(keys.length) + 'টা প্রোফাইল থেকে সংগ্রহ</span></div>';
+        keys.forEach(function (k, idx) {
+          var src = SOURCES[k];
+          var n = counts[k] || 0;
+          html += '<div class="src-card mi-src-card">' +
+            '<span class="src-avatar src-av-' + ((idx % 3) + 1) + '" aria-hidden="true">' + esc(src.name.charAt(0)) + '</span>' +
+            '<div class="src-main">' +
+              '<p class="src-name">' + esc(src.name) + '</p>' +
+              '<p class="src-meta">' + bnNum(src.seen || 0) + 'টা পোস্ট থেকে <strong>' + bnNum(n) + 'টি এন্ট্রি</strong> যোগ হয়েছে · সংগ্রহ শুরু ' + esc(src.since || '') + ' থেকে এখনো চলছে</p>' +
+              '<a class="src-link" href="' + esc(src.url) + '" target="_blank" rel="noopener">' + esc(src.label) + '</a>' +
+            '</div></div>';
         });
-        miSrcList.innerHTML = rows.map(function (r) {
-          var sel = state.src === r.key;
-          return '<button type="button" class="mi-src-row' + (sel ? " sel" : "") + '" data-src="' + esc(r.key) + '" aria-pressed="' + (sel ? "true" : "false") + '">' +
-            '<span class="mi-src-name">' + esc(r.name) + '</span>' +
-            '<span class="mi-src-n">' + bnNum(r.n) + 'টি</span>' +
-            (sel ? '<span class="mi-src-tick" aria-hidden="true">✓</span>' : '') +
-          '</button>';
-        }).join("");
-        Array.prototype.forEach.call(miSrcList.querySelectorAll(".mi-src-row"), function (row) {
-          row.addEventListener("click", function () {
-            state.src = row.getAttribute("data-src");
-            buildSrcList();
-            render();
+        html += '<p class="src-rule"><span class="k">নিয়ম:</span> যে পোস্ট একবার নেওয়া হয়েছে তা আর নেওয়া হবে না।</p>';
+        miSrcList.innerHTML = html;
+      }
+      var miSrcAddBtn = document.getElementById("miSrcAddBtn");
+      var miSrcAddForm = document.getElementById("miSrcAddForm");
+      var miSrcAddInput = document.getElementById("miSrcAddInput");
+      var miSrcAddGo = document.getElementById("miSrcAddGo");
+      var miSrcAddNote = document.getElementById("miSrcAddNote");
+      if (miSrcAddBtn && miSrcAddForm) {
+        miSrcAddBtn.addEventListener("click", function () {
+          miSrcAddForm.hidden = !miSrcAddForm.hidden;
+          if (!miSrcAddForm.hidden && miSrcAddInput) miSrcAddInput.focus();
+        });
+      }
+      if (miSrcAddGo && miSrcAddInput) {
+        miSrcAddGo.addEventListener("click", function () {
+          var url = (miSrcAddInput.value || "").trim();
+          if (!url || url.indexOf("facebook.com") === -1) {
+            showToast("সঠিক Facebook লিংক দিন");
+            return;
+          }
+          if (!fb || !fb.isOwner || !fb.fns || !fb.fns.addDoc) {
+            showToast("আগে সাইন ইন করুন");
+            return;
+          }
+          var f = fb.fns;
+          f.addDoc(f.collection(fb.db, "sourceRequests"), {
+            url: url,
+            requestedAt: f.serverTimestamp(),
+            status: "pending"
+          }).then(function () {
+            miSrcAddInput.value = "";
+            miSrcAddForm.hidden = true;
+            if (miSrcAddNote) {
+              miSrcAddNote.hidden = false;
+              miSrcAddNote.textContent = "পাঠানো হয়েছে — Mini যাচাই করে সোর্সটি যোগ করে দেবে";
+            }
+            showToast("সোর্সের অনুরোধ পাঠানো হয়েছে");
+          }).catch(function (e) {
+            console.warn("sourceRequests লেখা যায়নি:", e);
+            showToast("পাঠানো যায়নি — আবার চেষ্টা করুন");
           });
         });
       }
+      buildSrcList();
       if (miSrcBtn && miSrcPop) {
         miSrcBtn.addEventListener("click", function () {
           var open = miSrcPop.hidden;
