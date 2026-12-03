@@ -1536,7 +1536,7 @@ export const CARDS = [
  "example": "",
  "hideExample": true,
  "defaultStatus": "নতুন"
-}},
+},
 {
  "id": 113,
  "title": "World Monitor — পুরো পৃথিবীর লাইভ খবর, জাহাজ, বাজার এক ম্যাপে, সম্পূর্ণ ফ্রি",
