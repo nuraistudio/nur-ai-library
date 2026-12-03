@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=20261203-59" />
+    <link rel="stylesheet" href="styles.css?v=20261203-60" />
     <script>
       // Theme before first paint: any remembered choice (ai-lib-theme)
       // is cleared — the device's system setting always decides by
@@ -54,7 +54,7 @@
           <h3 id="sheetTitle"></h3>
           <p class="sum" id="sheetSummary"></p>
           <div class="sheet-meta" id="sheetMeta"></div>
-          <div class="detail-head"><span class="detail-head-label">বিস্তারিত</span><a class="source-link" id="sheetSourceLink" href="#" target="_blank" rel="noopener">সোর্স</a></div>
+          <div class="detail-head"><span class="detail-head-label">বিস্তারিত</span><a class="detail-post-link" id="sheetPostLink" href="#" target="_blank" rel="noopener">মূল পোস্ট</a></div>
           <div id="sheetPromptWrap" hidden>
             <div class="prompt-head">
               <p style="margin:16px 0 0;font-weight:600;" id="sheetBoxLabel">নির্দেশনা</p>
@@ -83,7 +83,7 @@
             </div>
           </div>
         </div>
-        <div class="status-bar"><span class="status-picker" id="sheetStatusPicker" role="group" aria-label="অবস্থা বদলান"><button type="button" data-status="নতুন">নতুন</button><button type="button" data-status="পরে দেখব">পরে দেখব</button><button type="button" data-status="দেখা শেষ">দেখা শেষ</button></span></div>
+        <div class="status-bar"><button type="button" class="sheet-bar-fav" id="sheetBarFav" aria-pressed="false" aria-label="পছন্দে যোগ করুন"><span class="st" aria-hidden="true">★</span></button><span class="status-picker" id="sheetStatusPicker" role="group" aria-label="অবস্থা বদলান"><button type="button" data-status="নতুন">নতুন</button><button type="button" data-status="পরে দেখব">পরে দেখব</button><button type="button" data-status="দেখা শেষ">দেখা শেষ</button></span><span class="sheet-bar-menu-slot" id="sheetBarMenuSlot"></span></div>
       </div>
     </div>
 
@@ -124,46 +124,6 @@
             </div>
             <button type="button" class="auth-btn auth-icon-btn" id="signInBtn" aria-label="Google দিয়ে সাইন ইন" title="Google দিয়ে সাইন ইন"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg></button>
             <button type="button" class="auth-btn ghost auth-icon-btn" id="signOutBtn" hidden aria-label="সাইন আউট" title="সাইন আউট"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
-          </div>
-          <div class="mi-sec mi-sec-collapsible mi-box">
-            <button type="button" class="mi-sec-toggle" id="srcToggle" aria-expanded="false" aria-controls="srcBody">
-              <span class="mi-sec-label mi-sec-head"><svg class="mi-sec-ico" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>সোর্স</span>
-              <svg class="mi-sec-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-            </button>
-            <div class="mi-sec-body" id="srcBody" hidden>
-
-            <div class="src-summary">
-              <span class="src-summary-num">১৮টা এন্ট্রি</span>
-              <span class="src-summary-sub">৩টা প্রোফাইল থেকে সংগ্রহ</span>
-            </div>
-            <div class="src-list">
-              <div class="src-card">
-                <span class="src-avatar src-av-1" aria-hidden="true">N</span>
-                <div class="src-main">
-                  <p class="src-name">Nasir Uddin Shamim</p>
-                  <p class="src-meta">৫৭টা পোস্ট দেখা (১৯–৩০ নভেম্বর ২০২৬), তা থেকে এই সেটে <strong>৭টা এন্ট্রি</strong></p>
-                  <a class="src-link" href="https://www.facebook.com/NasirUShamim" target="_blank" rel="noopener">facebook.com/NasirUShamim</a>
-                </div>
-              </div>
-              <div class="src-card">
-                <span class="src-avatar src-av-2" aria-hidden="true">A</span>
-                <div class="src-main">
-                  <p class="src-name">Ashib AI &amp; Web Academy</p>
-                  <p class="src-meta">৩৪টা পোস্ট দেখা (২৪–২৯ নভেম্বর ২০২৬), এই সেটে <strong>১১টা এন্ট্রি</strong></p>
-                  <a class="src-link" href="https://www.facebook.com/ashib.ai.academy" target="_blank" rel="noopener">facebook.com/ashib.ai.academy</a>
-                </div>
-              </div>
-              <div class="src-card">
-                <span class="src-avatar src-av-3" aria-hidden="true">M</span>
-                <div class="src-main">
-                  <p class="src-name">Md Asaduzzaman</p>
-                  <p class="src-meta">এই শুরুর সেটে এখনো <strong>কোনো এন্ট্রি নেই</strong> — ধাপে ধাপে যোগ হবে (২৪–২৮ নভেম্বর ২০২৬)</p>
-                  <a class="src-link" href="https://www.facebook.com/rajmeem" target="_blank" rel="noopener">facebook.com/rajmeem</a>
-                </div>
-              </div>
-            </div>
-            <p class="src-rule"><span class="k">নিয়ম:</span> যে পোস্ট একবার নেওয়া হয়েছে তা আর নেওয়া হবে না।</p>
-            </div>
           </div>
           <div class="mi-sec mi-box">
             <p class="mi-sec-label mi-sec-label-live"><span class="live-dot" aria-hidden="true"></span>লাইভ উদাহরণ<span class="mi-live-count" id="miLiveCount"></span></p>
@@ -206,8 +166,16 @@
         </div>
           <div class="mi-sticky-bar" id="miStickyBar">
             <div class="mi-src-pop" id="miSrcPop" hidden>
-              <p class="mi-src-lab">সোর্স বাছুন</p>
+              <p class="mi-src-lab">সোর্স</p>
               <div class="mi-src-list" id="miSrcList"></div>
+              <div class="mi-src-add">
+                <button type="button" class="mi-src-add-btn" id="miSrcAddBtn">＋ নতুন সোর্স যোগ করুন</button>
+                <div class="mi-src-add-form" id="miSrcAddForm" hidden>
+                  <input type="url" id="miSrcAddInput" placeholder="পেজ বা প্রোফাইলের লিংক পেস্ট করুন" autocomplete="off" inputmode="url">
+                  <button type="button" class="mi-src-add-go" id="miSrcAddGo">যোগ করুন</button>
+                  <p class="mi-src-add-note" id="miSrcAddNote" hidden></p>
+                </div>
+              </div>
             </div>
             <div class="mi-bar-row">
               <button type="button" class="mi-pill" id="miSrcBtn" aria-expanded="false" aria-controls="miSrcPop"><span>সোর্স</span><span class="mi-pill-arrow" aria-hidden="true">▲</span></button>
@@ -241,7 +209,7 @@
             <button type="button" class="close-btn" id="closeProfile" aria-label="বন্ধ করুন">✕</button>
           </div>
           <p class="profile-guide">এখানে তথ্য আপডেট করলে সব কার্ডের প্রম্পট আর উদাহরণে সেই অনুযায়ী ব্যবহার হবে — একবার সাজালেই সব জায়গায় আপডেট হয়ে যাবে।</p>
-          <div class="profile-photo-row">
+         <div class="profile-photo-row">
             <span class="profile-photo" id="profilePhotoPreview" aria-hidden="true"></span>
             <div class="profile-photo-side">
               <div class="profile-photo-btns">
@@ -298,6 +266,6 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite" hidden>প্রম্পট কপি হয়েছে</div>
 
-    <script type="module" src="app.js?v=20261203-59"></script>
+    <script type="module" src="app.js?v=20261203-60"></script>
   </body>
 </html>
