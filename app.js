@@ -45,6 +45,19 @@ var ITEMS = CARDS.map(function (c) {
 var userState = {};   // { [cardId]: {status, favourite, myExample, coverChoice, thumbIndex, thumbRequest} }
 var fb = null;        // { auth, db, user, isOwner, fns } — Firebase তৈরি হলে ভরবে
 
+// ---------- লাইভ উদাহরণ AI switch (Batch -61, user's order,
+// 2026-12-04): a switch beside the menu's লাইভ উদাহরণ heading,
+// persisted in localStorage, default OFF. While OFF the site
+// makes NO example-related Firestore reads or writes — no
+// exampleRequests listener, no per-card example read, no
+// request writes, no userState exampleRequestKeys mirror —
+// example requests queue only in this device's local stores.
+// While ON, example sync behaves exactly as before. Cards,
+// ★ প্রিয় / userState sync and profile sync are NOT gated. --
+var EXAMPLES_AI_KEY = "ai-lib-examples-ai-v1";
+var aiExamplesOn = false;
+try { aiExamplesOn = window.localStorage.getItem(EXAMPLES_AI_KEY) === "1"; } catch (e) {}
+
 function stateOf(it) {
   var s = userState[String(it.id)] || {};
   return {
@@ -498,7 +511,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
       }
       function srcName(it) { return SOURCES[it.src].name; }
-      // Footer date text for a card: "সময় · তারিখ" when the collected
+      // Footer date text for a card: "সময় · তারিখ" when the collected
       // data carries a post time for this entry (it.timeLabel, or
       // it.time as a fallback), otherwise just the date. A time is
       // never invented — entries without one keep the date alone.
@@ -626,7 +639,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
           saveStore("library-example-shown-v1", exampleShown);
           syncExampleRequestToState(id + ":sync");
         }
-        if (fb && fb.isOwner && fb.fns && fb.fns.getDocs) {
+        if (aiExamplesOn && fb && fb.isOwner && fb.fns && fb.fns.getDocs) {
           var f = fb.fns;
           f.getDocs(f.collection(fb.db, "exampleRequests")).then(function (snap) {
             snap.forEach(function (d) {
@@ -755,6 +768,9 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // local request store, so a request made on one device also
       // shows on the owner's other devices.
       window.__applyExampleRequests = function (map) {
+        // Batch -61: AI switch OFF — cloud example requests are
+        // not merged in; the section shows only on-device state.
+        if (!aiExamplesOn) return;
         var changed = false;
         Object.keys(map || {}).forEach(function (cid) {
           (map[cid] || []).forEach(function (k) {
@@ -798,6 +814,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
       var galleryEl = document.getElementById("galleryView");
       var boardEl = document.getElementById("boardView");
       var emptyEl = document.getElementById("emptyState");
+      var statusFilterLineEl = document.getElementById("statusFilterLine");
       var favBtn = document.getElementById("favFilterBtn");
 
       function buildChips() {
@@ -911,6 +928,23 @@ var BN = "০১২৩৪৫৬৭৮৯";
         if (state.view !== "gallery" && state.view !== "board") state.view = "gallery";
         var list = filtered();
         favBtn.setAttribute("aria-pressed", state.favOnly ? "true" : "false");
+
+        // Batch -61 (user's order, 2026-12-04): while a status
+        // filter is on (a specific status selected — the "all"
+        // state is the only unfiltered one), the home view
+        // carries the filter's name in ONE line above the
+        // gallery/board area (the নতুন লিস্ট / পরে দেখার লিস্ট /
+        // দেখা হয়ে গেছে names of the menu segment), and the
+        // card faces drop their own status chip — the line
+        // already says which list every visible card is in
+        // (the body class drives the CSS).
+        if (statusFilterLineEl) {
+          var STATUS_LIST_NAMES = { "নতুন": "নতুন লিস্ট", "পরে দেখব": "পরে দেখার লিস্ট", "দেখা শেষ": "দেখা হয়ে গেছে" };
+          var sfName = state.status !== "all" ? (STATUS_LIST_NAMES[state.status] || "") : "";
+          statusFilterLineEl.hidden = !sfName;
+          if (sfName) statusFilterLineEl.textContent = sfName;
+          document.body.classList.toggle("status-filter-on", !!sfName);
+        }
 
         // Batch -54 (2026-12-02, ছবি-ঝলকানি ফিক্স): তৈরি HTML
         // আগের render-এর সঙ্গে হুবহু একই হলে DOM ছোঁবেই না।
@@ -2633,6 +2667,10 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // adapter — the card's request keys are saved as one array, so
       // a cancelled request disappears from the saved list too.
       function syncExampleRequestToState(key) {
+        // Batch -61: AI switch OFF — the exampleRequestKeys
+        // mirror is part of example sync, so it is not written;
+        // the request stays in the local store only.
+        if (!aiExamplesOn) return;
         var cardId = String(key).split(":")[0];
         var keys = Object.keys(exampleRequests).filter(function (k) {
           return String(k).split(":")[0] === cardId;
@@ -2688,12 +2726,21 @@ var BN = "০১২৩৪৫৬৭৮৯";
         if (!docId) return;
         delete exampleRequestDocs[key];
         saveStore("library-example-request-docs-v1", exampleRequestDocs);
+        // Batch -61: AI switch OFF — no example-related
+        // Firestore writes; the local doc map above is still
+        // cleaned so nothing stale is sent if the switch
+        // comes back on.
+        if (!aiExamplesOn) return;
         if (!fb || !fb.isOwner || !fb.fns.updateDoc) return;
         var f = fb.fns;
         f.updateDoc(f.doc(fb.db, "exampleRequests", docId), { status: status })
           .catch(function (e) { console.warn("exampleRequests status বদলায়নি:", e); });
       }
       function sendExampleRequest(key, headingText) {
+        // Batch -61: AI switch OFF — the request stays in the
+        // local pending store only; nothing is written to
+        // Firestore until the switch is turned on.
+        if (!aiExamplesOn) return;
         if (!fb || !fb.isOwner) return; // local behaviour only, as before
         if (exampleRequestDocs[key]) { showToast("অনুরোধ পাঠানো হয়েছে"); return; }
         var parts = String(key).split(":");
@@ -4179,7 +4226,6 @@ function updateLiveCount() {
               tools.parentNode.insertBefore(slot, tools.nextSibling);
             }
             if (built && eb) {
-              // An example exists for this prompt: the button is
               // a show/hide TOGGLE — "উদাহরণ দেখুন" (GREEN, the
               // .has-example class) while the example is hidden,
               // "উদাহরণ বন্ধ করুন" (DEEP TEAL-GREEN) once it is
@@ -4421,9 +4467,58 @@ function updateLiveCount() {
       var miOkBtn = document.getElementById("miOkBtn");
       var miSrcBtn = document.getElementById("miSrcBtn");
       var miSrcPop = document.getElementById("miSrcPop");
-      function menuOkShow() { if (miOkBtn) miOkBtn.hidden = false; }
+      // Batch -61 (user's order, 2026-12-04): ✓ / রিসেট logic.
+      // Default: the spot is EMPTY (button hidden). Changing
+      // প্রিয় / view / অবস্থা shows the ✓ (menuOkShow below);
+      // pressing ✓ closes the menu and goes home with the
+      // chosen filters applied — and ARMS the reset: the next
+      // time the menu opens, the same spot shows the word
+      // "রিসেট" instead. Pressing রিসেট restores the default
+      // filter state (the goHome defaults: সব category, নতুন
+      // status, ★ off, সব source, gallery view), disarms, and
+      // the spot returns to empty; the menu itself stays open.
+      // সোর্স interactions never touch this button (unchanged).
+      var miOkResetArmed = false;
+      var miOkMode = "ok";
+      var miOkCheckHTML = miOkBtn ? miOkBtn.innerHTML : "";
+      function miOkSetMode(mode) {
+        if (!miOkBtn) return;
+        miOkMode = mode;
+        if (mode === "reset") {
+          miOkBtn.textContent = "রিসেট";
+          miOkBtn.classList.add("mi-ok-text");
+          miOkBtn.setAttribute("aria-label", "রিসেট — সব ফিল্টার আগের অবস্থায় ফেরান");
+          miOkBtn.title = "রিসেট";
+        } else {
+          miOkBtn.innerHTML = miOkCheckHTML;
+          miOkBtn.classList.remove("mi-ok-text");
+          miOkBtn.setAttribute("aria-label", "ঠিক আছে — হোমে যান");
+          miOkBtn.title = "ঠিক আছে";
+        }
+      }
+      function menuOkShow() {
+        if (!miOkBtn) return;
+        miOkSetMode("ok");
+        miOkBtn.hidden = false;
+      }
       if (miOkBtn) {
         miOkBtn.addEventListener("click", function () {
+          if (miOkMode === "reset") {
+            state.cat = "সব";
+            state.status = "নতুন";
+            state.favOnly = false;
+            state.src = "সব";
+            state.view = "gallery";
+            Object.keys(viewBtns).forEach(function (k) { viewBtns[k].setAttribute("aria-pressed", k === "gallery" ? "true" : "false"); });
+            syncStatusSeg();
+            buildChips();
+            buildSrcList();
+            render();
+            miOkResetArmed = false;
+            miOkBtn.hidden = true;
+            return;
+          }
+          miOkResetArmed = true;
           miOkBtn.hidden = true;
           closeMaster();
           var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -4510,7 +4605,7 @@ function updateLiveCount() {
             '<span class="src-avatar src-av-' + ((idx % 3) + 1) + '" aria-hidden="true">' + esc(src.name.charAt(0)) + '</span>' +
             '<div class="src-main">' +
               '<p class="src-name">' + esc(src.name) + '</p>' +
-              '<p class="src-meta">' + bnNum(src.seen || 0) + 'টা পোস্ট থেকে <strong>' + bnNum(n) + 'টি এন্ট্রি</strong> যোগ হয়েছে · সংগ্রহ শুরু ' + esc(src.since || '') + ' থেকে এখনো চলছে</p>' +
+              '<p class="src-meta">' + bnNum(src.seen) + 'টা পোস্ট থেকে <strong>' + bnNum(n) + 'টি এন্ট্রি</strong> যোগ হয়েছে · সংগ্রহ শুরু ' + esc(src.since) + ' থেকে এখনো চলছে</p>' +
               '<a class="src-link" href="' + esc(src.url) + '" target="_blank" rel="noopener">' + esc(src.label) + '</a>' +
             '</div></div>';
         });
@@ -4522,6 +4617,45 @@ function updateLiveCount() {
       var miSrcAddInput = document.getElementById("miSrcAddInput");
       var miSrcAddGo = document.getElementById("miSrcAddGo");
       var miSrcAddNote = document.getElementById("miSrcAddNote");
+      // Batch -61 (user's order, 2026-12-04): if the
+      // sourceRequests write cannot go out (quota, offline,
+      // not signed in), the pasted link is NOT lost — it waits
+      // in a localStorage queue on this device and is retried
+      // whenever the source popover opens; the note under the
+      // form tells the user it will be sent later.
+      var SRC_REQ_QUEUE_KEY = "ai-lib-src-req-queue-v1";
+      function srcReqQueue() {
+        try {
+          var q = JSON.parse(window.localStorage.getItem(SRC_REQ_QUEUE_KEY) || "[]");
+          return Array.isArray(q) ? q : [];
+        } catch (e) { return []; }
+      }
+      function srcReqQueueSave(q) {
+        try { window.localStorage.setItem(SRC_REQ_QUEUE_KEY, JSON.stringify(q)); } catch (e) {}
+      }
+      function srcReqQueueAdd(url) {
+        var q = srcReqQueue();
+        if (q.indexOf(url) === -1) { q.push(url); srcReqQueueSave(q); }
+      }
+      function sendSrcRequest(url) {
+        var f = fb.fns;
+        return f.addDoc(f.collection(fb.db, "sourceRequests"), {
+          url: url,
+          status: "pending",
+          createdAt: f.serverTimestamp()
+        });
+      }
+      function flushSrcReqQueue() {
+        if (!fb || !fb.isOwner || !fb.fns || !fb.fns.addDoc) return;
+        var rest = srcReqQueue();
+        if (!rest.length) return;
+        rest.slice().forEach(function (url) {
+          sendSrcRequest(url).then(function () {
+            var i = rest.indexOf(url);
+            if (i !== -1) { rest.splice(i, 1); srcReqQueueSave(rest); }
+          }).catch(function () { /* stays queued for the next try */ });
+        });
+      }
       if (miSrcAddBtn && miSrcAddForm) {
         miSrcAddBtn.addEventListener("click", function () {
           miSrcAddForm.hidden = !miSrcAddForm.hidden;
@@ -4535,16 +4669,18 @@ function updateLiveCount() {
             showToast("সঠিক Facebook লিংক দিন");
             return;
           }
-          if (!fb || !fb.isOwner || !fb.fns || !fb.fns.addDoc) {
-            showToast("আগে সাইন ইন করুন");
-            return;
-          }
-          var f = fb.fns;
-          f.addDoc(f.collection(fb.db, "sourceRequests"), {
-            url: url,
-            requestedAt: f.serverTimestamp(),
-            status: "pending"
-          }).then(function () {
+          var queued = function () {
+            srcReqQueueAdd(url);
+            miSrcAddInput.value = "";
+            miSrcAddForm.hidden = true;
+            if (miSrcAddNote) {
+              miSrcAddNote.hidden = false;
+              miSrcAddNote.textContent = "এখন পাঠানো যায়নি — লিংকটি এই ডিভাইসে রাখা হলো, পরে আবার পাঠানো হবে";
+            }
+            showToast("লিংকটি রাখা হয়েছে — পরে পাঠানো হবে");
+          };
+          if (!fb || !fb.isOwner || !fb.fns || !fb.fns.addDoc) { queued(); return; }
+          sendSrcRequest(url).then(function () {
             miSrcAddInput.value = "";
             miSrcAddForm.hidden = true;
             if (miSrcAddNote) {
@@ -4554,7 +4690,7 @@ function updateLiveCount() {
             showToast("সোর্সের অনুরোধ পাঠানো হয়েছে");
           }).catch(function (e) {
             console.warn("sourceRequests লেখা যায়নি:", e);
-            showToast("পাঠানো যায়নি — আবার চেষ্টা করুন");
+            queued();
           });
         });
       }
@@ -4565,7 +4701,33 @@ function updateLiveCount() {
           miSrcPop.hidden = !open;
           miSrcBtn.setAttribute("aria-expanded", open ? "true" : "false");
           miSrcBtn.classList.toggle("on", open);
-          if (open) buildSrcList();
+          if (open) { buildSrcList(); flushSrcReqQueue(); }
+        });
+      }
+      // Batch -61: the লাইভ উদাহরণ AI switch (see the
+      // aiExamplesOn note at the top of this file). The switch
+      // reflects the persisted state; flipping it persists the
+      // choice, starts/stops the Firestore example sync (when
+      // Firebase is ready) and — when turning ON — sends the
+      // requests that queued on this device while it was off.
+      var miAiSwitch = document.getElementById("miAiSwitch");
+      function syncAiSwitch() {
+        if (miAiSwitch) miAiSwitch.setAttribute("aria-checked", aiExamplesOn ? "true" : "false");
+      }
+      function flushPendingExampleRequests() {
+        updEntries.forEach(function (e) {
+          if (!e.builtTs) sendExampleRequest(e.key, e.match || "");
+        });
+      }
+      if (miAiSwitch) {
+        syncAiSwitch();
+        miAiSwitch.addEventListener("click", function () {
+          aiExamplesOn = !aiExamplesOn;
+          try { window.localStorage.setItem(EXAMPLES_AI_KEY, aiExamplesOn ? "1" : "0"); } catch (e) {}
+          syncAiSwitch();
+          if (window.__setExamplesAiSync) window.__setExamplesAiSync(aiExamplesOn);
+          if (aiExamplesOn) flushPendingExampleRequests();
+          showToast(aiExamplesOn ? "লাইভ উদাহরণ AI সিঙ্ক চালু হয়েছে" : "লাইভ উদাহরণ AI সিঙ্ক বন্ধ — অনুরোধ এই ডিভাইসেই থাকবে");
         });
       }
       buildSrcList();
@@ -4651,8 +4813,13 @@ function updateLiveCount() {
         masterOverlay.classList.add("open");
         // Batch -59: every fresh menu open starts from the
         // approved sample's rest state — the ✓ OK button hidden
-        // and the bar's source list closed.
-        if (miOkBtn) miOkBtn.hidden = true;
+        // and the bar's source list closed. Batch -61: if a ✓
+        // press armed the reset, the spot instead reopens in
+        // its "রিসেট" form until রিসেট itself is pressed.
+        if (miOkBtn) {
+          if (miOkResetArmed) { miOkSetMode("reset"); miOkBtn.hidden = false; }
+          else miOkBtn.hidden = true;
+        }
         if (miSrcPop) miSrcPop.hidden = true;
         if (miSrcBtn) { miSrcBtn.setAttribute("aria-expanded", "false"); miSrcBtn.classList.remove("on"); }
         lockScroll();
@@ -4895,6 +5062,10 @@ function updateLiveCount() {
         state.favOnly = false;
         state.src = "সব";
         state.view = "gallery";
+        // Batch -61: Home IS the default state, so a pending
+        // রিসেট arm is cleared here too.
+        miOkResetArmed = false;
+        if (miOkBtn) miOkBtn.hidden = true;
         Object.keys(viewBtns).forEach(function (k) { viewBtns[k].setAttribute("aria-pressed", k === "gallery" ? "true" : "false"); });
         syncStatusSeg();
         buildChips();
@@ -5479,6 +5650,9 @@ function initFirebase() {
           // per-card read below whenever its sheet opens.
           var cardExampleFetchAt = {};
           window.__fetchCardExampleState = function (cardId) {
+            // Batch -61: AI switch OFF — no example-related
+            // Firestore reads at all.
+            if (!aiExamplesOn) return;
             if (!fb || !fb.isOwner || !fsMod.query || !fsMod.where || !fsMod.getDocs) return;
             var cid = String(cardId);
             var nowMs = Date.now();
@@ -5495,11 +5669,29 @@ function initFirebase() {
           };
           if (fsMod.onSnapshot) {
             unsubUserState = fsMod.onSnapshot(fsMod.collection(db, 'userState'), applyUserStateSnap, function (e) { console.warn('userState লাইভ সিঙ্ক হয়নি:', e); done(); });
-            unsubExampleReqs = fsMod.onSnapshot(examplePendingQuery(), applyExampleRequestsSnap, function () { /* collection rule not published yet — ignore */ });
           } else {
             fsMod.getDocs(fsMod.collection(db, 'userState')).then(applyUserStateSnap).catch(function (e) { console.warn('userState পড়া যায়নি:', e); done(); });
-            fsMod.getDocs(examplePendingQuery()).then(function (snap) { applyExampleRequestsSnap(snap); }).catch(function () { /* ignore */ });
           }
+          // Batch -61 (user's order, 2026-12-04): the
+          // exampleRequests sync is behind the লাইভ উদাহরণ AI
+          // switch (aiExamplesOn, default OFF). While OFF there
+          // is no exampleRequests listener and no one-shot
+          // example read; the menu switch starts/stops the sync
+          // through window.__setExamplesAiSync. The userState
+          // sync above is NOT gated.
+          var startExampleSync = function () {
+            if (unsubExampleReqs) return;
+            if (fsMod.onSnapshot) {
+              unsubExampleReqs = fsMod.onSnapshot(examplePendingQuery(), applyExampleRequestsSnap, function () { /* collection rule not published yet — ignore */ });
+            } else {
+              fsMod.getDocs(examplePendingQuery()).then(function (snap) { applyExampleRequestsSnap(snap); }).catch(function () { /* ignore */ });
+            }
+          };
+          window.__setExamplesAiSync = function (on) {
+            if (on) { startExampleSync(); return; }
+            if (unsubExampleReqs) { try { unsubExampleReqs(); } catch (e) {} unsubExampleReqs = null; }
+          };
+          if (aiExamplesOn) startExampleSync();
         } else {
           done();
         }
