@@ -162,8 +162,9 @@
       .wrap { max-width: calc(550px + 50vw); margin: 0 auto; padding: 0 20px 72px; }
 
       /* ---------- Page head ---------- */
-      /* Sticky top bar: heading row only (the category chips now live
-         inside the menu's Filter tab). It hides when the page is
+      /* Sticky top bar: the heading row — title, the category chip
+         row (batch -57: moved out of the menu onto the home page)
+         and the heading-row buttons. It hides when the page is
          scrolled down and comes back on scroll up (see the scroll
          handler in the script). */
       .topbar {
@@ -281,8 +282,7 @@
         padding: 16px;
       }
       .mi-panel .controls { margin: 0; }
-      /* Master Index tab: the existing source lines, tidied — a
-         summary strip on top, one card per profile (name, its
+      /* Master Index tab: the existing source lines, tidied — a summary strip on top, one card per profile (name, its
          collection line, its profile link), and the rule as a
          closing note. Presentation only: the words are the same
          ones the panel always carried, and the cards do not filter
@@ -766,7 +766,7 @@
         margin: auto 0;
       }
       .sheet .thumb { line-height: 0; position: relative; }
-      .sheet .thumb svg { width: 100%; height: auto; display: block; }
+      .sheet.thumb svg { width: 100%; height: auto; display: block; }
       .sheet .inner { padding: 20px 22px 24px; }
       .sheet h3 { font-size: 21px; font-weight: 700; line-height: 1.35; margin: 8px 0 4px; }
       .sheet .close-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: -6px -6px 0 0; }
@@ -943,7 +943,7 @@
          dark theme, via --lesson-bg) out over the prompt box's side
          padding, so the colour fills the full width of the box,
          left and right, while stopping at the inner edge of the
-         box's border, never outside it. The lesson is always the
+         box's border, never outside it.The lesson is always the
          prompt box's last element, so as :last-child a −12px bottom
          margin also fills the box's bottom padding: the colour runs
          right down to the bottom of the box, with the bottom corners
@@ -1157,7 +1157,7 @@
       .chat-box { margin-top: 24px; border-top: 1px solid var(--border); padding-top: 16px; }
       .chat-title { font-weight: 700; font-size: 16px; margin: 0 0 4px; }
       /* "Mini-কে বলুন" head line: the title on the left and — on the
-         preview cards only (note 3) — a bare dropdown chevron icon
+         preview cards only (note 3) — abare dropdown chevron icon
          at the right end of the same line (no border, no shadow —
          see .chat-plus), toggling the collapsible chat body
          (hint + conversation + pending list) under it. The chevron
@@ -1526,7 +1526,7 @@
    ★ (#sheetThumb > .fav): all 38×38px, padding 0. Keep them
    uniform at 38px. */
 .example-menu-btn { width: 38px; height: 38px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .25); box-shadow: none; color: #fff; display: flex; align-items: center; justify-content: center; padding: 0; margin: 0; cursor: pointer; line-height: 0; -webkit-tap-highlight-color: transparent; }
-/* Batch -58 (2026-12-03): card/example menu rows evenly spaced -- 8px menu padding, 10px row padding, 4px gap between rows (moderate, not airy). */ 
+/* Batch -58 (2026-12-03): card/example menu rows evenly spaced -- 8px menu padding, 10px row padding, 4px gap between rows (moderate, not airy). */
 .example-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 80; min-width: 138px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); padding: 8px; display: flex; flex-direction: column; gap: 4px; opacity: 0; visibility: hidden; transform: translateY(-3px) scale(.96); transform-origin: top right; pointer-events: none; transition: opacity .16s ease, transform .16s ease, visibility 0s linear .16s; }
 .example-menu.menu-open { opacity: 1; visibility: visible; transform: translateY(0) scale(1); pointer-events: auto; transition: opacity .16s ease, transform .16s ease, visibility 0s; }
 .example-menu[hidden] { display: none; }
@@ -1594,7 +1594,7 @@
 /* ---------- Menu controls: standard corners, never pill ----------
    Inside the menu (#masterOverlay) no control is pill-shaped:
    every menu button, chip and segmented control wears the
-   standard control radius, 12px — the tab buttons included.
+   standard control radius,12px — the tab buttons included.
    The segments INSIDE a segmented control keep square inner
    corners (radius 0). */
 #masterOverlay .mi-tab { border-radius: 12px; }
@@ -2748,9 +2748,246 @@ button, button * { font-family: var(--font-button); }
   #masterOverlay .mi-sheet .upd-item .upd-main { font-size: 14.5px; }
 }
 
-/* Batch -57 (2026-12-03): chips in page heading; sticky menu bar */
-.page-head{flex-wrap:wrap}
-.page-head #chips{flex:1 1 auto;min-width:0;flex-wrap:nowrap;overflow-x:visible}
-:root[data-theme="dark"] .page-head #chips .chip:not([aria-pressed="true"]){border-color:transparent}
-.mi-sticky-bar{position:sticky;bottom:0;z-index:5;background:var(--mi-box-bg);border:1px solid var(--mi-box-bd);border-radius:16px;padding:12px 13px;box-shadow:var(--shadow)}
-@media (max-width:720px){.page-head #chips{flex:1 1 100%;width:100%;overflow-x:auto;scrollbar-width:none}.page-head #chips::-webkit-scrollbar{display:none}}
+/* ---------- Batch -57 (user's order, 2026-12-03): ফিল্টার
+   redesign — the menu's collapsible ফিল্টার section is gone.
+   (1) The category chips live on the HOME page in the heading
+   row (.chips-home): on web they sit on the SAME line as the
+   "AI লাইব্রেরি" title, beside it, all visible without any
+   scrolling; on mobile (<=720px, the site's own layout
+   breakpoint) they drop to the line directly BELOW the title
+   as one horizontally scrollable row. (2) The view toggle,
+   ★ প্রিয় and the status picker sit in ONE box pinned sticky
+   to the BOTTOM of the menu (.mi-sticky-bar) — it stays fixed
+   at the menu's bottom while the rest of the menu scrolls.
+   The controls keep their existing styling; only their
+   placement changed. ---------- */
+.page-head { flex-wrap: wrap; }
+.chips-home {
+  order: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: wrap;
+  padding: 0;
+  align-self: center;
+}
+.page-head .theme-toggle { order: 2; }
+.page-head .menu-avatar-btn { order: 3; }
+@media (max-width: 720px) {
+  .chips-home {
+    order: 4;
+    flex: 1 1 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 6px 0 2px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .chips-home::-webkit-scrollbar { display: none; }
+}
+/* Dark theme: inactive home chips keep the menu chips' look —
+   light surface, no border (the old #masterOverlay-scoped rule
+   no longer reaches them now that they live on the home page). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .chips-home .chip:not([aria-pressed="true"]) { border-color: transparent; }
+}
+:root[data-theme="dark"] .chips-home .chip:not([aria-pressed="true"]) { border-color: transparent; }
+/* The menu's sticky bottom box: the same .mi-box section look
+   as সোর্স / লাইভ উদাহরণ, pinned to the bottom of the menu's
+   scroll area (.inner is the scroller) — the rest of the menu
+   scrolls, this box stays at the bottom. */
+#masterOverlay .mi-sticky-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  flex: 0 0 auto;
+}
+#masterOverlay .mi-sticky-bar .filter-status { margin-top: 10px; padding-top: 0; }
+
+/* ---------- Batch -58 (2026-12-03): TRUE pinned menu bottom bar +
+   one-line card title/summary ----------
+   The batch -57 sticky attempt could not work: .mi-sticky-bar sat
+   INSIDE the scrolling .inner (a flex column), so sticky bottom:0
+   only pinned it within the full content height — with the long
+   লাইভ উদাহরণ list it ended up below every entry. The bar now
+   lives OUTSIDE .inner as a direct child of .mi-sheet (flex
+   column, fixed height): .inner scrolls, the bar never moves.
+   It keeps the .mi-box look, floats with side margins like the
+   approved sample, and carries a soft top shadow so the list is
+   seen to scroll underneath it.
+   Cards: title and summary are now ONE line each (ellipsis) —
+   the full text stays in the detail sheet, unclamped. */
+#masterOverlay .mi-sheet .mi-sticky-bar {
+  position: static;
+  flex: 0 0 auto;
+  margin: 0 12px 12px;
+  box-shadow: 0 -8px 28px rgba(0, 0, 0, .16);
+}
+.card h3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  overflow: hidden;
+}
+.card .sum { -webkit-line-clamp: 1; line-clamp: 1; }
+
+/* ---------- Batch -59 (user's approved sample, 2026-12-03):
+   menu sticky-bar redesign + the pending feedback batch.
+   (1) The sticky block sits FLUSH at the menu's bottom: full
+   panel width, no side/bottom gaps (the -58 float margins are
+   gone), the menu-box background, and a SMOOTH shadow on its
+   TOP edge only, so the scrolling sections slide under it.
+   (2) The bar's সোর্স pill opens the source list directly
+   above the bar, inside the block (.mi-src-pop). (3) The bar
+   row: সোর্স pill (small ▲) and ★ প্রিয় pill as two SEPARATE
+   light pills, then গ্যালারি/বোর্ড as BARE icons (no button
+   background — the active icon in full-strength colour, the
+   inactive one light), then the green ✓ OK circle at the far
+   right (hidden until প্রিয় / view / অবস্থা is used). The
+   অবস্থা segmented row stays below the bar row in the block.
+   (4) The লাইভ উদাহরণ box (the last box inside the scroller)
+   is square at the bottom where it meets the block, and the
+   scroller's bottom padding tightens so the two sit flush.
+   (5) Mobile header: title, theme and profile buttons share
+   the FIRST line; the chips take the full second line.
+   (6) Home category chips keep their OWN colours again: the
+   per-category --cb/--cf tints (defined further up, until now
+   consumed only inside the menu) dress the inactive chips,
+   and the active chip fills with its category's own deep
+   colour (--ca, the CATS accents). (7) The card face's
+   সংগৃহীত time takes the status colour (app.js
+   statusTimeStyle) in the regular font weight. ---------- */
+#masterOverlay .mi-sheet .mi-sticky-bar {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--mi-box-bg);
+  padding: 0 16px 14px;
+  box-shadow: 0 -14px 30px rgba(0, 0, 0, .18);
+  z-index: 3;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) #masterOverlay .mi-sheet .mi-sticky-bar { box-shadow: 0 -14px 30px rgba(0, 0, 0, .45); }
+}
+:root[data-theme="dark"] #masterOverlay .mi-sheet .mi-sticky-bar { box-shadow: 0 -14px 30px rgba(0, 0, 0, .45); }
+#masterOverlay .mi-sheet .inner { padding-bottom: 12px; }
+#masterOverlay .mi-sheet .inner > .mi-box:last-child {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+#masterOverlay .mi-sticky-bar .filter-status { margin-top: 12px; }
+.mi-src-pop { padding-top: 12px; }
+.mi-src-lab {
+  font-family: var(--font-small);
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0 2px 2px !important;
+}
+.mi-src-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  padding: 11px 2px;
+  font-family: var(--font-small);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.mi-src-row:last-child { border-bottom: 0; }
+.mi-src-row .mi-src-n { margin-left: auto; color: var(--muted); font-size: 13.5px; font-weight: 400; }
+.mi-src-row.sel { font-weight: 700; }
+.mi-src-tick { color: #30a46c; font-weight: 700; margin-left: 9px; }
+.mi-bar-row { display: flex; align-items: center; gap: 10px; padding-top: 12px; }
+.mi-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 9px 15px;
+  background: var(--bg-hover);
+  border: 0;
+  border-radius: 12px;
+  font-family: var(--font-button);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.mi-pill-arrow { font-size: 10px; display: inline-block; transform: rotate(180deg); transition: transform .15s ease; }
+.mi-pill.on .mi-pill-arrow { transform: none; }
+#favFilterBtn[aria-pressed="true"] { background: var(--fav-on-bg); border-color: var(--star); color: var(--star); }
+.mi-view-icons { display: inline-flex; align-items: center; gap: 4px; margin-left: 2px; }
+.mi-icobtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 0;
+  padding: 7px;
+  color: var(--faint);
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.mi-icobtn[aria-pressed="true"] { color: var(--text); }
+.mi-ok {
+  margin-left: auto;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: #30a46c;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(48, 164, 108, .35);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.mi-ok[hidden] { display: none; }
+/* (5) Mobile header — buttons stay on the title's line */
+@media (max-width: 720px) {
+  .page-head h1 { order: 0; flex: 0 1 auto; min-width: 0; }
+  .page-head .theme-toggle { order: 1; margin-left: auto; }
+  .page-head .menu-avatar-btn { order: 2; margin-left: 0; }
+  .page-head .chips-home { order: 3; }
+}
+/* (6) Per-category chip colours on the home page */
+.chip[data-cat="সব"] { --ca: #1d5c33; }
+.chip[data-cat="টুল"] { --ca: #2f6fd0; }
+.chip[data-cat="প্রম্পট"] { --ca: #c2434e; }
+.chip[data-cat="ফ্রি রিসোর্স"] { --ca: #3d8b57; }
+.chip[data-cat="কনটেন্ট"] { --ca: #1f8a80; }
+.chip[data-cat="ব্যবসা"] { --ca: #b8860b; }
+.chip[data-cat="AI খবর"] { --ca: #c96a1e; }
+.chip[data-cat="ভিডিও"] { --ca: #7c3aed; }
+.chip[data-cat="ডিজাইন"] { --ca: #db2777; }
+.chip[data-cat="কোডিং"] { --ca: #334155; }
+.chips-home .chip {
+  background: var(--cb, var(--panel));
+  color: var(--cf, inherit);
+  border-color: var(--cbd, var(--border-strong));
+}
+.chips-home .chip .n { color: inherit; opacity: .6; }
+.chips-home .chip[aria-pressed="true"] {
+  background: var(--ca, var(--chip-active-bg));
+  color: #ffffff;
+  border-color: transparent;
+}
+.chips-home .chip[aria-pressed="true"] .n { color: inherit; opacity: .7; }
+/* (7) Card-face collected time: regular weight (status colour
+   itself comes from statusTimeStyle's --tc variables) */
+.card .card-time, .mini .card-time { font-weight: 400; }
