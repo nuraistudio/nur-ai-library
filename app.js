@@ -198,7 +198,7 @@ function mulberry32(a) {
           : "";
         var patDef = "", patRect = "";
         if (patKind === 0) {
-          patDef = '<pattern id="mpt-' + uid + '" width="26 height="26" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.9" fill="#ffffff" opacity="0.13"/></pattern>';
+          patDef = '<pattern id="mpt-' + uid + '" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.9" fill="#ffffff" opacity="0.13"/></pattern>';
           patRect = '<rect width="400" height="225" fill="url(#mpt-' + uid + ')"/>';
         } else if (patKind === 1) {
           patDef = '<pattern id="mpt-' + uid + '" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M0 0H30M0 0V30" fill="none" stroke="#ffffff" stroke-width="1" opacity="0.07"/></pattern>';
@@ -3085,7 +3085,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
       window.__applyUndoneExamples = function (map) {
         var changed = false;
         var fresh = [];
-        Object.keys(map ||{ }).forEach(function (cid) {
+        Object.keys(map || {}).forEach(function (cid) {
           (map[cid] || []).forEach(function (e) {
             if (!e) return;
             // Batch -41: entries arrive either as legacy plain
@@ -3770,7 +3770,7 @@ function updateLiveCount() {
           });
         }
         var entryEl = null;
-        Array.prototype.forEach.call(document.querySelectorAll("#masterOverlay .upd-item"), function (el){
+        Array.prototype.forEach.call(document.querySelectorAll("#masterOverlay .upd-item"), function (el) {
           if (entryEl) return;
           if (+el.getAttribute("data-card-id") !== cardId) return;
           var k = el.getAttribute("data-upd-key") || "";
