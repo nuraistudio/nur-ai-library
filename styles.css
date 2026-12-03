@@ -257,7 +257,8 @@
         border: 0; background: none;
         padding: 8px 14px;
         min-height: 42px;
-        font-size: 15px; font-weight: 600;
+        font-size: 15px;
+        font-weight: 600;
         color: var(--muted);
         border-bottom: 2px solid transparent;
         margin-bottom: -1px;
@@ -282,7 +283,8 @@
         padding: 16px;
       }
       .mi-panel .controls { margin: 0; }
-      /* Master Index tab: the existing source lines, tidied — a summary strip on top, one card per profile (name, its
+      /* Master Index tab: the existing source lines, tidied — a
+         summary strip on top, one card per profile (name, its
          collection line, its profile link), and the rule as a
          closing note. Presentation only: the words are the same
          ones the panel always carried, and the cards do not filter
@@ -766,7 +768,7 @@
         margin: auto 0;
       }
       .sheet .thumb { line-height: 0; position: relative; }
-      .sheet.thumb svg { width: 100%; height: auto; display: block; }
+      .sheet .thumb svg { width: 100%; height: auto; display: block; }
       .sheet .inner { padding: 20px 22px 24px; }
       .sheet h3 { font-size: 21px; font-weight: 700; line-height: 1.35; margin: 8px 0 4px; }
       .sheet .close-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: -6px -6px 0 0; }
@@ -943,7 +945,7 @@
          dark theme, via --lesson-bg) out over the prompt box's side
          padding, so the colour fills the full width of the box,
          left and right, while stopping at the inner edge of the
-         box's border, never outside it.The lesson is always the
+         box's border, never outside it. The lesson is always the
          prompt box's last element, so as :last-child a −12px bottom
          margin also fills the box's bottom padding: the colour runs
          right down to the bottom of the box, with the bottom corners
@@ -1157,7 +1159,7 @@
       .chat-box { margin-top: 24px; border-top: 1px solid var(--border); padding-top: 16px; }
       .chat-title { font-weight: 700; font-size: 16px; margin: 0 0 4px; }
       /* "Mini-কে বলুন" head line: the title on the left and — on the
-         preview cards only (note 3) — abare dropdown chevron icon
+         preview cards only (note 3) — a bare dropdown chevron icon
          at the right end of the same line (no border, no shadow —
          see .chat-plus), toggling the collapsible chat body
          (hint + conversation + pending list) under it. The chevron
@@ -1594,7 +1596,7 @@
 /* ---------- Menu controls: standard corners, never pill ----------
    Inside the menu (#masterOverlay) no control is pill-shaped:
    every menu button, chip and segmented control wears the
-   standard control radius,12px — the tab buttons included.
+   standard control radius, 12px — the tab buttons included.
    The segments INSIDE a segmented control keep square inner
    corners (radius 0). */
 #masterOverlay .mi-tab { border-radius: 12px; }
@@ -1922,7 +1924,7 @@ button, button * { font-family: var(--font-button); }
    কারণ বক্সের (.mi-box) নিজের হরিজন্টাল প্যাডিং 13px আর
    বর্ডার 1px, মোট 14px করে দুই পাশে। এবার তালিকায় ঠিক ওই
    14px নেগেটিভ মার্জিন দেওয়া হলো: লাইন এখন বক্সের
-   ব্যাকগ্রাউন্ডের দুই কিনারা ছোঁয় — বক্সের বাইরে (প্যানেলে)
+   ব্য��কগ্রাউন্ডের দুই কিনারা ছোঁয় — বক্সের বাইরে (প্যানেলে)
    যায় না, ভেতরে ফাঁকাও থাকে না। লেখা যেন এক চুলও না সরে,
    এন্ট্রির হরিজন্টাল প্যাডিং 14px থেকে বাড়িয়ে 28px
    (14 + 14) করা হলো। */
@@ -2308,7 +2310,7 @@ button, button * { font-family: var(--font-button); }
 }
 #sheetThumb > .fav.on { color: #ffd94d; }
 /* Batch -44 (cont.): কার্ডের থাম্বনেইলের ⋮ বাটনও ★-এর মতো
-   30px, ভিতরের আইকন 18px → 14px। Lightbox-এর বাটন আগের
+   30px, ভিত��ের আইকন 18px → 14px। Lightbox-এর বাটন আগের
    38px-ই থাকে — ওটাই ব্যবহারকারীর রেফারেন্স। */
 #sheetThumb .example-menu-btn { width: 40px; height: 40px; }
 #sheetThumb .example-menu-btn svg { width: 18px; height: 18px; }
