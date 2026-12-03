@@ -1557,7 +1557,8 @@ var BN = "০১২৩৪৫৬৭৮৯";
         // Fall-through guard: when a pair completes mid-gesture (a
         // single tap, then a double-tap whose FIRST tap already
         // completes the pair), the gesture's remaining click would
-        // land on the gallery card that was underneath the sheet and    // instantly open another card. After any double-tap close,
+        // land on the gallery card that was underneath the sheet and
+        // instantly open another card. After any double-tap close,
         // the first click within 450 ms is swallowed at document
         // capture phase; normal tapping afterwards is unaffected.
         var shieldUntil = 0;
@@ -2350,7 +2351,8 @@ var BN = "০১২৩৪৫৬৭৮৯";
         if (lbSuppressTimer) clearTimeout(lbSuppressTimer);
         lbSuppressTimer = setTimeout(function () {
           lbSuppressClick = false;
-          lbSuppressTimer = null;        }, 400);
+          lbSuppressTimer = null;
+                }, 400);
       }
       // Gestures belong to the image and the backdrop only —
       // never to the × / ⋮ / menu buttons, whose taps must
@@ -5194,6 +5196,7 @@ function initFirebase() {
         // No account chooser (user's decision, 2026-12-02): sign-in
         // uses the browser/phone's default Google account
         // automatically, with no selection step — simpler. The
+        // signed-in email still shows in the menu afterwards. The
         // same provider object feeds both popup and redirect.
         authMod.signInWithPopup(auth, provider)
           .catch(function (e) {
@@ -5306,7 +5309,7 @@ function initFirebase() {
           // here (batch -38). Fully defensive — until the
           // exampleRequests rule is published this read simply
           // fails and nothing changes.
-          // Batch -56 (2026-12-02): the live listener below now
+          // Batch -56 (2026-12-03): the live listener below now
           // hears ONLY pending documents, so the done map can no
           // longer be rebuilt from every snapshot. Done documents
           // arrive through the per-card filtered read
@@ -5425,8 +5428,3 @@ function initFirebase() {
   });
 }
 initFirebase();
-
-
-
-
-
