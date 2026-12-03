@@ -393,6 +393,7 @@ function mulberry32(a) {
         ["atlantic.bz", "https://atlantic.bz"],
         ["flystream.net", "https://flystream.net"],
         ["v6.olamovies.mov", "https://v6.olamovies.mov"],
+
         ["a.111477.xyz", "https://a.111477.xyz"],
         ["scloudx.pro", "https://scloudx.pro"],
         ["modlist.in", "https://modlist.in"],
@@ -550,7 +551,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         return ' style="--tc:' + p[0] + ';--tc-dark:' + p[1] + '"';
       }
       // ---------- State ----------
-      var state = { cat: "সব", status: "নতুন", view: "gallery", favOnly: false, src: "সব" };
+      var state = { cat: "সব", status: "all", view: "gallery", favOnly: false, src: "সব" };
       var favs = {};
 
       // ---------- User changes saved in the browser (survive reload) ----------
@@ -621,6 +622,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
       }
       function purgeCardTraces(id) {
         var before = updEntries.length;
+
         updEntries = updEntries.filter(function (e) {
           return e.cardId !== id && String(e.key || "").split(":")[0] !== String(id);
         });
@@ -814,7 +816,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
       var galleryEl = document.getElementById("galleryView");
       var boardEl = document.getElementById("boardView");
       var emptyEl = document.getElementById("emptyState");
-      var statusFilterLineEl = document.getElementById("statusFilterLine");
+      var miStatusNowEl = document.getElementById("miStatusNow");
       var favBtn = document.getElementById("favFilterBtn");
 
       function buildChips() {
@@ -896,7 +898,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // on the left, date on the right. It is rendered directly
       // under the summary text that follows the title, above the
       // props rows. No tag, no time and no status badge here: the
-      // tag and time sit together at the very top of the sheet (see
+      // tag and time sit at the very top of the sheet (see
       // the close-row in openSheet), and the status lives in the
       // props row below it.
       function sheetMetaHTML(it) {
@@ -929,22 +931,28 @@ var BN = "০১২৩৪৫৬৭৮৯";
         var list = filtered();
         favBtn.setAttribute("aria-pressed", state.favOnly ? "true" : "false");
 
-        // Batch -61 (user's order, 2026-12-04): while a status
-        // filter is on (a specific status selected — the "all"
-        // state is the only unfiltered one), the home view
-        // carries the filter's name in ONE line above the
-        // gallery/board area (the নতুন লিস্ট / পরে দেখার লিস্ট /
-        // দেখা হয়ে গেছে names of the menu segment), and the
-        // card faces drop their own status chip — the line
-        // already says which list every visible card is in
-        // (the body class drives the CSS).
-        if (statusFilterLineEl) {
-          var STATUS_LIST_NAMES = { "নতুন": "নতুন লিস্ট", "পরে দেখব": "পরে দেখার লিস্ট", "দেখা শেষ": "দেখা হয়ে গেছে" };
-          var sfName = state.status !== "all" ? (STATUS_LIST_NAMES[state.status] || "") : "";
-          statusFilterLineEl.hidden = !sfName;
-          if (sfName) statusFilterLineEl.textContent = sfName;
-          document.body.classList.toggle("status-filter-on", !!sfName);
+        // Batch -62 (user's correction, 2026-12-04): while a
+        // status filter is on (a specific status selected — the
+        // "all" state is the only unfiltered one), the running
+        // list's name shows INSIDE the menu's sticky bar, just
+        // before the গ্যালারি/বোর্ড mode icons, in the form
+        // "নতুন লিস্ট দেখছি" and in that status's own colour
+        // (the st-* class). It is NOT a line on the home page
+        // (batch -61 put it above the gallery — the user moved
+        // it). The card faces keep their own status chip in
+        // EVERY state (batch -62 revision 2, user's order —
+        // the batch -61 hiding rule is gone); the body class
+        // below remains only as a state marker.
+        var STATUS_NOW_TEXT = { "নতুন": "নতুন লিস্ট দেখছি", "পরে দেখব": "পরে দেখার লিস্ট দেখছি", "দেখা শেষ": "দেখা হয়ে গেছে দেখছি" };
+        var sfOn = state.status !== "all" && !!STATUS_NOW_TEXT[state.status];
+        if (miStatusNowEl) {
+          miStatusNowEl.hidden = !sfOn;
+          if (sfOn) {
+            miStatusNowEl.textContent = STATUS_NOW_TEXT[state.status];
+            miStatusNowEl.className = "mi-status-now " + statusClass(state.status);
+          }
         }
+        document.body.classList.toggle("status-filter-on", sfOn);
 
         // Batch -54 (2026-12-02, ছবি-ঝলকানি ফিক্স): তৈরি HTML
         // আগের render-এর সঙ্গে হুবহু একই হলে DOM ছোঁবেই না।
@@ -971,25 +979,22 @@ var BN = "০১২৩৪৫৬৭৮৯";
 
         // Board columns are grouped by status. Column counts are
         // always the real counts — computed WITHOUT the status
-        // filter (category and ★ filters still apply). Cards are
-        // listed only in the column the status filter selects (or in
-        // every column when the filter is "সব"); the other columns
-        // show just their header with the real count.
+        // filter (category, source and ★ filters still apply).
+        // Batch -62 (user's QA find, 2026-12-04): the board
+        // ALWAYS lists every column's cards — the status filter
+        // narrows only the gallery. (Before, a selected status
+        // left the other two columns as bare headers.)
         var boardList = filtered(true);
         var cols = ["নতুন", "পরে দেখব", "দেখা শেষ"];
         var boardHTML = cols.map(function (st) {
           var inCol = boardList.filter(function (it) { return it.status === st; });
-          var showCards = state.status === "all" || state.status === st;
-          var cards = "";
-          if (showCards) {
-            cards = inCol.length ? inCol.map(function (it) {
+          var cards = inCol.length ? inCol.map(function (it) {
               return '<button type="button" class="mini" data-id="' + it.id + '">' +
                 '<span class="t">' + esc(it.title) + '</span>' +
                 '<span class="tagrow"><span class="tag"' + tagStyle(it.cat) + '>' + esc(it.cat) + '</span>' + cardTimeSpan(it) + '</span>' +
                 '<span class="d"><span>' + esc(srcName(it)) + '</span><span>' + esc(it.dateLabel) + '</span></span>' +
               '</button>';
             }).join("") : '<p class="empty-note">এই কলামে কিছু নেই</p>';
-          }
           return '<div class="col"><h4><span class="status ' + statusClass(st) + '">' + st + '</span> ' + bnNum(inCol.length) + 'টা</h4>' + cards + '</div>';
         }).join("");
         // Batch -54: গ্যালারির মতোই — বোর্ডের HTML অপরিবর্তিত
@@ -1328,6 +1333,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
           timeEl.textContent = "সংগৃহীত " + timeText;
           if (catStyle) { timeEl.style.setProperty("--tc", catStyle.tagFg); timeEl.style.setProperty("--tc-dark", catStyle.tagBg); }
           else { timeEl.style.removeProperty("--tc"); timeEl.style.removeProperty("--tc-dark"); }
+
           timeEl.hidden = false;
         } else {
           timeEl.textContent = "";
@@ -1371,6 +1377,18 @@ var BN = "০১২৩৪৫৬৭৮৯";
         refreshExampleSection();
         preloadBuiltExamples(it.id);
         setupPromptTools(it);
+        // Batch -62 (user's find, 2026-12-04): a freshly built
+        // sheet must start at its very top — the sheet's .inner
+        // is one shared scroller, so without this reset a new
+        // card opened at the scroll depth the PREVIOUS card was
+        // left at, with the thumbnail and title scrolled away.
+        // Full-build path only: the already-open refresh path
+        // above returns early and never lands here, and the
+        // লাইভ উদাহরণ entry path scrolls its example slot into
+        // the middle AFTER openSheet returns, so it is
+        // unaffected.
+        var sheetInner = overlay.querySelector(".sheet .inner");
+        if (sheetInner) sheetInner.scrollTop = 0;
         overlay.classList.add("open");
         lockScroll();
         document.getElementById("closeSheet").focus();
@@ -2102,6 +2120,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         ],
         "89": [
           { match: "Media Buying Blueprint", ts: Date.UTC(2026, 11, 2, 8, 6, 0), img: "assets/example-card89-mediabuying.webp", alt: "Media Buying Blueprint প্রম্পটের উদাহরণ — অ্যাডস ড্যাশবোর্ড আর বাজেটের নোটবুক" },
+
           { match: "৫টি ভিন্ন Ad Variation", ts: Date.UTC(2026, 11, 2, 8, 6, 0), img: "assets/example-card89-advariation.webp", alt: "৫টি ভিন্ন Ad Variation প্রম্পটের উদাহরণ — ডেস্কে সাজানো ৫টি আলাদা অ্যাড কনসেপ্ট" }
         ],
         "91": [
@@ -2321,6 +2340,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
             copyExampleLink(url, isVideo);
           });
         } else {
+
           copyExampleLink(url, isVideo);
         }
       }
@@ -2591,6 +2611,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         }
         // Batch -54 (2026-12-02, ছবি-ঝলকানি ফিক্স): এই স্লটে
         // হুবহু এই ছবিটাই যদি ইতিমধ্যে বসে থাকে, স্লট আবার
+
         // বানাবে না — নতুন <img> মানেই লোড হওয়া ছবি ফাঁকা
         // হয়ে যাওয়া আর লোড-কাউন্টডাউন নতুন করে শুরু।
         // ছবিটা এসে গিয়ে থাকলে onReady তখনই চলবে (বাটনের
@@ -2827,6 +2848,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         }
         if (!found) return false;
         if (reqTs && isFinite(reqTs) && reqTs > 0) {
+
           var provablyNew = true;
           for (var j = 0; j < list.length; j++) {
             if (heading.indexOf(list[j].match) === -1) continue;
@@ -3057,6 +3079,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // registration and pending entry together, with the
       // userState mirror rewritten so the ghost does not travel
       // to the next device. A record whose countdown is still
+
       // running is NEVER swept: it may be a fresh request made
       // on this very device whose document write is still in
       // flight. Silent — no toast.
@@ -3283,6 +3306,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         // moment, so the two places always show the same
         // remaining time.
         // Batch -55 (ব্যবহারকারী, 2026-12-02): কোনো উদাহরণ-
+
         // এন্ট্রির কাউন্টডাউন এই টিকে শেষ হলে (অনুরোধ →
         // চলমান) সেটা ধরে রাখা হয় — নিচে তালিকাটা আবার
         // সাজানো হবে, যাতে চলমান এন্ট্রি নিজে থেকে তার
@@ -3493,6 +3517,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // Swipe wrapper for one entry: the entry button slides
       // inside this clipped wrapper and reveals the Delete
       // button parked at its right edge.
+
       function updSwipeWrap(btn) {
         var wrap = document.createElement("div");
         wrap.className = "upd-swipe";
@@ -3740,6 +3765,7 @@ function updateLiveCount() {
         if (!it || !it.boxHTML) return "";
         for (var i = 0; i < 40; i++) {
           var meta = stepMetaForKey(cardId + ":p" + i);
+
           if (!meta) break;
           if (meta.match && meta.match.indexOf(match) !== -1) return cardId + ":p" + i;
         }
@@ -3985,6 +4011,7 @@ function updateLiveCount() {
           slot.hidden = true;
           slot.innerHTML = "";
         } else {
+
           if (!exampleRequests[key]) {
             // The request moment is stored with the request —
             // the countdown in the card and the countdown in
@@ -4205,6 +4232,7 @@ function updateLiveCount() {
               pb.type = "button";
               pb.className = "tool-btn prompt-main";
               pb.setAttribute("aria-label", "প্রম্পট দেখুন বা লুকান");
+
               pb.setAttribute("aria-pressed", "false");
               pb.innerHTML = EYE_OFF_SVG + "<span>প্রম্পট দেখুন</span>";
               pel.hidden = true;
@@ -4422,6 +4450,7 @@ function updateLiveCount() {
             }
           };
           if (boxBuilt) {
+
             eb2.classList.remove("requested");
             eb2.classList.add("has-example");
             var sb2 = eb2.querySelector("span");
@@ -4474,8 +4503,9 @@ function updateLiveCount() {
       // chosen filters applied — and ARMS the reset: the next
       // time the menu opens, the same spot shows the word
       // "রিসেট" instead. Pressing রিসেট restores the default
-      // filter state (the goHome defaults: সব category, নতুন
-      // status, ★ off, সব source, gallery view), disarms, and
+      // filter state (the goHome defaults: সব category, status
+      // "all" — no list selected, batch -62 — ★ off, সব source,
+      // gallery view), disarms, and
       // the spot returns to empty; the menu itself stays open.
       // সোর্স interactions never touch this button (unchanged).
       var miOkResetArmed = false;
@@ -4505,7 +4535,7 @@ function updateLiveCount() {
         miOkBtn.addEventListener("click", function () {
           if (miOkMode === "reset") {
             state.cat = "সব";
-            state.status = "নতুন";
+            state.status = "all";
             state.favOnly = false;
             state.src = "সব";
             state.view = "gallery";
@@ -4671,6 +4701,7 @@ function updateLiveCount() {
           }
           var queued = function () {
             srcReqQueueAdd(url);
+
             miSrcAddInput.value = "";
             miSrcAddForm.hidden = true;
             if (miSrcAddNote) {
@@ -4902,6 +4933,7 @@ function updateLiveCount() {
           sheetReturn = { scrollTop: miScroll ? miScroll.scrollTop : 0 };
           closeMaster();
           openSheet(id);
+
           // If the card did not actually open, drop the marker
           // so the next gallery-opened card is unaffected.
           if (!overlay.classList.contains("open")) sheetReturn = null;
@@ -5051,14 +5083,21 @@ function updateLiveCount() {
         sheetScrollY = null;
         closeSheet();
         closeMaster();
+        // Batch -62 revision 3 (user's item 4): Home must be
+        // reachable from ANY state — the profile popup too.
+        // closeProfile is a module-level function declared
+        // further down this file (hoisted; clicks happen after
+        // the whole module has run), so this is safe.
+        if (typeof closeProfile === "function") closeProfile();
         // Full Home: every filter back to its default — the same
         // state changes + UI sync as the menu's রিসেট handler.
-        // Category chips are rebuilt on সব, the status picker's
-        // aria-pressed is re-synced to নতুন, ★ প্রিয় goes off
-        // (render() re-syncs the ★ button), the view toggle is
-        // back on Gallery, and the list re-renders unfiltered.
+        // Category chips are rebuilt on সব, the status segment
+        // is re-synced to NO list selected (status "all", batch
+        // -62), ★ প্রিয় goes off (render() re-syncs the ★
+        // button), the view toggle is back on Gallery, and the
+        // list re-renders unfiltered.
         state.cat = "সব";
-        state.status = "নতুন";
+        state.status = "all";
         state.favOnly = false;
         state.src = "সব";
         state.view = "gallery";
@@ -5079,6 +5118,18 @@ function updateLiveCount() {
       homeHeading.addEventListener("keydown", function (e) {
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); goHome(); }
       });
+      // Batch -62 revision 3: the profile popup's backdrop
+      // handler lives at module level, outside this closure,
+      // so it cannot call clickOnHeadingArea / goHome directly.
+      // It asks this hook first — the same rule the detail and
+      // menu overlays' backdrop handlers apply above: a
+      // backdrop tap on the (dimmed) heading's spot = Home.
+      // (Same window-hook pattern as __fetchCardExampleState.)
+      window.__aiLibHeadingTap = function (e) {
+        if (!clickOnHeadingArea(e)) return false;
+        goHome();
+        return true;
+      };
 
       buildChips();
       render();
@@ -5121,6 +5172,7 @@ function syncItemsFromState() {
   if (window.__applyDeletedCards) {
     var delIds = [];
     ITEMS.forEach(function (it) {
+
       var s = userState[String(it.id)] || {};
       if (s.deletedCard) delIds.push(it.id);
     });
@@ -5385,7 +5437,13 @@ function closeProfile() {
 document.getElementById("closeProfile").addEventListener("click", closeProfile);
 document.getElementById("profileCancel").addEventListener("click", closeProfile);
 profileOverlay.addEventListener("click", function (e) {
-  if (e.target === profileOverlay) closeProfile();
+  if (e.target !== profileOverlay) return;
+  // Batch -62 revision 3: a backdrop tap on the (dimmed)
+  // heading's spot = Home, not just close — the same rule as
+  // the detail and menu overlays (goHome closes this popup
+  // too, via its closeProfile call).
+  if (window.__aiLibHeadingTap && window.__aiLibHeadingTap(e)) return;
+  closeProfile();
 });
 document.addEventListener("keydown", function (e) {
   // Capture phase: প্রোফাইল খোলা থাকলে Escape শুধু প্রোফাইলই
@@ -5395,6 +5453,7 @@ document.addEventListener("keydown", function (e) {
     closeProfile();
   }
 }, true);
+
 document.getElementById("profilePhotoBtn").addEventListener("click", function () { profileFileEl.click(); });
 profileFileEl.addEventListener("change", function () {
   var file = profileFileEl.files && profileFileEl.files[0];
@@ -5627,6 +5686,7 @@ function initFirebase() {
             // উদাহরণ counts agree.
             // Batch -56: the ghost sweep only runs for the
             // UNSCOPED snapshot (the live pending listener),
+
             // whose pending set is complete. A card-scoped read
             // sees only that card's documents -- sweeping from
             // it would mistake every other card's live record
