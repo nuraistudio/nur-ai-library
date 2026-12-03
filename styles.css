@@ -545,6 +545,7 @@ summary strip on top, one card per profile (name, its
       .status {
         display: inline-block;
         font-size: 13px; font-weight: 500;
+
         border-radius: 999px;
         padding: 1px 9px;
         white-space: nowrap;
@@ -765,6 +766,7 @@ summary strip on top, one card per profile (name, its
            narrow screens width:100% still governs, so phones are
            unaffected. Grid cards are untouched. */
         width: 100%; max-width: 640px;
+
         overflow: hidden;
         margin: auto 0;
       }
@@ -1142,6 +1144,7 @@ summary strip on top, one card per profile (name, its
          non-preview cards' separate buttons. */
       .example-slot { margin-top: 8px; }
       .example-slot img, .example-slot video { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border); display: block; }
+
       .example-cap { font-size: 13.5px; font-weight: 600; color: var(--muted); margin: 0 0 6px; }
       .example-note {
         background: var(--lesson-bg);
@@ -1408,6 +1411,7 @@ summary strip on top, one card per profile (name, its
    controls' standard (never-pill) corners. Ported from the
    artifact's current build — same rules, same values.
    ================================================================ */
+
 /* ---------- Updates tab entries (Muse page format) ---------- */
 .upd-list { display: flex; flex-direction: column; gap: 10px; }
 .mi-sheet .upd-item {
@@ -1581,6 +1585,7 @@ summary strip on top, one card per profile (name, its
 :root[data-theme="dark"] .tool-btn.has-example[aria-pressed="true"]:hover { background: #eef4f2; border-color: var(--border-strong); color: #083d35; }
 :root[data-theme="light"] .tool-btn.has-example { background: #1d5c33; border-color: #1d5c33; color: #ffffff; }
 :root[data-theme="light"] .tool-btn.has-example:hover { background: #17492a; border-color: #17492a; color: #ffffff; }
+
 :root[data-theme="light"] .tool-btn.has-example[aria-pressed="true"] { background: #ffffff; border-color: var(--border-strong); color: #083d35; }
 :root[data-theme="light"] .tool-btn.has-example[aria-pressed="true"]:hover { background: #eef4f2; border-color: var(--border-strong); color: #083d35; }
 
@@ -1835,6 +1840,7 @@ button, button * { font-family: var(--font-button); }
 :root[data-theme="dark"] .chip[data-cat="কোডিং"] { --cb: #1e293b; --cf: #cbd5e1; --cbd: rgba(203,213,225,.35); }
 :root[data-theme="light"] .chip[data-cat="সব"] { --cb: linear-gradient(180deg, #ffffff, #f1f1ef); --cf: #37352f; --cbd: #d9d9d6; }
 :root[data-theme="light"] .chip[data-cat="টুল"] { --cb: #dbeafe; --cf: #1e4f9c; --cbd: rgba(30,79,156,.35); }
+
 :root[data-theme="light"] .chip[data-cat="প্রম্পট"] { --cb: #fdebec; --cf: #8f2d33; --cbd: rgba(143,45,51,.32); }
 :root[data-theme="light"] .chip[data-cat="ফ্রি রিসোর্স"] { --cb: #d9ecdd; --cf: #1d5c33; --cbd: rgba(29,92,51,.32); }
 :root[data-theme="light"] .chip[data-cat="কনটেন্ট"] { --cb: #d7f0ee; --cf: #14665f; --cbd: rgba(20,102,95,.32); }
@@ -2001,17 +2007,27 @@ button, button * { font-family: var(--font-button); }
 
 /* ---------- Status picker: ONE shell, selected segment deep ---------- */
 /* Batch -60 (user's order, 2026-12-03): the detail sheet is a
-   flex column — the thumbnail stays fixed on top, .inner is
-   the only scroller, and the status bar is a true in-flow last
-   row of the sheet itself, pinned to the popup's own bottom
-   (it used to be position:fixed to the viewport, floating at
-   the screen's bottom edge away from the popup). The bar holds
-   ONE line: the status picker, the ★ প্রিয় button, and the
-   মূল পোস্ট link last at the right end. Its only shadow is
-   the smooth top-edge one (--sb-sh); no divider line. */
+   flex column — .inner is the only scroller, and the status
+   bar is a true in-flow last row of the sheet itself, pinned
+   to the popup's own bottom (it used to be position:fixed to
+   the viewport, floating at the screen's bottom edge away
+   from the popup). The bar holds ONE line: the status picker,
+   the ★ প্রিয় button, and the মূল পোস্ট link last at the
+   right end. Its only shadow is the smooth top-edge one
+   (--sb-sh); no divider line.
+   Batch -62 revision 1 (user's order, 2026-12-04): the
+   thumbnail is NO longer a fixed sibling above .inner — it
+   now sits INSIDE .inner as its first child and scrolls up
+   and away together with the writing, exactly like the Muse
+   Space popup. The negative margins below break it out of
+   .inner's padding so it still spans the sheet's full width,
+   flush with the top and side edges (its 16:9 look comes
+   from .thumb img / .thumb-wrap, unchanged), and the
+   close-row keeps the same gap under it as before. */
 #overlay .sheet { display: flex; flex-direction: column; max-height: calc(100vh - 56px); max-height: calc(100dvh - 56px); }
-#overlay .sheet .thumb { flex: none; }
 #overlay .sheet .inner { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+#overlay .sheet .inner .thumb { margin: -20px -22px 0; }
+#overlay .sheet .inner .thumb + .close-row { margin-top: 14px; }
 .status-bar {
   flex: none;
   width: 100%;
@@ -2063,6 +2079,8 @@ button, button * { font-family: var(--font-button); }
 }
 @media (max-width: 720px) {
   .sheet .inner { padding: 18px; }
+  #overlay .sheet .inner .thumb { margin: -18px -18px 0; }
+  #overlay .sheet .inner .thumb + .close-row { margin-top: 12px; }
   .status-bar { gap: 8px; padding-left: 12px; padding-right: 12px; }
   .sheet-bar-fav, .sheet-bar-post { padding: 0 10px; font-size: 14px; }
 }
@@ -2854,6 +2872,7 @@ button, button * { font-family: var(--font-button); }
 /* Dark theme: inactive home chips keep the menu chips' look —
    light surface, no border (the old #masterOverlay-scoped rule
    no longer reaches them now that they live on the home page). */
+
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .chips-home .chip:not([aria-pressed="true"]) { border-color: transparent; }
 }
@@ -3155,14 +3174,25 @@ button, button * { font-family: var(--font-button); }
 }
 .mi-ai-switch[aria-checked="true"] { background: #30a46c; }
 .mi-ai-switch[aria-checked="true"] .mi-ai-knob { left: 21px; }
-/* The active status filter's one-line name above the home
-   gallery/board area, and the card faces' status chips hidden
-   while that filter is on (the line already names the list). */
-.status-filter-line {
-  font-family: var(--font-button);
-  font-size: 15px;
+/* Batch -62: the active status filter's running-list label
+   ("নতুন লিস্ট দেখছি" / "পরে দেখার লিস্ট দেখছি" / "দেখা হয়ে
+   গেছে দেখছি") sits INSIDE the menu's sticky bar, immediately
+   before the গ্যালারি/বোর্ড mode icons, coloured by the
+   status's own st-* class (app.js sets the class). It is NOT
+   a line on the home page — batch -61 put it above the
+   gallery and the user moved it here.
+   Batch -62 revision 2 (user's order, 2026-12-04): the card
+   faces' status chips are ALWAYS visible on home — the
+   batch -61 rule that hid them while a status filter was on
+   (body.status-filter-on .card .status) is REMOVED. The
+   body class is still toggled by render() as a state marker
+   but no longer hides anything. */
+.mi-status-now {
+  font-family: var(--font-small);
+  font-size: 13.5px;
   font-weight: 600;
-  margin: 12px 2px 0;
+  padding: 5px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
 }
-.status-filter-line[hidden] { display: none; }
-body.status-filter-on .card .status { display: none; }
+.mi-status-now[hidden] { display: none; }
