@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=20261204-61" />
+    <link rel="stylesheet" href="styles.css?v=20261204-62" />
     <script>
       // Theme before first paint: any remembered choice (ai-lib-theme)
       // is cleared — the device's system setting always decides by
@@ -33,8 +33,6 @@
       </div>
       </div>
 
-      <p class="status-filter-line" id="statusFilterLine" hidden></p>
-
       <section id="galleryView" class="grid" aria-label="গ্যালারি ভিউ"></section>
 
       <section id="boardView" class="board" hidden aria-label="বোর্ড ভিউ"></section>
@@ -47,8 +45,8 @@
     <!-- Detail sheet -->
     <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
       <div class="sheet">
-        <div class="thumb" id="sheetThumb"></div>
         <div class="inner">
+          <div class="thumb" id="sheetThumb"></div>
           <div class="close-row">
             <span class="top-tags"><span class="tag" id="sheetCatTag"></span><span class="card-time" id="sheetTime" hidden></span></span>
             <span class="close-side"><button type="button" class="close-btn" id="closeSheet" aria-label="বন্ধ করুন">✕</button></span>
@@ -182,6 +180,7 @@
             <div class="mi-bar-row">
               <button type="button" class="mi-pill" id="miSrcBtn" aria-expanded="false" aria-controls="miSrcPop"><span>সোর্স</span><span class="mi-pill-arrow" aria-hidden="true">▲</span></button>
               <button type="button" class="mi-pill" id="favFilterBtn" aria-pressed="false" aria-label="শুধু পছন্দের কার্ডগুলো দেখুন" title="পছন্দ"><span class="st" aria-hidden="true">★</span><span>প্রিয়</span></button>
+              <span class="mi-status-now" id="miStatusNow" hidden></span>
               <span class="mi-view-icons">
                 <button type="button" class="mi-icobtn" id="viewGallery" aria-pressed="true" aria-label="গ্যালারি ভিউ" title="গ্যালারি"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg></button>
                 <button type="button" class="mi-icobtn" id="viewBoard" aria-pressed="false" aria-label="বোর্ড ভিউ" title="বোর্ড"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="5" height="18" rx="1.5"/><rect x="10" y="3" width="5" height="12" rx="1.5"/><rect x="17" y="3" width="5" height="15" rx="1.5"/></svg></button>
@@ -268,6 +267,6 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite" hidden>প্রম্পট কপি হয়েছে</div>
 
-    <script type="module" src="app.js?v=20261204-61"></script>
+    <script type="module" src="app.js?v=20261204-62"></script>
   </body>
 </html>
