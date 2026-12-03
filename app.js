@@ -2352,7 +2352,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         lbSuppressTimer = setTimeout(function () {
           lbSuppressClick = false;
           lbSuppressTimer = null;
-                }, 400);
+        }, 400);
       }
       // Gestures belong to the image and the backdrop only —
       // never to the × / ⋮ / menu buttons, whose taps must
