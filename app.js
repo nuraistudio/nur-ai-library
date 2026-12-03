@@ -499,7 +499,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
       }
       function srcName(it) { return SOURCES[it.src].name; }
-      // Footer date text for a card: "সময় · তারিখ" when the collected
+      // Footer date text for a card: "সময় · তারিখ" when the collected
       // data carries a post time for this entry (it.timeLabel, or
       // it.time as a fallback), otherwise just the date. A time is
       // never invented — entries without one keep the date alone.
@@ -520,8 +520,25 @@ var BN = "০১২৩৪৫৬৭৮৯";
         var c = CATS[cat];
         return c ? ' style="--tc:' + c.tagFg + ';--tc-dark:' + c.tagBg + '"' : "";
       }
+      // Status colour for one card's TIME text (Batch -59, user's
+      // order, 2026-12-03): the collected time on the card face now
+      // follows the card's STATUS colour — the same text colours
+      // the .st-new / .st-later / .st-used pills wear (light theme
+      // first, dark theme second, fed through the same --tc /
+      // --tc-dark variables as timeStyle) — and renders in the
+      // regular font weight (see the batch -59 .card-time rule).
+      // The detail sheet's time keeps the tag-colour rule above.
+      function statusTimeStyle(status) {
+        var m = {
+          "নতুন": ["#1e4f9c", "#a9ccf5"],
+          "পরে দেখব": ["#7a5410", "#f2d98c"],
+          "দেখা শেষ": ["#1d5c33", "#9fd8b4"]
+        };
+        var p = m[status] || m["নতুন"];
+        return ' style="--tc:' + p[0] + ';--tc-dark:' + p[1] + '"';
+      }
       // ---------- State ----------
-      var state = { cat: "সব", status: "নতুন", view: "gallery", favOnly: false };
+      var state = { cat: "সব", status: "নতুন", view: "gallery", favOnly: false, src: "সব" };
       var favs = {};
 
       // ---------- User changes saved in the browser (survive reload) ----------
@@ -807,6 +824,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         var list = ITEMS.filter(function (it) {
           if (deletedCards[it.id]) return false;
           if (state.cat !== "সব" && it.cat !== state.cat) return false;
+          if (state.src !== "সব" && it.src !== state.src) return false;
           if (!skipStatus && state.status !== "all" && it.status !== state.status) return false;
           if (state.favOnly && !favs[it.id]) return false;
           return true;
@@ -820,14 +838,15 @@ var BN = "০১২৩৪৫৬৭৮৯";
         return list;
       }
 
-      // The card's time as a .card-time span (tag-matched colour via
-      // timeStyle), or an empty string when the card has no known
+      // The card's time as a .card-time span (STATUS colour via
+      // statusTimeStyle — Batch -59; it was the tag colour before),
+      // or an empty string when the card has no known
       // time — a time is never invented. The time is always preceded
       // by the word "সংগৃহীত" (the user collected the post at that
       // time), in the same span so it carries the same colour.
       function cardTimeSpan(it) {
         var t = it.timeLabel || it.time || "";
-        return t ? '<span class="card-time"' + timeStyle(it.cat) + '>সংগৃহীত ' + esc(t) + '</span>' : '';
+        return t ? '<span class="card-time"' + statusTimeStyle(it.status) + '>সংগৃহীত ' + esc(t) + '</span>' : '';
       }
 
       // The card face's whole meta block: the tag/status row plus the
@@ -1538,8 +1557,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         // Fall-through guard: when a pair completes mid-gesture (a
         // single tap, then a double-tap whose FIRST tap already
         // completes the pair), the gesture's remaining click would
-        // land on the gallery card that was underneath the sheet and
-        // instantly open another card. After any double-tap close,
+        // land on the gallery card that was underneath the sheet and    // instantly open another card. After any double-tap close,
         // the first click within 450 ms is swallowed at document
         // capture phase; normal tapping afterwards is unaffected.
         var shieldUntil = 0;
@@ -2332,8 +2350,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         if (lbSuppressTimer) clearTimeout(lbSuppressTimer);
         lbSuppressTimer = setTimeout(function () {
           lbSuppressClick = false;
-          lbSuppressTimer = null;
-        }, 400);
+          lbSuppressTimer = null;        }, 400);
       }
       // Gestures belong to the image and the backdrop only —
       // never to the × / ⋮ / menu buttons, whose taps must
@@ -4344,12 +4361,33 @@ function updateLiveCount() {
 
       // ---------- Controls ----------
       // অবস্থা ফিল্টার: ONE segmented .status-picker in the menu's
-      // Filter tab — the same control as the detail sheet's picker
+      // sticky bottom box (batch -57) — the same control as the detail sheet's picker
       // (Muse page parity, 2026-12-01): three equal segments
       // (নতুন / পরে দেখব / দেখা শেষ) in a single shell; only the
       // selected segment fills, in its own deep colour; the other
       // two stay plain. নতুন is the default; "সব" is reached
       // through the রিসেট button (which restores the default নতুন).
+      // ---------- Batch -59 (user's approved sample, 2026-12-03):
+      // the menu's sticky bottom bar is redesigned. The ✓ (OK)
+      // button at the bar's right end starts HIDDEN; it appears
+      // only when the reader actually changes something with the
+      // প্রিয় pill, the গ্যালারি/বোর্ড icons or the অবস্থা segments
+      // — the handlers below call menuOkShow(). Using সোর্স (the
+      // pill or a row of its list) never shows it. ✓ closes the
+      // menu and returns to the top of home; the filters have
+      // already applied live via render(), so nothing is reset.
+      var miOkBtn = document.getElementById("miOkBtn");
+      var miSrcBtn = document.getElementById("miSrcBtn");
+      var miSrcPop = document.getElementById("miSrcPop");
+      function menuOkShow() { if (miOkBtn) miOkBtn.hidden = false; }
+      if (miOkBtn) {
+        miOkBtn.addEventListener("click", function () {
+          miOkBtn.hidden = true;
+          closeMaster();
+          var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+        });
+      }
       var statusSegBtns = Array.prototype.slice.call(document.querySelectorAll(".filter-status button"));
       function syncStatusSeg() {
         statusSegBtns.forEach(function (b) {
@@ -4360,12 +4398,14 @@ function updateLiveCount() {
         b.addEventListener("click", function () {
           state.status = b.getAttribute("data-fstatus");
           syncStatusSeg();
+          menuOkShow();
           render();
         });
       });
       syncStatusSeg();
       favBtn.addEventListener("click", function () {
         state.favOnly = !state.favOnly;
+        menuOkShow();
         render();
       });
       var viewBtns = { gallery: document.getElementById("viewGallery"), board: document.getElementById("viewBoard") };
@@ -4373,6 +4413,7 @@ function updateLiveCount() {
         viewBtns[v].addEventListener("click", function () {
           state.view = v;
           Object.keys(viewBtns).forEach(function (k) { viewBtns[k].setAttribute("aria-pressed", k === v ? "true" : "false"); });
+          menuOkShow();
           render();
         });
       });
@@ -4388,6 +4429,64 @@ function updateLiveCount() {
           srcBody.hidden = open;
         });
       }
+      // Batch -59: the sticky bar's সোর্স pill opens the source
+      // list directly ABOVE the bar, inside the sticky block. The
+      // list is the menu's source filter: rows are সব সোর্স plus
+      // one per profile in SOURCES, each with its live card count;
+      // the chosen row is bold with a green ✓ at its right end.
+      // Picking a row sets state.src (the same source-filter state
+      // the whole library renders by) and re-renders at once —
+      // and, by the user's rule, never brings up the ✓ OK button.
+      // The menu body's collapsible সোর্স section above stays the
+      // informational profile list it has always been.
+      var miSrcList = document.getElementById("miSrcList");
+      function buildSrcList() {
+        if (!miSrcList) return;
+        var counts = {};
+        var total = 0;
+        ITEMS.forEach(function (it) {
+          if (deletedCards[it.id]) return;
+          total++;
+          counts[it.src] = (counts[it.src] || 0) + 1;
+        });
+        var rows = [{ key: "সব", name: "সব সোর্স", n: total }];
+        Object.keys(SOURCES).forEach(function (k) {
+          rows.push({ key: k, name: SOURCES[k].name, n: counts[k] || 0 });
+        });
+        miSrcList.innerHTML = rows.map(function (r) {
+          var sel = state.src === r.key;
+          return '<button type="button" class="mi-src-row' + (sel ? " sel" : "") + '" data-src="' + esc(r.key) + '" aria-pressed="' + (sel ? "true" : "false") + '">' +
+            '<span class="mi-src-name">' + esc(r.name) + '</span>' +
+            '<span class="mi-src-n">' + bnNum(r.n) + 'টি</span>' +
+            (sel ? '<span class="mi-src-tick" aria-hidden="true">✓</span>' : '') +
+          '</button>';
+        }).join("");
+        Array.prototype.forEach.call(miSrcList.querySelectorAll(".mi-src-row"), function (row) {
+          row.addEventListener("click", function () {
+            state.src = row.getAttribute("data-src");
+            buildSrcList();
+            render();
+          });
+        });
+      }
+      if (miSrcBtn && miSrcPop) {
+        miSrcBtn.addEventListener("click", function () {
+          var open = miSrcPop.hidden;
+          miSrcPop.hidden = !open;
+          miSrcBtn.setAttribute("aria-expanded", open ? "true" : "false");
+          miSrcBtn.classList.toggle("on", open);
+          if (open) buildSrcList();
+        });
+      }
+      buildSrcList();
+      // Batch -57 (user's order, 2026-12-03): the collapsible
+      // ফিল্টার section is REMOVED from the menu. The categories
+      // now live in the home page's chip row (#chips in the
+      // heading row — buildChips above is unchanged), and the
+      // view toggle / ★ প্রিয় / status picker now sit in the
+      // menu's sticky bottom box (.mi-sticky-bar). All controls
+      // keep their own ids and wiring — goHome's reset reaches
+      // them by id, exactly as before.
       // ---------- Theme: automatic from the system setting, with a
       // session-only manual override from the toggle in front of the
       // menu icon. On load the system preference (prefers-color-scheme)
@@ -4460,6 +4559,12 @@ function updateLiveCount() {
       var miScroll = masterOverlay.querySelector(".mi-sheet .inner");
       function openMaster() {
         masterOverlay.classList.add("open");
+        // Batch -59: every fresh menu open starts from the
+        // approved sample's rest state — the ✓ OK button hidden
+        // and the bar's source list closed.
+        if (miOkBtn) miOkBtn.hidden = true;
+        if (miSrcPop) miSrcPop.hidden = true;
+        if (miSrcBtn) { miSrcBtn.setAttribute("aria-expanded", "false"); miSrcBtn.classList.remove("on"); }
         lockScroll();
         document.getElementById("closeMaster").focus();
       }
@@ -4698,10 +4803,12 @@ function updateLiveCount() {
         state.cat = "সব";
         state.status = "নতুন";
         state.favOnly = false;
+        state.src = "সব";
         state.view = "gallery";
         Object.keys(viewBtns).forEach(function (k) { viewBtns[k].setAttribute("aria-pressed", k === "gallery" ? "true" : "false"); });
         syncStatusSeg();
         buildChips();
+        buildSrcList();
         render();
         topbar.classList.remove("bar-hidden");
         var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -5087,7 +5194,6 @@ function initFirebase() {
         // No account chooser (user's decision, 2026-12-02): sign-in
         // uses the browser/phone's default Google account
         // automatically, with no selection step — simpler. The
-        // signed-in email still shows in the menu afterwards. The
         // same provider object feeds both popup and redirect.
         authMod.signInWithPopup(auth, provider)
           .catch(function (e) {
@@ -5200,7 +5306,7 @@ function initFirebase() {
           // here (batch -38). Fully defensive — until the
           // exampleRequests rule is published this read simply
           // fails and nothing changes.
-          // Batch -56 (2026-12-03): the live listener below now
+          // Batch -56 (2026-12-02): the live listener below now
           // hears ONLY pending documents, so the done map can no
           // longer be rebuilt from every snapshot. Done documents
           // arrive through the per-card filtered read
@@ -5319,3 +5425,8 @@ function initFirebase() {
   });
 }
 initFirebase();
+
+
+
+
+
