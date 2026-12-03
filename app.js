@@ -3527,7 +3527,7 @@ function updateLiveCount() {
   Array.prototype.forEach.call(document.querySelectorAll("#masterOverlay .upd-item"), function (b) {
     if (b.classList.contains("upd-done")) { done++; return; }
     var c = b.querySelector(".upd-count");
-if (c && c.classList.contains("count-done")) run++; else req++;
+    if (c && c.classList.contains("count-done")) run++; else req++;
   });
   var html = '<span class="lc-req">' + bnNum(req) + 'টি</span> · ' +
     '<span class="lc-run">' + bnNum(run) + 'টি</span> · ' +
@@ -4234,7 +4234,7 @@ if (c && c.classList.contains("count-done")) run++; else req++;
           // different from its other steps: the last row alone
           // carried .prompt-divided — full-bleed side margins,
           // extra bottom padding and the line under its
-// buttons. With the line gone the row is built
+          // buttons. With the line gone the row is built
           // exactly like every other step's.)
           var firstDivided = sp.querySelector(".step-sec.prompt-divided");
           if (firstDivided) firstDivided.classList.remove("prompt-divided");
@@ -4456,7 +4456,7 @@ if (c && c.classList.contains("count-done")) run++; else req++;
           state.view = v;
           Object.keys(viewBtns).forEach(function (k) { viewBtns[k].setAttribute("aria-pressed", k === v ? "true" : "false"); });
           menuOkShow();
-render();
+          render();
         });
       });
       // সোর্স section is collapsible (user's update, 2026-12-01):
