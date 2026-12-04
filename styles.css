@@ -3179,34 +3179,106 @@ button, button * { font-family: var(--font-button); }
    (body.status-filter-on .card .status) is REMOVED. The
    body class is still toggled by render() as a state marker
    but no longer hides anything. */
-/* Batch -63 (user's correction, 2026-12-04): the "…দেখছি" label
-   no longer sits in the menu bar — it lives on the HOME header
-   line, in the "AI লাইব্রেরি" title's own row, immediately
-   before the theme (mode) icon, as SMALL plain text: no pill
-   background (the st-* class now contributes only its text
-   colour), no padding. It yields space (shrinks with an
-   ellipsis) so the theme and avatar buttons never get pushed
-   off the line. */
-.mi-status-now {
+/* Batch -64 (user's voice-call decision, 2026-12-04): the
+   batch -63 label slot on the HOME header line — immediately
+   before the theme (mode) icon — is now a small DROPDOWN.
+   The button always shows the current list selection (সব /
+   নতুন লিস্ট / পরে দেখার লিস্ট / দেখা হয়ে গেছে / প্রিয়) in
+   small plain text with a ▾ chevron — no pill background, no
+   big box — and tapping it opens a small popover panel (in
+   the .example-menu popover style) listing the five choices,
+   the current one ticked. The wrapper yields space (shrinks
+   with an ellipsis on the label) so the theme and avatar
+   buttons never get pushed off the line. The panel anchors
+   to the wrapper's right edge, so it cannot overflow the
+   screen's right edge. */
+.status-dd {
+  position: relative;
+  min-width: 0;
+}
+.status-dd-btn {
   font-family: var(--font-small);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 500;
-  padding: 0;
-  border-radius: 0;
+  color: var(--text);
+  padding: 4px 2px;
+  margin: 0;
+  border: 0;
+  border-radius: 6px;
   background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+.status-dd-label {
   white-space: nowrap;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-:root[data-theme="light"] .mi-status-now,
-:root[data-theme="dark"] .mi-status-now { background: transparent; }
-.mi-status-now[hidden] { display: none; }
-.page-head .mi-status-now { order: 2; flex: 0 1 auto; }
+/* The st-* classes carry a pill background in their generic
+   rules; on this button only the TEXT colour is wanted, so
+   the background is forced transparent and the text colour
+   is set per theme with higher specificity. */
+:root[data-theme="light"] .status-dd-btn.st-new,
+:root[data-theme="light"] .status-dd-btn.st-later,
+:root[data-theme="light"] .status-dd-btn.st-used,
+:root[data-theme="dark"] .status-dd-btn.st-new,
+:root[data-theme="dark"] .status-dd-btn.st-later,
+:root[data-theme="dark"] .status-dd-btn.st-used { background: transparent; }
+:root[data-theme="light"] .status-dd-btn.st-new { color: #1e4f9c; }
+:root[data-theme="light"] .status-dd-btn.st-later { color: #7a5410; }
+:root[data-theme="light"] .status-dd-btn.st-used { color: #1d5c33; }
+:root[data-theme="dark"] .status-dd-btn.st-new { color: #a9ccf5; }
+:root[data-theme="dark"] .status-dd-btn.st-later { color: #f2d98c; }
+:root[data-theme="dark"] .status-dd-btn.st-used { color: #9fd8b4; }
+.status-dd-chev { font-size: 10px; line-height: 1; flex: 0 0 auto; opacity: .75; }
+.status-dd-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 80;
+  min-width: 168px;
+  max-width: calc(100vw - 24px);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.status-dd-panel[hidden] { display: none; }
+.status-dd-item {
+  background: none;
+  border: 0;
+  padding: 9px 10px;
+  margin: 0;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--font-small);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text);
+  border-radius: 6px;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.status-dd-item:hover { background: var(--bg-hover); }
+.status-dd-item-name { flex: 1 1 auto; }
+.status-dd-tick { flex: 0 0 auto; font-size: 12px; visibility: hidden; }
+.status-dd-item[aria-selected="true"] .status-dd-tick { visibility: visible; }
+.page-head .status-dd { order: 2; flex: 0 1 auto; }
 .page-head .theme-toggle { order: 3; }
 .page-head .menu-avatar-btn { order: 4; }
 @media (max-width: 720px) {
-  .page-head .mi-status-now { order: 1; margin-left: auto; }
+  .page-head .status-dd { order: 1; margin-left: auto; }
   .page-head .theme-toggle { order: 2; margin-left: 0; }
   .page-head .menu-avatar-btn { order: 3; margin-left: 0; }
   .page-head .chips-home { order: 4; }
