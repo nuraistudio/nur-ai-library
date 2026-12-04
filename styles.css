@@ -2869,17 +2869,6 @@ button, button * { font-family: var(--font-button); }
   :root:not([data-theme="light"]) .chips-home .chip:not([aria-pressed="true"]) { border-color: transparent; }
 }
 :root[data-theme="dark"] .chips-home .chip:not([aria-pressed="true"]) { border-color: transparent; }
-/* The menu's sticky bottom box: the same .mi-box section look
-   as সোর্স / লাইভ উদাহরণ, pinned to the bottom of the menu's
-   scroll area (.inner is the scroller) — the rest of the menu
-   scrolls, this box stays at the bottom. */
-#masterOverlay .mi-sticky-bar {
-  position: sticky;
-  bottom: 0;
-  z-index: 2;
-  flex: 0 0 auto;
-}
-#masterOverlay .mi-sticky-bar .filter-status { margin-top: 10px; padding-top: 0; }
 /* ---------- Batch -58 (2026-12-03): TRUE pinned menu bottom bar +
    one-line card title/summary ----------
    The batch -57 sticky attempt could not work: .mi-sticky-bar sat
@@ -2893,12 +2882,6 @@ button, button * { font-family: var(--font-button); }
    seen to scroll underneath it.
    Cards: title and summary are now ONE line each (ellipsis) —
    the full text stays in the detail sheet, unclamped. */
-#masterOverlay .mi-sheet .mi-sticky-bar {
-  position: static;
-  flex: 0 0 auto;
-  margin: 0 12px 12px;
-  box-shadow: 0 -8px 28px rgba(0, 0, 0, .16);
-}
 .card h3 {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -2934,26 +2917,7 @@ button, button * { font-family: var(--font-button); }
    colour (--ca, the CATS accents). (7) The card face's
    সংগৃহীত time takes the status colour (app.js
    statusTimeStyle) in the regular font weight. ---------- */
-#masterOverlay .mi-sheet .mi-sticky-bar {
-  margin: 0;
-  border: 0;
-  border-radius: 0;
-  background: var(--mi-box-bg);
-  padding: 0 16px 14px;
-  box-shadow: 0 -14px 30px rgba(0, 0, 0, .18);
-  z-index: 3;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) #masterOverlay .mi-sheet .mi-sticky-bar { box-shadow: 0 -14px 30px rgba(0, 0, 0, .45); }
-}
-:root[data-theme="dark"] #masterOverlay .mi-sheet .mi-sticky-bar { box-shadow: 0 -14px 30px rgba(0, 0, 0, .45); }
 #masterOverlay .mi-sheet .inner { padding-bottom: 12px; }
-#masterOverlay .mi-sheet .inner > .mi-box:last-child {
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
-}
-#masterOverlay .mi-sticky-bar .filter-status { margin-top: 12px; }
-.mi-src-pop { padding-top: 12px; }
 .mi-src-lab {
   font-family: var(--font-small);
   font-size: 13px;
@@ -3006,59 +2970,6 @@ button, button * { font-family: var(--font-button); }
   font-family: var(--font-button); font-size: 14.5px; cursor: pointer;
 }
 .mi-src-add-note { font-family: var(--font-small); font-size: 13.5px; color: var(--check); margin: 0; }
-.mi-bar-row { display: flex; align-items: center; gap: 10px; padding-top: 12px; }
-.mi-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 42px;
-  padding: 9px 15px;
-  background: var(--bg-hover);
-  border: 0;
-  border-radius: 12px;
-  font-family: var(--font-button);
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--text);
-  cursor: pointer;
-  -webkit-appearance: none;
-  appearance: none;
-}
-.mi-pill-arrow { font-size: 10px; display: inline-block; transform: rotate(180deg); transition: transform .15s ease; }
-.mi-pill.on .mi-pill-arrow { transform: none; }
-#favFilterBtn[aria-pressed="true"] { background: var(--fav-on-bg); border-color: var(--star); color: var(--star); }
-.mi-view-icons { display: inline-flex; align-items: center; gap: 4px; margin-left: 2px; }
-.mi-icobtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: none;
-  border: 0;
-  padding: 7px;
-  color: var(--faint);
-  cursor: pointer;
-  -webkit-appearance: none;
-  appearance: none;
-}
-.mi-icobtn[aria-pressed="true"] { color: var(--text); }
-.mi-ok {
-  margin-left: auto;
-  flex: 0 0 auto;
-  width: 42px;
-  height: 42px;
-  border: 0;
-  border-radius: 50%;
-  background: #30a46c;
-  color: #ffffff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgba(48, 164, 108, .35);
-  -webkit-appearance: none;
-  appearance: none;
-}
-.mi-ok[hidden] { display: none; }
 /* (5) Mobile header — buttons stay on the title's line */
 @media (max-width: 720px) {
   .page-head h1 { order: 0; flex: 0 1 auto; min-width: 0; }
@@ -3122,20 +3033,6 @@ button, button * { font-family: var(--font-button); }
 
 /* ---------- Batch -61 continued (user's orders, 2026-12-04)
    ---------- */
-/* The সোর্স pill turns WHITE while its source panel is open
-   (the .on class the pill already gets) — white surface, dark
-   text, in both themes. */
-#miSrcBtn.on { background: #ffffff; color: #191919; }
-/* The bar's ✓ spot in its রিসেট form: the same green button
-   widened into a pill so the word fits. */
-.mi-ok.mi-ok-text {
-  width: auto;
-  border-radius: 999px;
-  padding: 0 16px;
-  font-family: var(--font-button);
-  font-size: 14.5px;
-  font-weight: 600;
-}
 /* The লাইভ উদাহরণ AI switch beside the section heading:
    a plain pill toggle; the knob slides and the track turns
    green while the sync is on (aria-checked="true"). */
@@ -3283,3 +3180,87 @@ button, button * { font-family: var(--font-button); }
   .page-head .menu-avatar-btn { order: 3; margin-left: 0; }
   .page-head .chips-home { order: 4; }
 }
+
+/* ---------- Batch -65 (user's voice-call decisions,
+   2026-12-04) ----------
+   (A) The menu's sticky bottom bar is REMOVED — its rules
+   above are gone with the markup. সোর্স is a one-line
+   dropdown section in the menu body directly above লাইভ
+   উদাহরণ; its profile-card content keeps the .mi-src-*
+   styles it already had.
+   (B) The header status dropdown's প্রিয় selection wears
+   its own GOLD (--star, the ★ gold) on the button and on
+   the panel item — never white/plain.
+   (C) Public view (Part B): a small সাইন ইন button in the
+   home header while signed out, and the menu's আমার লিস্ট
+   section for a public viewer's own marks. */
+#miLiveSec[hidden], #miSrcSec[hidden], #miMyListSec[hidden], .head-signin[hidden] { display: none; }
+.status-dd-btn.st-fav { color: var(--star); }
+.status-dd-item[data-dd-fav="1"] { color: var(--star); }
+.status-dd-item[data-dd-fav="1"] .status-dd-tick { color: var(--star); }
+.head-signin {
+  font-family: var(--font-button);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--bg-hover);
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 16px;
+  margin: 0;
+  cursor: pointer;
+  flex: 0 0 auto;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.page-head .head-signin { order: 3; }
+.page-head .theme-toggle { order: 4; }
+.page-head .menu-avatar-btn { order: 5; }
+@media (max-width: 720px) {
+  .page-head .head-signin { order: 2; margin-left: 0; }
+  .page-head .theme-toggle { order: 3; }
+  .page-head .menu-avatar-btn { order: 4; }
+  .page-head .chips-home { order: 5; }
+}
+/* সোর্স: one full-width row; the arrow turns when open. */
+.mi-src-dd {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  background: none;
+  border: 0;
+  padding: 2px 2px;
+  margin: 0;
+  font-family: var(--font-button);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.mi-src-dd-arrow { margin-left: auto; font-size: 11px; color: var(--muted); transition: transform .15s ease; }
+.mi-src-dd.on .mi-src-dd-arrow { transform: rotate(180deg); }
+.mi-src-sec .mi-src-pop { padding-top: 12px; }
+.mi-src-pop[hidden] { display: none; }
+/* আমার লিস্ট entries: title line + the viewer's marks line. */
+.mi-mylist-item {
+  display: block;
+  width: 100%;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  padding: 10px 2px;
+  margin: 0;
+  text-align: left;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.mi-mylist-item:last-child { border-bottom: 0; }
+.mi-mylist-item .t { display: block; font-family: var(--font-small); font-size: 14.5px; font-weight: 600; color: var(--text); line-height: 1.4; }
+.mi-mylist-item .s { display: block; font-family: var(--font-small); font-size: 13px; color: var(--muted); margin-top: 2px; }
+.mi-mylist-empty { font-family: var(--font-small); font-size: 13.5px; color: var(--muted); margin: 0; }
