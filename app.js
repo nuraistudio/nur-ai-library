@@ -113,6 +113,31 @@ function persistState(cardId, patch) {
     });
 }
 
+// ---------- Public-viewer state (Batch -65, Part B) ----------
+// A signed-in public viewer's own marks (আমার লিস্ট) save to
+// the Firestore `viewerState` collection: ONE document per
+// viewer, doc id = the viewer's email, fields = the per-card
+// map { [cardId]: { status, favourite } } plus updatedAt —
+// mirroring the per-card userState shape, but in the viewer's
+// own collection. The owner's userState is never read or
+// written here. Signed out (or Firebase not ready), this is a
+// no-op and the marks live only in the device's local store.
+function persistViewerState() {
+  if (!fb || !fb.user || fb.isOwner || !fb.fns || !fb.fns.setDoc) return;
+  var marks = {};
+  try { marks = JSON.parse(window.localStorage.getItem("ai-lib-viewer-marks-v1") || "{}") || {}; } catch (e) { marks = {}; }
+  var docData = {};
+  Object.keys(marks).forEach(function (k) {
+    var m = marks[k] || {};
+    docData[k] = { status: m.status || "", favourite: !!m.favourite };
+  });
+  var f = fb.fns;
+  docData.updatedAt = f.serverTimestamp();
+  f.setDoc(f.doc(fb.db, "viewerState", fb.user.email), docData)
+    .catch(function (e) { console.warn("viewerState সেভ হয়নি:", e); });
+}
+window.__persistViewerState = persistViewerState;
+
 var CAT_ORDER = ["টুল", "প্রম্পট", "ফ্রি রিসোর্স", "ব্যবসা", "কনটেন্ট", "AI খবর", "ভিডিও", "ডিজাইন", "কোডিং"];
       var CATS = {
         "টুল":          { tagBg: "#dbeafe", tagFg: "#1e4f9c", cover: "#dbe7f7", accent: "#2f6fd0", icon: "tool" },
@@ -393,7 +418,6 @@ function mulberry32(a) {
         ["atlantic.bz", "https://atlantic.bz"],
         ["flystream.net", "https://flystream.net"],
         ["v6.olamovies.mov", "https://v6.olamovies.mov"],
-
         ["a.111477.xyz", "https://a.111477.xyz"],
         ["scloudx.pro", "https://scloudx.pro"],
         ["modlist.in", "https://modlist.in"],
@@ -551,7 +575,10 @@ var BN = "০১২৩৪৫৬৭৮৯";
         return ' style="--tc:' + p[0] + ';--tc-dark:' + p[1] + '"';
       }
       // ---------- State ----------
-      var state = { cat: "সব", status: "all", view: "gallery", favOnly: false, src: "সব" };
+      // Batch -65 (user's voice-call decision, 2026-12-04): the
+      // DEFAULT list is নতুন লিস্ট — first load and every reset
+      // (goHome) land on status "নতুন", never on সব.
+      var state = { cat: "সব", status: "নতুন", view: "gallery", favOnly: false, src: "সব" };
       var favs = {};
 
       // ---------- User changes saved in the browser (survive reload) ----------
@@ -568,17 +595,117 @@ var BN = "০১২৩৪৫৬৭৮৯";
       });
       function setStatus(it, s) {
         if (STATUSES.indexOf(s) === -1) return;
-        if (!guardEdit()) return;
+        if (canEdit()) {
+          it.status = s;
+          persistState(it.id, { status: s });
+          return;
+        }
+        // Batch -65 (Part B): a public viewer (signed in or not)
+        // marks the card for THEMSELVES — the mark lives in the
+        // viewer's own store (Firestore viewerState when signed
+        // in, this device's local store when not); the owner's
+        // userState is never touched by a viewer.
         it.status = s;
-        persistState(it.id, { status: s });
+        setViewerMark(it.id, { status: s });
       }
+
+      // ---------- Public-viewer marks (Batch -65, Part B) ------
+      // viewerMarks: { [cardId]: { status, favourite } } — the
+      // per-card map a public viewer keeps for themselves. It
+      // persists on this device (localStorage) and, while the
+      // viewer is signed in, mirrors to the Firestore
+      // `viewerState` collection under a doc whose id is the
+      // viewer's email (see persistViewerState + the auth
+      // handler). The owner's flow never reads or writes it:
+      // applyViewerMarks() is a no-op for the owner.
+      var VIEWER_MARKS_KEY = "ai-lib-viewer-marks-v1";
+      var viewerMarks = loadStore(VIEWER_MARKS_KEY);
+      function setViewerMark(id, patch) {
+        var k = String(id);
+        var merged = {};
+        var cur = viewerMarks[k] || {};
+        for (var a in cur) merged[a] = cur[a];
+        for (var b in patch) merged[b] = patch[b];
+        viewerMarks[k] = merged;
+        saveStore(VIEWER_MARKS_KEY, viewerMarks);
+        if (window.__persistViewerState) window.__persistViewerState();
+        renderMyList();
+      }
+      function applyViewerMarks() {
+        if (canEdit()) return;
+        ITEMS.forEach(function (it) {
+          var m = viewerMarks[String(it.id)];
+          it.status = (m && STATUSES.indexOf(m.status) !== -1) ? m.status : (it.defaultStatus || "নতুন");
+          if (m && m.favourite) favs[it.id] = true; else delete favs[it.id];
+        });
+      }
+      window.__applyViewerMarks = applyViewerMarks;
+      // A viewerState snapshot from Firestore replaces the local
+      // map (the cloud is the viewer's cross-device truth). A
+      // missing doc (null) keeps the local marks and pushes them
+      // up instead — marks made while signed out are not lost.
+      window.__setViewerMarksFromCloud = function (data) {
+        if (!data || typeof data !== "object") {
+          if (window.__persistViewerState) window.__persistViewerState();
+          applyViewerMarks();
+          renderMyList();
+          return;
+        }
+        var marks = {};
+        Object.keys(data).forEach(function (k) {
+          if (k === "updatedAt") return;
+          var v = data[k];
+          if (v && typeof v === "object") marks[k] = { status: v.status || "", favourite: !!v.favourite };
+        });
+        viewerMarks = marks;
+        saveStore(VIEWER_MARKS_KEY, viewerMarks);
+        applyViewerMarks();
+        renderMyList();
+      };
+      // The menu's আমার লিস্ট section (public viewers only):
+      // every card the viewer has marked — ★ or a status —
+      // newest post first, like the gallery. Tapping an entry
+      // closes the menu and opens the card.
+      var myListEl = document.getElementById("miMyList");
+      function renderMyList() {
+        if (!myListEl) return;
+        if (canEdit()) { myListEl.innerHTML = ""; return; }
+        var mine = ITEMS.filter(function (it) {
+          if (deletedCards[it.id]) return false;
+          var m = viewerMarks[String(it.id)];
+          return !!((m && (m.status || m.favourite)) || favs[it.id]);
+        });
+        mine.sort(function (a, b) {
+          if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+          return b.id - a.id;
+        });
+        if (!mine.length) {
+          myListEl.innerHTML = '<p class="mi-mylist-empty">এখনো কোনো কার্ডে নিজের চিহ্ন দেননি — কার্ড খুলে নতুন / পরে দেখব / দেখা শেষ বা ★ বেছে নিন।</p>';
+          return;
+        }
+        myListEl.innerHTML = mine.map(function (it) {
+          var bits = [];
+          if (favs[it.id]) bits.push("★ প্রিয়");
+          bits.push(it.status);
+          return '<button type="button" class="mi-mylist-item" data-id="' + it.id + '"><span class="t">' + esc(it.title) + '</span><span class="s">' + esc(bits.join(" · ")) + '</span></button>';
+        }).join("");
+        Array.prototype.forEach.call(myListEl.querySelectorAll(".mi-mylist-item"), function (b) {
+          b.addEventListener("click", function () {
+            closeMaster();
+            openSheet(+b.getAttribute("data-id"));
+          });
+        });
+      }
+      window.__renderMyList = renderMyList;
 
       // Favourites (★): the owner's picks live in Firestore userState
       // (favourite) and are synced into the favs map after sign-in;
       // toggling a star writes through persistState.
       function setFav(id, on) {
         if (on) { favs[id] = true; } else { delete favs[id]; }
-        persistState(id, { favourite: !!on });
+        if (canEdit()) { persistState(id, { favourite: !!on }); return; }
+        // Batch -65: a public viewer's ★ is their own mark.
+        setViewerMark(id, { favourite: !!on });
       }
       function favTotal() {
         return ITEMS.filter(function (it) { return favs[it.id] && !deletedCards[it.id]; }).length;
@@ -622,7 +749,6 @@ var BN = "০১২৩৪৫৬৭৮৯";
       }
       function purgeCardTraces(id) {
         var before = updEntries.length;
-
         updEntries = updEntries.filter(function (e) {
           return e.cardId !== id && String(e.key || "").split(":")[0] !== String(id);
         });
@@ -814,10 +940,78 @@ var BN = "০১২৩৪৫৬৭৮৯";
 
       var chipsEl = document.getElementById("chips");
       var galleryEl = document.getElementById("galleryView");
-      var boardEl = document.getElementById("boardView");
       var emptyEl = document.getElementById("emptyState");
-      var miStatusNowEl = document.getElementById("miStatusNow");
-      var favBtn = document.getElementById("favFilterBtn");
+      var statusDdEl = document.getElementById("statusDd");
+      var statusDdBtn = document.getElementById("statusDdBtn");
+      var statusDdLabel = document.getElementById("statusDdLabel");
+      var statusDdPanel = document.getElementById("statusDdPanel");
+      var statusDdItems = statusDdPanel ? Array.prototype.slice.call(statusDdPanel.querySelectorAll(".status-dd-item")) : [];
+      // Batch -64 (user's voice-call decision, 2026-12-04): the
+      // header slot before the theme icon is a list DROPDOWN,
+      // not the batch -63 display-only label. The button always
+      // shows the current selection; the five choices write the
+      // SAME state the menu uses (state.status / state.favOnly):
+      //   সব              → status "all",    favOnly false
+      //   নতুন লিস্ট       → status "নতুন",   favOnly false
+      //   পরে দেখার লিস্ট  → status "পরে দেখব", favOnly false
+      //   দেখা হয়ে গেছে   → status "দেখা শেষ", favOnly false
+      //   প্রিয়           → status "all",    favOnly true
+      // syncStatusDd() runs inside render(), so the button text
+      // and the panel's tick follow the filter state no matter
+      // which route changed it — this dropdown, the detail
+      // sheet's picker / ★, or goHome. (Batch -65: the menu's
+      // own segments / প্রিয় pill / ✓-রিসেট were removed with
+      // the sticky bar.)
+      var STATUS_DD_TEXT = { "নতুন": "নতুন লিস্ট", "পরে দেখব": "পরে দেখার লিস্ট", "দেখা শেষ": "দেখা হয়ে গেছে" };
+      function statusDdSelection() {
+        if (state.favOnly) return { status: "all", fav: true };
+        return { status: state.status, fav: false };
+      }
+      function syncStatusDd() {
+        if (!statusDdBtn || !statusDdLabel) return;
+        var sel = statusDdSelection();
+        statusDdLabel.textContent = sel.fav ? "প্রিয়" : (STATUS_DD_TEXT[sel.status] || "সব");
+        // Batch -65: প্রিয় selected wears its own GOLD colour
+        // (the --star gold of the ★) on the button — not white.
+        statusDdBtn.className = "status-dd-btn" + (sel.fav ? " st-fav" : (sel.status !== "all" ? " " + statusClass(sel.status) : ""));
+        statusDdItems.forEach(function (b) {
+          var on = b.getAttribute("data-dd-status") === sel.status && (b.getAttribute("data-dd-fav") === "1") === sel.fav;
+          b.setAttribute("aria-selected", on ? "true" : "false");
+        });
+      }
+      function closeStatusDd() {
+        if (!statusDdPanel || statusDdPanel.hidden) return;
+        statusDdPanel.hidden = true;
+        if (statusDdBtn) statusDdBtn.setAttribute("aria-expanded", "false");
+      }
+      function toggleStatusDd() {
+        if (!statusDdPanel) return;
+        var open = statusDdPanel.hidden;
+        statusDdPanel.hidden = !open;
+        if (statusDdBtn) statusDdBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+      if (statusDdBtn) statusDdBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        toggleStatusDd();
+      });
+      statusDdItems.forEach(function (b) {
+        b.addEventListener("click", function () {
+          state.status = b.getAttribute("data-dd-status");
+          state.favOnly = b.getAttribute("data-dd-fav") === "1";
+          syncStatusSeg();
+          closeStatusDd();
+          render();
+        });
+      });
+      document.addEventListener("click", function (e) {
+        if (statusDdEl && e.target && e.target.closest && !e.target.closest("#statusDd")) closeStatusDd();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeStatusDd();
+      });
+      // (Batch -65: the menu's ★ প্রিয় pill was removed with
+      // the sticky bar; প্রিয় filtering lives in the header
+      // dropdown now.)
 
       function buildChips() {
         var counts = {};
@@ -926,32 +1120,24 @@ var BN = "০১২৩৪৫৬৭৮৯";
       }
 
       function render() {
-        // Only gallery and board remain; any stale saved "table" view falls back to gallery.
-        if (state.view !== "gallery" && state.view !== "board") state.view = "gallery";
+        // Batch -65: gallery is the ONLY view — the গ্যালারি/বোর্ড
+        // toggle was removed with the menu's sticky bar.
+        state.view = "gallery";
         var list = filtered();
-        favBtn.setAttribute("aria-pressed", state.favOnly ? "true" : "false");
 
-        // Batch -62 (user's correction, 2026-12-04): while a
-        // status filter is on (a specific status selected — the
-        // "all" state is the only unfiltered one), the running
-        // list's name shows INSIDE the menu's sticky bar, just
-        // before the গ্যালারি/বোর্ড mode icons, in the form
-        // "নতুন লিস্ট দেখছি" and in that status's own colour
-        // (the st-* class). It is NOT a line on the home page
-        // (batch -61 put it above the gallery — the user moved
-        // it). The card faces keep their own status chip in
-        // EVERY state (batch -62 revision 2, user's order —
-        // the batch -61 hiding rule is gone); the body class
-        // below remains only as a state marker.
-        var STATUS_NOW_TEXT = { "নতুন": "নতুন লিস্ট দেখছি", "পরে দেখব": "পরে দেখার লিস্ট দেখছি", "দেখা শেষ": "দেখা হয়ে গেছে" };
-        var sfOn = state.status !== "all" && !!STATUS_NOW_TEXT[state.status];
-        if (miStatusNowEl) {
-          miStatusNowEl.hidden = !sfOn;
-          if (sfOn) {
-            miStatusNowEl.textContent = STATUS_NOW_TEXT[state.status];
-            miStatusNowEl.className = "mi-status-now " + statusClass(state.status);
-          }
-        }
+        // Batch -64 (user's voice-call decision, 2026-12-04):
+        // the header slot before the theme icon is a list
+        // DROPDOWN (সব / নতুন লিস্ট / পরে দেখার লিস্ট / দেখা
+        // হয়ে গেছে / প্রিয়). syncStatusDd() runs on every
+        // render, so the dropdown's button text and tick always
+        // follow state.status / state.favOnly, whichever route
+        // changed them. Batch -65: the DEFAULT selection is
+        // নতুন লিস্ট (state boots on "নতুন" and goHome returns
+        // there). The card faces keep their own status chip in
+        // EVERY state (batch -62 revision 2, user's order);
+        // the body class below remains only as a state marker.
+        var sfOn = state.status !== "all";
+        syncStatusDd();
         document.body.classList.toggle("status-filter-on", sfOn);
 
         // Batch -54 (2026-12-02, ছবি-ঝলকানি ফিক্স): তৈরি HTML
@@ -977,42 +1163,8 @@ var BN = "০১২৩৪৫৬৭৮৯";
         }
         applyAllFrames(galleryEl);
 
-        // Board columns are grouped by status. Column counts are
-        // always the real counts — computed WITHOUT the status
-        // filter (category, source and ★ filters still apply).
-        // Batch -62 (user's QA find, 2026-12-04): the board
-        // ALWAYS lists every column's cards — the status filter
-        // narrows only the gallery. (Before, a selected status
-        // left the other two columns as bare headers.)
-        var boardList = filtered(true);
-        var cols = ["নতুন", "পরে দেখব", "দেখা শেষ"];
-        var boardHTML = cols.map(function (st) {
-          var inCol = boardList.filter(function (it) { return it.status === st; });
-          var cards = inCol.length ? inCol.map(function (it) {
-              return '<button type="button" class="mini" data-id="' + it.id + '">' +
-                '<span class="t">' + esc(it.title) + '</span>' +
-                '<span class="tagrow"><span class="tag"' + tagStyle(it.cat) + '>' + esc(it.cat) + '</span>' + cardTimeSpan(it) + '</span>' +
-                '<span class="d"><span>' + esc(srcName(it)) + '</span><span>' + esc(it.dateLabel) + '</span></span>' +
-              '</button>';
-            }).join("") : '<p class="empty-note">এই কলামে কিছু নেই</p>';
-          return '<div class="col"><h4><span class="status ' + statusClass(st) + '">' + st + '</span> ' + bnNum(inCol.length) + 'টা</h4>' + cards + '</div>';
-        }).join("");
-        // Batch -54: গ্যালারির মতোই — বোর্ডের HTML অপরিবর্তিত
-        // থাকলে DOM আবার বানাবে না (উপরে দেখো)।
-        if (boardHTML !== render._bHTML) {
-          render._bHTML = boardHTML;
-          boardEl.innerHTML = boardHTML;
-          Array.prototype.forEach.call(boardEl.querySelectorAll(".mini"), function (b) {
-            b.addEventListener("click", function () { openSheet(+b.getAttribute("data-id")); });
-          });
-        }
-
-        galleryEl.hidden = state.view !== "gallery";
-        boardEl.hidden = state.view !== "board";
-        // The empty note reflects the view on screen: the board can
-        // still hold cards when the gallery's status filter matches
-        // none, so it must not claim "nothing matched" then.
-        emptyEl.hidden = (state.view === "board" ? boardList.length : list.length) !== 0;
+        galleryEl.hidden = false;
+        emptyEl.hidden = list.length !== 0;
       }
 
       // ---------- Scroll lock ----------
@@ -1297,7 +1449,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         // Save the page's scroll position at the very moment the
         // card opens (user's rule, 2026-11-30): closing the card
         // returns to exactly this spot. (For a card opened from the
-        // menu's উদাহরণ tab the menu return path in closeSheet
+        // menu's আপডেট tab the menu return path in closeSheet
         // takes precedence.)
         sheetScrollY = window.scrollY || window.pageYOffset || 0;
         currentItem = it;
@@ -1840,7 +1992,9 @@ var BN = "০১২৩৪৫৬৭৮৯";
           document.getElementById("exampleEditor").hidden = true;
           return;
         }
-        document.getElementById("editExampleBtn").hidden = false;
+        // Batch -65: "নিজের উদাহরণ যোগ করুন" is the owner's
+        // editor — public viewers never see it.
+        document.getElementById("editExampleBtn").hidden = !canEdit();
         if (it.example) {
           ew.hidden = false;
           document.getElementById("sheetExample").textContent = it.example;
@@ -2026,9 +2180,9 @@ var BN = "০১২৩৪৫৬৭৮৯";
         27: ["video"],
         32: ["content", "content"],
         33: ["none"],
-        34: ["none", "content"],
+        34: ["none", "none"],
         35: ["none", "none", "none", "none", "none", "none", "none", "none"],
-        38: ["none", "none", "none", "none", "none", "none", "none"],
+        38: ["none", "none", "none", "none", "none", "none", "none", "none"],
         39: ["image", "image", "image", "image", "image", "image", "image", "none"],
         42: ["none"],
         43: ["content", "content"],
@@ -2349,7 +2503,6 @@ var BN = "০১২৩৪৫৬৭৮৯";
             copyExampleLink(url, isVideo);
           });
         } else {
-
           copyExampleLink(url, isVideo);
         }
       }
@@ -2620,7 +2773,6 @@ var BN = "০১২৩৪৫৬৭৮৯";
         }
         // Batch -54 (2026-12-02, ছবি-ঝলকানি ফিক্স): এই স্লটে
         // হুবহু এই ছবিটাই যদি ইতিমধ্যে বসে থাকে, স্লট আবার
-
         // বানাবে না — নতুন <img> মানেই লোড হওয়া ছবি ফাঁকা
         // হয়ে যাওয়া আর লোড-কাউন্টডাউন নতুন করে শুরু।
         // ছবিটা এসে গিয়ে থাকলে onReady তখনই চলবে (বাটনের
@@ -2857,7 +3009,6 @@ var BN = "০১২৩৪৫৬৭৮৯";
         }
         if (!found) return false;
         if (reqTs && isFinite(reqTs) && reqTs > 0) {
-
           var provablyNew = true;
           for (var j = 0; j < list.length; j++) {
             if (heading.indexOf(list[j].match) === -1) continue;
@@ -3088,7 +3239,6 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // registration and pending entry together, with the
       // userState mirror rewritten so the ghost does not travel
       // to the next device. A record whose countdown is still
-
       // running is NEVER swept: it may be a fresh request made
       // on this very device whose document write is still in
       // flight. Silent — no toast.
@@ -3116,9 +3266,8 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // 2026-12-02): a completed dynamic entry used to exist
       // only on devices that had held the request while it was
       // pending. A device that signed in after Mini had already
-      // marked the document "done" never held the key, so it
-      // never gained the entry — and the green counts differed
-      // per device. The snapshot's done map is a shared source:
+      // marked the document "done" never held the entry — and
+      // the green counts differed per device. The snapshot's done map is a shared source:
       // for every done key with no entry here, whose step has a
       // built example (builtForKey skips undone/deleted steps,
       // so a swipe-deleted example is NOT resurrected) and no
@@ -3315,7 +3464,6 @@ var BN = "০১২৩৪৫৬৭৮৯";
         // moment, so the two places always show the same
         // remaining time.
         // Batch -55 (ব্যবহারকারী, 2026-12-02): কোনো উদাহরণ-
-
         // এন্ট্রির কাউন্টডাউন এই টিকে শেষ হলে (অনুরোধ →
         // চলমান) সেটা ধরে রাখা হয় — নিচে তালিকাটা আবার
         // সাজানো হবে, যাতে চলমান এন্ট্রি নিজে থেকে তার
@@ -3526,7 +3674,6 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // Swipe wrapper for one entry: the entry button slides
       // inside this clipped wrapper and reveals the Delete
       // button parked at its right edge.
-
       function updSwipeWrap(btn) {
         var wrap = document.createElement("div");
         wrap.className = "upd-swipe";
@@ -3774,7 +3921,6 @@ function updateLiveCount() {
         if (!it || !it.boxHTML) return "";
         for (var i = 0; i < 40; i++) {
           var meta = stepMetaForKey(cardId + ":p" + i);
-
           if (!meta) break;
           if (meta.match && meta.match.indexOf(match) !== -1) return cardId + ":p" + i;
         }
@@ -3841,6 +3987,10 @@ function updateLiveCount() {
       // disagree; the store operations in the else-branch only
       // cover a built example that has no entry at all.
       function deleteBuiltExample(key, meta, slot, btn) {
+        // Batch -65: built examples are the owner's to delete —
+        // a public viewer's lightbox carries no delete callback
+        // at all; this guard is the second lock.
+        if (!canEdit()) return;
         var cardId = meta && meta.cardId != null ? +meta.cardId : +String(key).split(":")[0];
         var heading = (meta && meta.match) || "";
         var blist0 = BUILT_STEP_EXAMPLES[cardId];
@@ -3993,6 +4143,13 @@ function updateLiveCount() {
         // undone mark STAYS in place — it retires only when
         // Mini places a NEW image for the step (builtIsUndone:
         // the newer ts supersedes the recorded one).
+        // Batch -65 (Part B): a public viewer can never create
+        // or cancel an example request — with no built example
+        // a press does nothing for them. (Their request buttons
+        // are not rendered at all; this is the second lock, and
+        // it also keeps them out of every exampleRequests read
+        // and write.)
+        if (!built && !canEdit()) return;
         if (built) {
           var bs = btn.querySelector("span");
           if (exampleShown[key]) {
@@ -4007,7 +4164,7 @@ function updateLiveCount() {
               if (!exampleShown[key]) return;
               btn.setAttribute("aria-pressed", "true");
               if (bs) bs.textContent = "উদাহরণ বন্ধ করুন";
-            }, function () { deleteBuiltExample(key, meta, slot, btn); });
+            }, canEdit() ? function () { deleteBuiltExample(key, meta, slot, btn); } : null);
           }
           saveStore("library-example-shown-v1", exampleShown);
         } else if (exampleRequests[key] && canToggle) {
@@ -4020,7 +4177,6 @@ function updateLiveCount() {
           slot.hidden = true;
           slot.innerHTML = "";
         } else {
-
           if (!exampleRequests[key]) {
             // The request moment is stored with the request —
             // the countdown in the card and the countdown in
@@ -4212,9 +4368,13 @@ function updateLiveCount() {
             // PROMPT_TYPES above); a "none" prompt gets no
             // button at all — eb stays null and every use below
             // is guarded.
+            // Batch -65 (Part B): for a public viewer the button
+            // exists ONLY when this step already has a built
+            // example — they get "উদাহরণ দেখুন"; with nothing
+            // built there is NO request button for them at all.
             var ptype = pel.getAttribute("data-ptype") || (PROMPT_TYPES[it.id] && PROMPT_TYPES[it.id][i]) || "content";
             var eb = null;
-            if (ptype === "image" || ptype === "video" || ptype === "content") {
+            if ((ptype === "image" || ptype === "video" || ptype === "content") && (built || canEdit())) {
               eb = makeToolBtn(exampleIconFor(built, headingText, ptext, ptype), "উদাহরণ", "এই ধাপের উদাহরণ");
             }
             // Updates-tab identity for this step (card, title,
@@ -4241,7 +4401,6 @@ function updateLiveCount() {
               pb.type = "button";
               pb.className = "tool-btn prompt-main";
               pb.setAttribute("aria-label", "প্রম্পট দেখুন বা লুকান");
-
               pb.setAttribute("aria-pressed", "false");
               pb.innerHTML = EYE_OFF_SVG + "<span>প্রম্পট দেখুন</span>";
               pel.hidden = true;
@@ -4293,7 +4452,7 @@ function updateLiveCount() {
                   if (!exampleShown[key]) return;
                   eb.setAttribute("aria-pressed", "true");
                   if (ebs) ebs.textContent = "উদাহরণ বন্ধ করুন";
-                }, function () { deleteBuiltExample(key, ebMeta, slot, eb); });
+                }, canEdit() ? function () { deleteBuiltExample(key, ebMeta, slot, eb); } : null);
               }
             } else if (eb && exampleRequests[key]) {
               markRequested(eb);
@@ -4459,7 +4618,6 @@ function updateLiveCount() {
             }
           };
           if (boxBuilt) {
-
             eb2.classList.remove("requested");
             eb2.classList.add("has-example");
             var sb2 = eb2.querySelector("span");
@@ -4473,6 +4631,11 @@ function updateLiveCount() {
             var s2 = eb2.querySelector("span");
             if (s2) s2.textContent = "উদাহরণ";
           }
+          // Batch -65 (Part B): on the plain box too, a public
+          // viewer gets NO request button — the button shows
+          // only when a built (text) example exists.
+          if (!canEdit() && !boxBuilt) { eb2.hidden = true; eb2.onclick = null; }
+          else eb2.hidden = false;
         }
       }
 
@@ -4486,113 +4649,31 @@ function updateLiveCount() {
       // its code are gone.
 
       // ---------- Controls ----------
-      // অবস্থা ফিল্টার: ONE segmented .status-picker in the menu's
-      // sticky bottom box (batch -57) — the same control as the detail sheet's picker
-      // (Muse page parity, 2026-12-01): three equal segments
-      // (নতুন / পরে দেখব / দেখা শেষ) in a single shell; only the
-      // selected segment fills, in its own deep colour; the other
-      // two stay plain. নতুন is the default; "সব" is reached
-      // through the রিসেট button (which restores the default নতুন).
-      // ---------- Batch -59 (user's approved sample, 2026-12-03):
-      // the menu's sticky bottom bar is redesigned. The ✓ (OK)
-      // button at the bar's right end starts HIDDEN; it appears
-      // only when the reader actually changes something with the
-      // প্রিয় pill, the গ্যালারি/বোর্ড icons or the অবস্থা segments
-      // — the handlers below call menuOkShow(). Using সোর্স (the
-      // pill or a row of its list) never shows it. ✓ closes the
-      // menu and returns to the top of home; the filters have
-      // already applied live via render(), so nothing is reset.
-      var miOkBtn = document.getElementById("miOkBtn");
+      // Batch -65 (user's voice-call decisions, 2026-12-04): the
+      // menu's sticky bottom bar is REMOVED entirely — সোর্স
+      // pill, ★ প্রিয় pill, গ্যালারি/বোর্ড icons, the ✓/রিসেট
+      // button and the menu's অবস্থা segments all went with it.
+      // Status selection now lives in the header dropdown
+      // (batch -64) and the detail sheet's picker; ★ প্রিয়
+      // filtering lives in the dropdown's প্রিয়; reset is the
+      // logo/title (goHome). সোর্স is its own one-line dropdown
+      // section in the menu body, directly above লাইভ উদাহরণ
+      // (markup in index.html) — its content and logic below
+      // are the same the bar's popover carried.
       var miSrcBtn = document.getElementById("miSrcBtn");
       var miSrcPop = document.getElementById("miSrcPop");
-      // Batch -61 (user's order, 2026-12-04): ✓ / রিসেট logic.
-      // Default: the spot is EMPTY (button hidden). Changing
-      // প্রিয় / view / অবস্থা shows the ✓ (menuOkShow below);
-      // pressing ✓ closes the menu and goes home with the
-      // chosen filters applied — and ARMS the reset: the next
-      // time the menu opens, the same spot shows the word
-      // "রিসেট" instead. Pressing রিসেট restores the default
-      // filter state (the goHome defaults: সব category, status
-      // "all" — no list selected, batch -62 — ★ off, সব source,
-      // gallery view), disarms, and
-      // the spot returns to empty; the menu itself stays open.
-      // সোর্স interactions never touch this button (unchanged).
-      var miOkResetArmed = false;
-      var miOkMode = "ok";
-      var miOkCheckHTML = miOkBtn ? miOkBtn.innerHTML : "";
-      function miOkSetMode(mode) {
-        if (!miOkBtn) return;
-        miOkMode = mode;
-        if (mode === "reset") {
-          miOkBtn.textContent = "রিসেট";
-          miOkBtn.classList.add("mi-ok-text");
-          miOkBtn.setAttribute("aria-label", "রিসেট — সব ফিল্টার আগের অবস্থায় ফেরান");
-          miOkBtn.title = "রিসেট";
-        } else {
-          miOkBtn.innerHTML = miOkCheckHTML;
-          miOkBtn.classList.remove("mi-ok-text");
-          miOkBtn.setAttribute("aria-label", "ঠিক আছে — হোমে যান");
-          miOkBtn.title = "ঠিক আছে";
-        }
-      }
-      function menuOkShow() {
-        if (!miOkBtn) return;
-        miOkSetMode("ok");
-        miOkBtn.hidden = false;
-      }
-      if (miOkBtn) {
-        miOkBtn.addEventListener("click", function () {
-          if (miOkMode === "reset") {
-            state.cat = "সব";
-            state.status = "all";
-            state.favOnly = false;
-            state.src = "সব";
-            state.view = "gallery";
-            Object.keys(viewBtns).forEach(function (k) { viewBtns[k].setAttribute("aria-pressed", k === "gallery" ? "true" : "false"); });
-            syncStatusSeg();
-            buildChips();
-            buildSrcList();
-            render();
-            miOkResetArmed = false;
-            miOkBtn.hidden = true;
-            return;
-          }
-          miOkResetArmed = true;
-          miOkBtn.hidden = true;
-          closeMaster();
-          var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-          window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
-        });
-      }
       var statusSegBtns = Array.prototype.slice.call(document.querySelectorAll(".filter-status button"));
       function syncStatusSeg() {
         statusSegBtns.forEach(function (b) {
           b.setAttribute("aria-pressed", b.getAttribute("data-fstatus") === state.status ? "true" : "false");
         });
       }
-      statusSegBtns.forEach(function (b) {
-        b.addEventListener("click", function () {
-          state.status = b.getAttribute("data-fstatus");
-          syncStatusSeg();
-          menuOkShow();
-          render();
-        });
-      });
+      // Batch -65: the menu's status segments, ★ প্রিয় pill
+      // and গ্যালারি/বোর্ড icons were removed with the sticky
+      // bar, so statusSegBtns is always empty now and
+      // syncStatusSeg() has nothing to sync — it stays only
+      // because the header dropdown's handler calls it.
       syncStatusSeg();
-      favBtn.addEventListener("click", function () {
-        state.favOnly = !state.favOnly;
-        menuOkShow();
-        render();
-      });
-      var viewBtns = { gallery: document.getElementById("viewGallery"), board: document.getElementById("viewBoard") };
-      Object.keys(viewBtns).forEach(function (v) {
-        viewBtns[v].addEventListener("click", function () {
-          state.view = v;
-          Object.keys(viewBtns).forEach(function (k) { viewBtns[k].setAttribute("aria-pressed", k === v ? "true" : "false"); });
-          menuOkShow();
-          render();
-        });
-      });
       // সোর্স section is collapsible (user's update, 2026-12-01):
       // only its heading line with a chevron shows by default;
       // a tap opens/closes the body.
@@ -4605,16 +4686,12 @@ function updateLiveCount() {
           srcBody.hidden = open;
         });
       }
-      // Batch -59: the sticky bar's সোর্স pill opens the source
-      // list directly ABOVE the bar, inside the sticky block. The
-      // list is the menu's source filter: rows are সব সোর্স plus
-      // one per profile in SOURCES, each with its live card count;
-      // the chosen row is bold with a green ✓ at its right end.
-      // Picking a row sets state.src (the same source-filter state
-      // the whole library renders by) and re-renders at once —
-      // and, by the user's rule, never brings up the ✓ OK button.
-      // The menu body's collapsible সোর্স section above stays the
-      // informational profile list it has always been.
+      // Batch -65: the সোর্স dropdown section in the menu body
+      // (directly above লাইভ উদাহরণ) opens this source panel —
+      // the same content the removed sticky bar's popover
+      // carried (batch -59/-60): informational profile cards
+      // (avatar, name, entry count, profile link), display
+      // only, plus the add-a-source option below them.
       var miSrcList = document.getElementById("miSrcList");
       // Batch -60 (user's order, 2026-12-04): the menu's upper
       // সোর্স section is REMOVED; this popover now carries the
@@ -4710,7 +4787,6 @@ function updateLiveCount() {
           }
           var queued = function () {
             srcReqQueueAdd(url);
-
             miSrcAddInput.value = "";
             miSrcAddForm.hidden = true;
             if (miSrcAddNote) {
@@ -4771,14 +4847,11 @@ function updateLiveCount() {
         });
       }
       buildSrcList();
-      // Batch -57 (user's order, 2026-12-03): the collapsible
-      // ফিল্টার section is REMOVED from the menu. The categories
-      // now live in the home page's chip row (#chips in the
-      // heading row — buildChips above is unchanged), and the
-      // view toggle / ★ প্রিয় / status picker now sit in the
-      // menu's sticky bottom box (.mi-sticky-bar). All controls
-      // keep their own ids and wiring — goHome's reset reaches
-      // them by id, exactly as before.
+      // Batch -65: the categories live in the home page's chip
+      // row (#chips in the heading row — buildChips above is
+      // unchanged); status / ★ প্রিয় selection lives in the
+      // header status dropdown. goHome's reset touches state
+      // only — no menu control ids are involved any more.
       // ---------- Theme: automatic from the system setting, with a
       // session-only manual override from the toggle in front of the
       // menu icon. On load the system preference (prefers-color-scheme)
@@ -4851,16 +4924,11 @@ function updateLiveCount() {
       var miScroll = masterOverlay.querySelector(".mi-sheet .inner");
       function openMaster() {
         masterOverlay.classList.add("open");
-        // Batch -59: every fresh menu open starts from the
-        // approved sample's rest state — the ✓ OK button hidden
-        // and the bar's source list closed. Batch -61: if a ✓
-        // press armed the reset, the spot instead reopens in
-        // its "রিসেট" form until রিসেট itself is pressed.
-        if (miOkBtn) {
-          if (miOkResetArmed) { miOkSetMode("reset"); miOkBtn.hidden = false; }
-          else miOkBtn.hidden = true;
-        }
+        // Batch -65: every fresh menu open starts with the
+        // সোর্স dropdown closed; a public viewer's আমার লিস্ট
+        // re-renders so it shows their latest marks.
         if (miSrcPop) miSrcPop.hidden = true;
+        renderMyList();
         if (miSrcBtn) { miSrcBtn.setAttribute("aria-expanded", "false"); miSrcBtn.classList.remove("on"); }
         lockScroll();
         document.getElementById("closeMaster").focus();
@@ -4942,7 +5010,6 @@ function updateLiveCount() {
           sheetReturn = { scrollTop: miScroll ? miScroll.scrollTop : 0 };
           closeMaster();
           openSheet(id);
-
           // If the card did not actually open, drop the marker
           // so the next gallery-opened card is unaffected.
           if (!overlay.classList.contains("open")) sheetReturn = null;
@@ -5098,23 +5165,16 @@ function updateLiveCount() {
         // further down this file (hoisted; clicks happen after
         // the whole module has run), so this is safe.
         if (typeof closeProfile === "function") closeProfile();
-        // Full Home: every filter back to its default — the same
-        // state changes + UI sync as the menu's রিসেট handler.
-        // Category chips are rebuilt on সব, the status segment
-        // is re-synced to NO list selected (status "all", batch
-        // -62), ★ প্রিয় goes off (render() re-syncs the ★
-        // button), the view toggle is back on Gallery, and the
-        // list re-renders unfiltered.
+        // Full Home: every filter back to its default.
+        // Category chips are rebuilt on সব, the status goes
+        // back to the DEFAULT list — নতুন লিস্ট (batch -65;
+        // batch -62's "all" default is superseded), ★ প্রিয়
+        // goes off, and the list re-renders.
         state.cat = "সব";
-        state.status = "all";
+        state.status = "নতুন";
         state.favOnly = false;
         state.src = "সব";
         state.view = "gallery";
-        // Batch -61: Home IS the default state, so a pending
-        // রিসেট arm is cleared here too.
-        miOkResetArmed = false;
-        if (miOkBtn) miOkBtn.hidden = true;
-        Object.keys(viewBtns).forEach(function (k) { viewBtns[k].setAttribute("aria-pressed", k === "gallery" ? "true" : "false"); });
         syncStatusSeg();
         buildChips();
         buildSrcList();
@@ -5140,6 +5200,10 @@ function updateLiveCount() {
         return true;
       };
 
+      // Batch -65: a public viewer's local marks (made while
+      // signed out, or mirrored from their viewerState doc)
+      // apply before the first paint of the gallery.
+      applyViewerMarks();
       buildChips();
       render();
       checkExampleRequestsDone();
@@ -5181,7 +5245,6 @@ function syncItemsFromState() {
   if (window.__applyDeletedCards) {
     var delIds = [];
     ITEMS.forEach(function (it) {
-
       var s = userState[String(it.id)] || {};
       if (s.deletedCard) delIds.push(it.id);
     });
@@ -5222,7 +5285,10 @@ function syncAuthUI(user) {
   signOutBtn.hidden = !user;
   // প্রোফাইল (batch -42): মেনুর হেডারে নাম/ছবি প্রোফাইল থেকেই
   // আসে — প্রোফাইলে ছবি/নাম থাকলে সেটাই, না থাকলে Google-এরটা।
-  var prof = getProfile();
+  // Batch -65: the saved প্রোফাইল (photo/name) belongs to the
+  // OWNER. A public viewer sees their own Google photo/name —
+  // never the owner's profile.
+  var prof = (fb && fb.isOwner) ? getProfile() : emptyProfile();
   var photo = prof.photo || (user && user.photoURL ? user.photoURL : '');
   var initial = prof.name ? prof.name.charAt(0).toUpperCase() : avatarInitial(user);
   var btn = document.getElementById('masterOpenBtn');
@@ -5268,6 +5334,31 @@ function syncAuthUI(user) {
     menuAcctName.textContent = 'সাইন ইন করা নেই';
     menuAcctEmail.textContent = '';
   }
+  applyViewerModeUI();
+}
+
+// Batch -65 (Part B): one place decides which menu sections
+// and header controls each audience sees. Owner: সোর্স +
+// লাইভ উদাহরণ sections, প্রোফাইল সাজান hint, no header
+// sign-in button while signed in. Public viewer (signed in
+// or out): আমার লিস্ট section instead, NO লাইভ উদাহরণ, NO
+// সোর্স, NO profile editing; a small সাইন ইন button sits in
+// the header while signed out, and the avatar carries the
+// viewer's own photo while signed in (syncAuthUI above).
+function applyViewerModeUI() {
+  var owner = canEdit();
+  var liveSec = document.getElementById('miLiveSec');
+  if (liveSec) liveSec.hidden = !owner;
+  var srcSec = document.getElementById('miSrcSec');
+  if (srcSec) srcSec.hidden = !owner;
+  var mySec = document.getElementById('miMyListSec');
+  if (mySec) mySec.hidden = owner;
+  var hint = document.querySelector('.mi-acct-hint');
+  if (hint) hint.style.display = owner ? '' : 'none';
+  var headBtn = document.getElementById('headSignInBtn');
+  if (headBtn) headBtn.hidden = !!(fb && fb.user);
+  document.body.classList.toggle('is-owner', owner);
+  document.body.classList.toggle('is-public', !owner);
 }
 if (menuAvatarImg) menuAvatarImg.addEventListener('error', function () {
   // A photo URL that fails to load falls back to the initial /
@@ -5430,6 +5521,9 @@ function fillProfileForm() {
 }
 function openProfile() {
   if (!profileOverlay) return;
+  // Batch -65: প্রোফাইল সাজান is owner-only — a public
+  // viewer's account card never opens the editor.
+  if (!canEdit()) return;
   fillProfileForm();
   profileOverlay.classList.add("open");
 }
@@ -5462,7 +5556,6 @@ document.addEventListener("keydown", function (e) {
     closeProfile();
   }
 }, true);
-
 document.getElementById("profilePhotoBtn").addEventListener("click", function () { profileFileEl.click(); });
 profileFileEl.addEventListener("change", function () {
   var file = profileFileEl.files && profileFileEl.files[0];
@@ -5518,7 +5611,9 @@ function initFirebase() {
           serverTimestamp: fsMod.serverTimestamp
         }
       };
-      signInBtn.addEventListener('click', function () {
+      // Batch -65: the header's small সাইন ইন button (public
+      // home) runs the exact same sign-in as the menu's icon.
+      var startSignIn = function () {
         var provider = new authMod.GoogleAuthProvider();
         // No account chooser (user's decision, 2026-12-02): sign-in
         // uses the browser/phone's default Google account
@@ -5533,7 +5628,10 @@ function initFirebase() {
             authMod.signInWithRedirect(auth, provider)
               .catch(function (e2) { console.warn('সাইন ইন হয়নি:', e2); showToast('সাইন ইন হয়নি — আবার চেষ্টা করুন।'); });
           });
-      });
+      };
+      signInBtn.addEventListener('click', startSignIn);
+      var headSignInBtnEl = document.getElementById('headSignInBtn');
+      if (headSignInBtnEl) headSignInBtnEl.addEventListener('click', startSignIn);
       // সাইন আউট (batch -50, ব্যবহারকারী, 2026-12-02): আইকনে
       // ক্লিক করলেই সঙ্গে সঙ্গে সাইন আউট নয় — আগে কার্ড-ডিলিটের
       // মতো একই চেহারার হ্যাঁ/না নিশ্চিতকরণ আসবে, শুধু হ্যাঁ
@@ -5585,6 +5683,7 @@ function initFirebase() {
       // auth বদলালে পুরনো listener বন্ধ করে নতুন বসে।
       var unsubUserState = null;
       var unsubExampleReqs = null;
+      var unsubViewerState = null;
       authMod.onAuthStateChanged(auth, function (user) {
         fb.user = user;
         fb.isOwner = !!(user && user.email === OWNER_EMAIL);
@@ -5592,11 +5691,18 @@ function initFirebase() {
         userState = {};
         if (unsubUserState) { try { unsubUserState(); } catch (e) {} unsubUserState = null; }
         if (unsubExampleReqs) { try { unsubExampleReqs(); } catch (e) {} unsubExampleReqs = null; }
+        if (unsubViewerState) { try { unsubViewerState(); } catch (e) {} unsubViewerState = null; }
         var done = function () {
           syncItemsFromState();
+          // Batch -65: a public viewer's own marks re-apply
+          // AFTER the owner-state fold above (with userState
+          // empty it resets items to their data defaults —
+          // exactly the viewer's starting point).
+          if (!fb.isOwner && window.__applyViewerMarks) window.__applyViewerMarks();
           render();
+          if (window.__renderMyList) window.__renderMyList();
           if (currentItem && overlay.classList.contains('open')) openSheet(currentItem.id);
-          if (user && !fb.isOwner) showToast('এই অ্যাকাউন্টে edit করা যাবে না — শুধু দেখা যাবে।');
+          if (user && !fb.isOwner) showToast('আপনি পাবলিক ভিউতে আছেন — কার্ডে নিজের লিস্টের চিহ্ন দিতে পারবেন।');
         };
         if (fb.isOwner) {
           // লাইভ সিঙ্ক (batch -43, ব্যবহারকারী 2026-12-02): একই
@@ -5695,7 +5801,6 @@ function initFirebase() {
             // উদাহরণ counts agree.
             // Batch -56: the ghost sweep only runs for the
             // UNSCOPED snapshot (the live pending listener),
-
             // whose pending set is complete. A card-scoped read
             // sees only that card's documents -- sweeping from
             // it would mistake every other card's live record
@@ -5761,6 +5866,24 @@ function initFirebase() {
             if (unsubExampleReqs) { try { unsubExampleReqs(); } catch (e) {} unsubExampleReqs = null; }
           };
           if (aiExamplesOn) startExampleSync();
+        } else if (user) {
+          // Batch -65 (Part B): a signed-in public viewer —
+          // subscribe ONLY to their own viewerState doc (id =
+          // their email). No userState read, no exampleRequests
+          // read or write: built examples are static site data.
+          var applyViewerSnap = function (snap) {
+            var data = null;
+            try { data = snap && snap.data ? snap.data() : null; } catch (e) {}
+            if (window.__setViewerMarksFromCloud) window.__setViewerMarksFromCloud(data);
+            done();
+          };
+          if (fsMod.onSnapshot) {
+            unsubViewerState = fsMod.onSnapshot(fsMod.doc(db, 'viewerState', user.email), applyViewerSnap, function () { done(); });
+          } else if (fsMod.getDoc) {
+            fsMod.getDoc(fsMod.doc(db, 'viewerState', user.email)).then(applyViewerSnap).catch(function () { done(); });
+          } else {
+            done();
+          }
         } else {
           done();
         }
@@ -5770,6 +5893,8 @@ function initFirebase() {
     console.warn('Firebase চালু হয়নি — static মোডে চলছে:', e);
     fb = null;
     signInBtn.disabled = true;
+    var headBtnOff = document.getElementById('headSignInBtn');
+    if (headBtnOff) { headBtnOff.disabled = true; headBtnOff.title = 'সাইন ইন এখন অফলাইন'; }
     // আইকন বাটন (batch -42): লেখা বসালে আইকন মুছে যেত — অবস্থাটা
     // tooltip/aria-label-এ জানানো হয়।
     signInBtn.title = 'সাইন ইন এখন অফলাইন';
