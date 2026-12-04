@@ -1588,5 +1588,31 @@ export const CARDS = [
  "example": "",
  "hideExample": true,
  "defaultStatus": "নতুন"
+},
+{
+ "id": 115,
+ "title": "Anthropic এখন Meta-র চেয়ে বেশি মূল্যবান — Claude-এর কোম্পানির ভ্যালুয়েশন প্রায় $২ ট্রিলিয়ন",
+ "summary": "মাত্র ৫ বছরের কোম্পানি Anthropic এখন Facebook-এর মালিক Meta-কে ছাড়িয়ে গেল — Nasdaq-এ তালিকাভুক্তির দিন IPO দাম $৮৩, খুলেছে $১১১.৫০-এ; fully diluted ভ্যালুয়েশন প্রায় $২ ট্রিলিয়ন, Meta-র প্রায় $১.৬ ট্রিলিয়ন",
+ "category": "AI খবর",
+ "sourceProfile": "Nasir Uddin Shamim",
+ "sourceKey": "nasir",
+ "sourceUrl": "https://www.facebook.com/NasirUShamim/posts/pfbid0HMppNLFQjfVmXLPZZzv3hFGzFKmJ7DkJboFdajz2xenVAkTJ1hzMLkK3zsNV5h6gl",
+ "postDate": "2026-12-04",
+ "postDateLabel": "৪ ডিসেম্বর ২০২৬",
+ "collectedTimeLabel": "সকাল ৬:০১",
+ "cover": "assets/card-115-ai.webp",
+ "aiThumbs": [
+  "assets/card-115-ai.webp"
+ ],
+ "aiThumbsAll": [
+  "card-115-ai.webp"
+ ],
+ "useCases": "",
+ "boxLabel": "বিস্তারিত",
+ "bodyHtml": "<p class='steps-intro'>মাত্র ৫ বছরের কোম্পানি Anthropic এখন Facebook-এর মালিক Meta-র চেয়ে বেশি মূল্যবান — Claude-এর কোম্পানি Nasdaq-এ তালিকাভুক্তির দিনই ইতিহাস গড়ল।</p><div class='step-sec'><h4>খবরটা কী</h4><ul class='step-list'><li>Anthropic, মানে Claude-এর কোম্পানি, Nasdaq-এ লিস্টিংয়ের দিন IPO price ছিল $৮৩, খুলেছে $১১১.৫০-এ।</li><li>Fully diluted হিসাবে valuation প্রায় $২ ট্রিলিয়ন — Meta-র প্রায় $১.৬ ট্রিলিয়ন।</li><li>মাত্র ১৪ মাস আগে এই কোম্পানির valuation ছিল $১৮৩ billion — ১৪ মাসে প্রায় ১১ গুণ।</li></ul></div><div class='step-sec'><h4>কেন এটা গুরুত্বপূর্ণ</h4><ul class='step-list'><li>৫ বছরের একটা AI কোম্পানি বিশ্বের সবচেয়ে বড় সোশ্যাল মিডিয়া কোম্পানিকে ছাড়িয়ে গেল — AI-এর দিকে টাকার স্রোত কতটা শক্তিশালী, এটাই তার প্রমাণ।</li><li>Claude-এর মতো AI প্রোডাক্ট এখন শুধু টুল নয় — বড় ব্যবসা আর বিনিয়োগের কেন্দ্রবিন্দু।</li><li>AI নিয়ে কাজ করা, শেখা বা ব্যবসা করার জন্য সময়টা এখনই — বাজার এদিকেই যাচ্ছে।</li></ul></div><div class='steps-lesson'><p class='lesson-label'>মনে রাখার কথা</p><p class='lesson-text'>AI কোম্পানির মূল্য এখন টেক জায়ান্টদের ছাড়িয়ে যাচ্ছে — AI শেখা আর AI দিয়ে কাজ করা এখন আর ভবিষ্যতের কথা নয়, আজকের সুযোগ।</p></div>",
+ "promptText": "মূল কথা\nমাত্র ৫ বছরের কোম্পানি Anthropic এখন Facebook-এর মালিক Meta-র চেয়ে বেশি মূল্যবান — Claude-এর কোম্পানি Nasdaq-এ তালিকাভুক্তির দিনই ইতিহাস গড়ল।\n\nখবরটা কী\n• Anthropic, মানে Claude-এর কোম্পানি, Nasdaq-এ লিস্টিংয়ের দিন IPO price ছিল $৮৩, খুলেছে $১১১.৫০-এ।\n• Fully diluted হিসাবে valuation প্রায় $২ ট্রিলিয়ন — Meta-র প্রায় $১.৬ ট্রিলিয়ন।\n• মাত্র ১৪ মাস আগে এই কোম্পানির valuation ছিল $১৮৩ billion — ১৪ মাসে প্রায় ১১ গুণ।\n\nকেন এটা গুরুত্বপূর্ণ\n• ৫ বছরের একটা AI কোম্পানি বিশ্বের সবচেয়ে বড় সোশ্যাল মিডিয়া কোম্পানিকে ছাড়িয়ে গেল — AI-এর দিকে টাকার স্রোত কতটা শক্তিশালী, এটাই তার প্রমাণ।\n• Claude-এর মতো AI প্রোডাক্ট এখন শুধু টুল নয় — বড় ব্যবসা আর বিনিয়োগের কেন্দ্রবিন্দু।\n• AI নিয়ে কাজ করা, শেখা বা ব্যবসা করার জন্য সময়টা এখনই — বাজার এদিকেই যাচ্ছে।\n\nমনে রাখার কথা\nAI কোম্পানির মূল্য এখন টেক জায়ান্টদের ছাড়িয়ে যাচ্ছে — AI শেখা আর AI দিয়ে কাজ করা এখন আর ভবিষ্যতের কথা নয়, আজকের সুযোগ।",
+ "example": "",
+ "hideExample": true,
+ "defaultStatus": "নতুন"
 }
 ];
