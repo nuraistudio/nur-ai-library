@@ -393,7 +393,6 @@ function mulberry32(a) {
         ["atlantic.bz", "https://atlantic.bz"],
         ["flystream.net", "https://flystream.net"],
         ["v6.olamovies.mov", "https://v6.olamovies.mov"],
-
         ["a.111477.xyz", "https://a.111477.xyz"],
         ["scloudx.pro", "https://scloudx.pro"],
         ["modlist.in", "https://modlist.in"],
@@ -622,7 +621,6 @@ var BN = "০১২৩৪৫৬৭৮৯";
       }
       function purgeCardTraces(id) {
         var before = updEntries.length;
-
         updEntries = updEntries.filter(function (e) {
           return e.cardId !== id && String(e.key || "").split(":")[0] !== String(id);
         });
@@ -943,7 +941,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         // EVERY state (batch -62 revision 2, user's order —
         // the batch -61 hiding rule is gone); the body class
         // below remains only as a state marker.
-        var STATUS_NOW_TEXT = { "নতুন": "নতুন লিস্ট দেখছি", "পরে দেখব": "পরে দেখার লিস্ট দেখছি", "দেখা শেষ": "দেখা হয়ে গেছে দেখছি" };
+        var STATUS_NOW_TEXT = { "নতুন": "নতুন লিস্ট দেখছি", "পরে দেখব": "পরে দেখার লিস্ট দেখছি", "দেখা শেষ": "দেখা হয়ে গেছে" };
         var sfOn = state.status !== "all" && !!STATUS_NOW_TEXT[state.status];
         if (miStatusNowEl) {
           miStatusNowEl.hidden = !sfOn;
@@ -2120,7 +2118,6 @@ var BN = "০১২৩৪৫৬৭৮৯";
         ],
         "89": [
           { match: "Media Buying Blueprint", ts: Date.UTC(2026, 11, 2, 8, 6, 0), img: "assets/example-card89-mediabuying.webp", alt: "Media Buying Blueprint প্রম্পটের উদাহরণ — অ্যাডস ড্যাশবোর্ড আর বাজেটের নোটবুক" },
-
           { match: "৫টি ভিন্ন Ad Variation", ts: Date.UTC(2026, 11, 2, 8, 6, 0), img: "assets/example-card89-advariation.webp", alt: "৫টি ভিন্ন Ad Variation প্রম্পটের উদাহরণ — ডেস্কে সাজানো ৫টি আলাদা অ্যাড কনসেপ্ট" }
         ],
         "91": [
@@ -2340,7 +2337,6 @@ var BN = "০১২৩৪৫৬৭৮৯";
             copyExampleLink(url, isVideo);
           });
         } else {
-
           copyExampleLink(url, isVideo);
         }
       }
@@ -2611,7 +2607,6 @@ var BN = "০১২৩৪৫৬৭৮৯";
         }
         // Batch -54 (2026-12-02, ছবি-ঝলকানি ফিক্স): এই স্লটে
         // হুবহু এই ছবিটাই যদি ইতিমধ্যে বসে থাকে, স্লট আবার
-
         // বানাবে না — নতুন <img> মানেই লোড হওয়া ছবি ফাঁকা
         // হয়ে যাওয়া আর লোড-কাউন্টডাউন নতুন করে শুরু।
         // ছবিটা এসে গিয়ে থাকলে onReady তখনই চলবে (বাটনের
@@ -2848,7 +2843,6 @@ var BN = "০১২৩৪৫৬৭৮৯";
         }
         if (!found) return false;
         if (reqTs && isFinite(reqTs) && reqTs > 0) {
-
           var provablyNew = true;
           for (var j = 0; j < list.length; j++) {
             if (heading.indexOf(list[j].match) === -1) continue;
@@ -3079,7 +3073,6 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // registration and pending entry together, with the
       // userState mirror rewritten so the ghost does not travel
       // to the next device. A record whose countdown is still
-
       // running is NEVER swept: it may be a fresh request made
       // on this very device whose document write is still in
       // flight. Silent — no toast.
@@ -3306,7 +3299,6 @@ var BN = "০১২৩৪৫৬৭৮৯";
         // moment, so the two places always show the same
         // remaining time.
         // Batch -55 (ব্যবহারকারী, 2026-12-02): কোনো উদাহরণ-
-
         // এন্ট্রির কাউন্টডাউন এই টিকে শেষ হলে (অনুরোধ →
         // চলমান) সেটা ধরে রাখা হয় — নিচে তালিকাটা আবার
         // সাজানো হবে, যাতে চলমান এন্ট্রি নিজে থেকে তার
@@ -3517,7 +3509,6 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // Swipe wrapper for one entry: the entry button slides
       // inside this clipped wrapper and reveals the Delete
       // button parked at its right edge.
-
       function updSwipeWrap(btn) {
         var wrap = document.createElement("div");
         wrap.className = "upd-swipe";
@@ -3765,7 +3756,6 @@ function updateLiveCount() {
         if (!it || !it.boxHTML) return "";
         for (var i = 0; i < 40; i++) {
           var meta = stepMetaForKey(cardId + ":p" + i);
-
           if (!meta) break;
           if (meta.match && meta.match.indexOf(match) !== -1) return cardId + ":p" + i;
         }
@@ -4011,7 +4001,6 @@ function updateLiveCount() {
           slot.hidden = true;
           slot.innerHTML = "";
         } else {
-
           if (!exampleRequests[key]) {
             // The request moment is stored with the request —
             // the countdown in the card and the countdown in
@@ -4232,7 +4221,6 @@ function updateLiveCount() {
               pb.type = "button";
               pb.className = "tool-btn prompt-main";
               pb.setAttribute("aria-label", "প্রম্পট দেখুন বা লুকান");
-
               pb.setAttribute("aria-pressed", "false");
               pb.innerHTML = EYE_OFF_SVG + "<span>প্রম্পট দেখুন</span>";
               pel.hidden = true;
@@ -4450,7 +4438,6 @@ function updateLiveCount() {
             }
           };
           if (boxBuilt) {
-
             eb2.classList.remove("requested");
             eb2.classList.add("has-example");
             var sb2 = eb2.querySelector("span");
@@ -4701,7 +4688,6 @@ function updateLiveCount() {
           }
           var queued = function () {
             srcReqQueueAdd(url);
-
             miSrcAddInput.value = "";
             miSrcAddForm.hidden = true;
             if (miSrcAddNote) {
@@ -4933,7 +4919,6 @@ function updateLiveCount() {
           sheetReturn = { scrollTop: miScroll ? miScroll.scrollTop : 0 };
           closeMaster();
           openSheet(id);
-
           // If the card did not actually open, drop the marker
           // so the next gallery-opened card is unaffected.
           if (!overlay.classList.contains("open")) sheetReturn = null;
@@ -5172,7 +5157,6 @@ function syncItemsFromState() {
   if (window.__applyDeletedCards) {
     var delIds = [];
     ITEMS.forEach(function (it) {
-
       var s = userState[String(it.id)] || {};
       if (s.deletedCard) delIds.push(it.id);
     });
@@ -5453,7 +5437,6 @@ document.addEventListener("keydown", function (e) {
     closeProfile();
   }
 }, true);
-
 document.getElementById("profilePhotoBtn").addEventListener("click", function () { profileFileEl.click(); });
 profileFileEl.addEventListener("change", function () {
   var file = profileFileEl.files && profileFileEl.files[0];
@@ -5686,7 +5669,6 @@ function initFirebase() {
             // উদাহরণ counts agree.
             // Batch -56: the ghost sweep only runs for the
             // UNSCOPED snapshot (the live pending listener),
-
             // whose pending set is complete. A card-scoped read
             // sees only that card's documents -- sweeping from
             // it would mistake every other card's live record
