@@ -213,7 +213,7 @@ function mulberry32(a) {
         var pal = MAGIC_PALS[Math.floor(rnd() * MAGIC_PALS.length)];
         var uid = "mg" + it.id + "x" + seed;
         var ang = [30, 115, 140, 65, 160][Math.floor(rnd() * 5)];
-        var gx = R(200 + (rnd() - 0.5) * 250), gy = R(112 + (rnd() - 0.5) * 110), gr = R(120 + rnd() * 90);
+var gx = R(200 + (rnd() - 0.5) * 250), gy = R(112 + (rnd() - 0.5) * 110), gr = R(120 + rnd() * 90);
         var patKind = Math.floor(rnd() * 3);
         var shape = Math.floor(rnd() * 3);
         var bcx = R(200 + (rnd() - 0.5) * 44), bcy = R(112 + (rnd() - 0.5) * 20), bs = R(118 + rnd() * 18);
@@ -4666,7 +4666,7 @@ function updateLiveCount() {
       var statusSegBtns = Array.prototype.slice.call(document.querySelectorAll(".filter-status button"));
       function syncStatusSeg() {
         statusSegBtns.forEach(function (b) {
-          b.setAttribute("aria-pressed", b.getAttribute("data-fstatus") === state.status ? "true" : "false");
+        b.setAttribute("aria-pressed", b.getAttribute("data-fstatus") === state.status ? "true" : "false");
         });
       }
       // Batch -65: the menu's status segments, ★ প্রিয় pill
@@ -4831,17 +4831,22 @@ function updateLiveCount() {
       function syncAiSwitch() {
         if (miAiSwitch) miAiSwitch.setAttribute("aria-checked", aiExamplesOn ? "true" : "false");
       }
+      // Batch -66: the Firebase userState listener calls this
+      // when the switch state arrives from another device.
+      window.__syncAiSwitchUI = syncAiSwitch;
       function flushPendingExampleRequests() {
         updEntries.forEach(function (e) {
           if (!e.builtTs) sendExampleRequest(e.key, e.match || "");
         });
       }
+      window.__flushPendingExampleRequests = flushPendingExampleRequests;
       if (miAiSwitch) {
         syncAiSwitch();
         miAiSwitch.addEventListener("click", function () {
           aiExamplesOn = !aiExamplesOn;
           try { window.localStorage.setItem(EXAMPLES_AI_KEY, aiExamplesOn ? "1" : "0"); } catch (e) {}
           syncAiSwitch();
+          if (window.__saveExamplesAiPref) window.__saveExamplesAiPref(aiExamplesOn);
           if (window.__setExamplesAiSync) window.__setExamplesAiSync(aiExamplesOn);
           if (aiExamplesOn) flushPendingExampleRequests();
           showToast(aiExamplesOn ? "লাইভ উদাহরণ AI সিঙ্ক চালু হয়েছে" : "লাইভ উদাহরণ AI সিঙ্ক বন্ধ — অনুরোধ এই ডিভাইসেই থাকবে");
@@ -4901,7 +4906,7 @@ function updateLiveCount() {
           // Follow the system live, unless this session has a manual
           // override from the toggle.
           if (!themeOverride) applyTheme();
-          else syncThemeToggle();
+        else syncThemeToggle();
         };
         if (typeof themeMedia.addEventListener === "function") {
           themeMedia.addEventListener("change", onSystemThemeChange);
@@ -5732,6 +5737,20 @@ function initFirebase() {
             snap.forEach(function (d) { fresh[d.id] = d.data(); });
             var changed = stateSig(fresh) !== stateSig(userState);
             userState = fresh;
+            // Batch -66 (2026-12-04, user's order): the লাইভ
+            // উদাহরণ AI switch state syncs across the owner's
+            // devices through the userState "settings" doc. A
+            // different value here came from another device —
+            // adopt it silently (no toast): local store, switch
+            // UI and the example sync all follow.
+            var stDoc = fresh['settings'];
+            if (stDoc && typeof stDoc.examplesAi === 'boolean' && stDoc.examplesAi !== aiExamplesOn) {
+              aiExamplesOn = stDoc.examplesAi;
+              try { window.localStorage.setItem(EXAMPLES_AI_KEY, aiExamplesOn ? "1" : "0"); } catch (e) {}
+              if (window.__syncAiSwitchUI) window.__syncAiSwitchUI();
+              if (window.__setExamplesAiSync) window.__setExamplesAiSync(aiExamplesOn);
+              if (aiExamplesOn && window.__flushPendingExampleRequests) window.__flushPendingExampleRequests();
+            }
             if (!stateSnapSeen || changed) { stateSnapSeen = true; done(); }
           };
           // Example requests in Firestore: documents Mini has
@@ -5861,6 +5880,15 @@ function initFirebase() {
             } else {
               fsMod.getDocs(examplePendingQuery()).then(function (snap) { applyExampleRequestsSnap(snap); }).catch(function () { /* ignore */ });
             }
+          };
+          // Batch -66: persist the AI switch state to the
+          // userState "settings" doc so every device signed in
+          // with the owner's account shares it.
+          window.__saveExamplesAiPref = function (on) {
+            if (!fb || !fb.isOwner || !fsMod.setDoc || !fsMod.doc) return;
+            fsMod.setDoc(fsMod.doc(db, 'userState', 'settings'),
+              { examplesAi: !!on, updatedAt: fsMod.serverTimestamp ? fsMod.serverTimestamp() : null },
+              { merge: true }).catch(function () { /* ignore */ });
           };
           window.__setExamplesAiSync = function (on) {
             if (on) { startExampleSync(); return; }
