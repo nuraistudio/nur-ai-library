@@ -1690,5 +1690,32 @@ export const CARDS = [
   "example": "",
   "hideExample": true,
   "defaultStatus": "নতুন"
-}
-];
+},
+ { "id": 119,
+ "title": "একটা প্রম্পটেই ChatGPT খুঁজে দেবে আপনার কোন কাজ AI দিয়ে অটোমেট করা যায়",
+ "summary": "সপ্তাহের সব কাজ — ইমেইল, ডকুমেন্ট, স্প্রেডশিট, মিটিং, রিপোর্ট, ফলো-আপ — দেখে ChatGPT নিজেই বের করে দেবে কোন কাজ AI করতে পারবে, কত সময় বাঁচবে, কী টুল লাগবে আর কোথায় মানুষের যাচাই দরকার",
+ "category": "প্রম্পট",
+ "sourceProfile": "Nasir Uddin Shamim",
+ "sourceKey": "nasir",
+ "sourceUrl": "https://www.facebook.com/NasirUShamim/posts/pfbid02w3ZDDmtqNWzamx4Cy5QbxfC1X1qPBzJ88Vev7bK6DMGZaQTyigbESBUo7dD7bSw3l",
+ "postDate": "2026-12-04",
+ "postDateLabel": "৪ ডিসেম্বর ২০২৬",
+ "collectedTimeLabel": "বিকেল ৫:৩০",
+ "cover": "assets/card-119-ai.webp",
+ "aiThumbs": [
+  "assets/card-119-ai.webp"
+ ],
+ "aiThumbsAll": [
+  "card-119-ai.webp"
+ ],
+ "useCases": "",
+ "boxLabel": "প্রম্পট",
+
+
+
+
+
+
+
+
+ "bodyHtml": "<p class='steps-intro'>একটা প্রম্পটই আপনার প্রতিদিনের সব কাজের মধ্যে কোনগুলো AI দিয়ে অটোমেট করা যাবে, তা খুঁজে দিতে পারে ChatGPT। প্রম্পটটা পোস্টের প্রথম কমেন্টে দেওয়া আছে।</p><div class='step-sec'><h4>কীভাবে ব্যবহার করবেন</h4><ul class='step-list'><li>প্রথমে ChatGPT খুলে লেটেস্ট মডেলটা সিলেক্ট করুন।</li><li>তারপর প্রম্পট বক্সে নিচের প্রম্পটটা দিন।</li><li>ChatGPT যা প্রশ্ন করবে, শুধু সেগুলোর উত্তর দিন — বাকিটা AI করে দেবে।</li></ul></div><div class='step-sec'><h4>প্রম্পটটি</h4><p class='step-prompt'>\"Look at the work I do every week. Go through everything I do on my computer emails, documents, spreadsheets, meetings, messages, reports, research, admin, project management, data entry, follow-ups, scheduling, and any other repetitive work you can access. Find tasks that AI or you can do instead of me. For each task, tell me: - How much time it could save - What tools are needed - What apps I need to connect via MCP - What could go wrong - What still needs human review - The easiest way to test it - Exactly how to set it up Don’t just give me obvious AI ideas. Look for repetitive work, multi-step workflows, copying information between apps, recurring reports, chasing people, updating systems, checking websites, reformatting information, research, meeting follow-ups, and anything else I repeatedly do on my computer. Prompt me to connect any apps you need via MCP so you can understand the work properly. Use any skill, tool, plugin, automation, script, browser action, spreadsheet workflow, or integration that will help you do the work. Go through everything. Then rank the opportunities by biggest time saving, easiest to implement, lowest risk, and highest ROI. At the end, show me the three things AI should take over first and help me set up the first one If you doubt anything or need clarification ask me questions. Now, go do your thing.\"</p></div><div class='step-sec'><h4>ChatGPT যা যা জানাবে</h4><ul class='step-list'><li>প্রতিটা কাজে <b>কত সময় বাঁচবে</b>।</li><li><b>কী টুল</b> লাগবে আর <b>কোন অ্যাপ MCP দিয়ে কানেক্ট</b> করতে হবে।</li><li><b>কী ভুল হতে পারে</b> আর কোথায় <b>মানুষের যাচাই</b> দরকার।</li><li>সবচেয়ে <b>সহজে পরীক্ষা</b> করার উপায় আর <b>সেটআপের ধাপ</b>।</li><li>শেষে সময়-বাঁচানো, সহজ, কম ঝুঁকি আর বেশি ROI অনুযায়ী সাজিয়ে <b>প্রথমে নেওয়ার মতো ৩টি কাজ</b> বেছে দিয়ে প্রথমটির সেটআপে সাহায্য করবে।</li></ul></div><div class='step-sec'><h4>মনে রাখবেন</h4><ul class='step-list'><li>শুধু চোখে পড়া AI আইডিয়া নয় — বারবার করা কাজ, অনেক ধাপের কাজ, অ্যাপের মধ্যে তথ্য কপি করা, রিপোর্ট বানানো, লোকজনকে ফলো-আপ করা — এসবই খুঁজে বের করবে।</li><li>MCP দিয়ে অ্যাপ কানেক্ট করতে বললে সেটা করলে ChatGPT আপনার কাজ ঠিকমতো বুঝতে পারবে।</li></ul></div><p class='steps-intro'>মূল কথা<br>প্রথমে নিজের কাজগুলো চিনুন, তারপর AI-কে সঁপে দিন — কোনটা AI করবে আর কোনটা আপনার হাতে থাকবে, এই প্রম্পট সেই ভাগটাই করে দেয়।</p>", "example": "", "hideExample": true, "defaultStatus": "নতুন"}];
