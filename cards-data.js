@@ -1665,5 +1665,30 @@ export const CARDS = [
  "example": "",
  "hideExample": true,
  "defaultStatus": "নতুন"
+},
+ {
+  "id": 118,
+  "title": "গুগলে নিজের পাবলিক প্রোফাইল ক্লেইম করুন — সার্চে আসবে আপনার প্রোফাইল",
+  "summary": "গুগল এখন ক্রিয়েটরদের সার্চে দেখা যায় এমন পাবলিক প্রোফাইল বানাতে দিচ্ছে — Instagram, TikTok, YouTube বা X-এ 10k সাবস্ক্রাইবার থাকলে profile.google.com/claim থেকে নিজের প্রোফাইল ক্লেইম করুন",
+  "category": "কনটেন্ট",
+  "sourceProfile": "Nasir Uddin Shamim",
+  "sourceKey": "nasir",
+  "sourceUrl": "https://www.facebook.com/NasirUShamim/posts/pfbid0CP5FfiNPxyuG9i8ZyoEWaDJWUM5iFY5X1gt6oymDNZavdtJ663TcFPqchPDdXz2Zl",
+  "postDate": "2026-12-04",
+  "postDateLabel": "৪ ডিসেম্বর ২০২৬",
+  "collectedTimeLabel": "দুপুর ১২:১৫",
+  "cover": "assets/card-118-ai.webp",
+  "aiThumbs": [
+   "assets/card-118-ai.webp"
+  ],
+  "aiThumbsAll": [
+   "card-118-ai.webp"
+  ],
+  "useCases": "",
+  "boxLabel": "বিস্তারিত",
+  "bodyHtml": "<p class='steps-intro'>গুগল এখন সব ক্রিয়েটরকে পাবলিক প্রোফাইল বানাতে দিচ্ছে — যেটা আবার গুগল সার্চেও আসবে। নিজের নাম সার্চ করলে আপনার প্রোফাইল, সোশ্যাল লিংক আর লেটেস্ট পোস্ট এক জায়গায় দেখা যাবে।</p><div class='step-sec'><h4>শর্ত কী</h4><ul class='step-list'><li>Instagram, TikTok, YouTube বা X — যেকোনো একটায় <b>10k সাবস্ক্রাইবার</b> লাগবে (লেখকের প্রথম কমেন্ট অনুযায়ী)।</li><li>এরপর লিংকে গিয়ে গুগল অ্যাকাউন্টে সাইন ইন করে প্রোফাইলটা Claim করতে পারবেন।</li></ul></div><div class='step-sec'><h4>কীভাবে ক্লেইম করবেন</h4><ul class='step-list'><li>প্রথম কমেন্টের লিংকে যান: <a href='https://profile.google.com/claim' target='_blank' rel='noopener'>profile.google.com/claim</a></li><li>গুগল অ্যাকাউন্টে সাইন ইন করুন।</li><li>প্রোফাইল Claim করুন — নাম, ছবি, সোশ্যাল প্রোফাইল আর লেটেস্ট পোস্ট যুক্ত হবে।</li></ul></div><div class='step-sec'><h4>প্রোফাইলে যা থাকবে</h4><ul class='step-list'><li>নাম ও @হ্যান্ডেল, Edit profile বোতাম।</li><li>YouTube ও X (Twitter) বোতাম।</li><li>Latest posts — All / YouTube / X ট্যাবসহ।</li></ul></div><p class='steps-intro'>একটা কথা: একজন মন্তব্যকারী জানিয়েছেন তাঁর ক্ষেত্রে কাজ হয়নি — তাই ক্লেইম করার আগে নিজের সাবস্ক্রাইবার সংখ্যা আর শর্ত মিলিয়ে নিন।</p><p class='steps-intro'>মূল কথা<br>সার্চে নিজের নামের পাশে নিজের প্রোফাইল দেখানো মানে নতুন দর্শকের কাছে পৌঁছানো সহজ হওয়া — 10k থাকলে এখনই ক্লেইম করে রাখুন।</p>",
+  "example": "",
+  "hideExample": true,
+  "defaultStatus": "নতুন"
 }
 ];
