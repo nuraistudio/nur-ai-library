@@ -1,4 +1,4 @@
-:root {
+      :root {
         --bg: #f8f8f6;
         --bg-soft: #f7f7f5;
         --bg-hover: #f1f1ef;
@@ -282,8 +282,7 @@
         padding: 16px;
       }
       .mi-panel .controls { margin: 0; }
-      /* Master Index tab: the existing source lines, tidied — a
-summary strip on top, one card per profile (name, its
+      /* Master Index tab: the existing source lines, tidied — a summary strip on top, one card per profile (name, its
          collection line, its profile link), and the rule as a
          closing note. Presentation only: the words are the same
          ones the panel always carried, and the cards do not filter
@@ -545,7 +544,6 @@ summary strip on top, one card per profile (name, its
       .status {
         display: inline-block;
         font-size: 13px; font-weight: 500;
-
         border-radius: 999px;
         padding: 1px 9px;
         white-space: nowrap;
@@ -766,7 +764,6 @@ summary strip on top, one card per profile (name, its
            narrow screens width:100% still governs, so phones are
            unaffected. Grid cards are untouched. */
         width: 100%; max-width: 640px;
-
         overflow: hidden;
         margin: auto 0;
       }
@@ -1144,7 +1141,6 @@ summary strip on top, one card per profile (name, its
          non-preview cards' separate buttons. */
       .example-slot { margin-top: 8px; }
       .example-slot img, .example-slot video { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border); display: block; }
-
       .example-cap { font-size: 13.5px; font-weight: 600; color: var(--muted); margin: 0 0 6px; }
       .example-note {
         background: var(--lesson-bg);
@@ -1411,7 +1407,6 @@ summary strip on top, one card per profile (name, its
    controls' standard (never-pill) corners. Ported from the
    artifact's current build — same rules, same values.
    ================================================================ */
-
 /* ---------- Updates tab entries (Muse page format) ---------- */
 .upd-list { display: flex; flex-direction: column; gap: 10px; }
 .mi-sheet .upd-item {
@@ -1585,7 +1580,6 @@ summary strip on top, one card per profile (name, its
 :root[data-theme="dark"] .tool-btn.has-example[aria-pressed="true"]:hover { background: #eef4f2; border-color: var(--border-strong); color: #083d35; }
 :root[data-theme="light"] .tool-btn.has-example { background: #1d5c33; border-color: #1d5c33; color: #ffffff; }
 :root[data-theme="light"] .tool-btn.has-example:hover { background: #17492a; border-color: #17492a; color: #ffffff; }
-
 :root[data-theme="light"] .tool-btn.has-example[aria-pressed="true"] { background: #ffffff; border-color: var(--border-strong); color: #083d35; }
 :root[data-theme="light"] .tool-btn.has-example[aria-pressed="true"]:hover { background: #eef4f2; border-color: var(--border-strong); color: #083d35; }
 
@@ -1840,7 +1834,6 @@ button, button * { font-family: var(--font-button); }
 :root[data-theme="dark"] .chip[data-cat="কোডিং"] { --cb: #1e293b; --cf: #cbd5e1; --cbd: rgba(203,213,225,.35); }
 :root[data-theme="light"] .chip[data-cat="সব"] { --cb: linear-gradient(180deg, #ffffff, #f1f1ef); --cf: #37352f; --cbd: #d9d9d6; }
 :root[data-theme="light"] .chip[data-cat="টুল"] { --cb: #dbeafe; --cf: #1e4f9c; --cbd: rgba(30,79,156,.35); }
-
 :root[data-theme="light"] .chip[data-cat="প্রম্পট"] { --cb: #fdebec; --cf: #8f2d33; --cbd: rgba(143,45,51,.32); }
 :root[data-theme="light"] .chip[data-cat="ফ্রি রিসোর্স"] { --cb: #d9ecdd; --cf: #1d5c33; --cbd: rgba(29,92,51,.32); }
 :root[data-theme="light"] .chip[data-cat="কনটেন্ট"] { --cb: #d7f0ee; --cf: #14665f; --cbd: rgba(20,102,95,.32); }
@@ -2872,7 +2865,6 @@ button, button * { font-family: var(--font-button); }
 /* Dark theme: inactive home chips keep the menu chips' look —
    light surface, no border (the old #masterOverlay-scoped rule
    no longer reaches them now that they live on the home page). */
-
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .chips-home .chip:not([aria-pressed="true"]) { border-color: transparent; }
 }
@@ -3187,12 +3179,35 @@ button, button * { font-family: var(--font-button); }
    (body.status-filter-on .card .status) is REMOVED. The
    body class is still toggled by render() as a state marker
    but no longer hides anything. */
+/* Batch -63 (user's correction, 2026-12-04): the "…দেখছি" label
+   no longer sits in the menu bar — it lives on the HOME header
+   line, in the "AI লাইব্রেরি" title's own row, immediately
+   before the theme (mode) icon, as SMALL plain text: no pill
+   background (the st-* class now contributes only its text
+   colour), no padding. It yields space (shrinks with an
+   ellipsis) so the theme and avatar buttons never get pushed
+   off the line. */
 .mi-status-now {
   font-family: var(--font-small);
-  font-size: 13.5px;
-  font-weight: 600;
-  padding: 5px 11px;
-  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
   white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
+:root[data-theme="light"] .mi-status-now,
+:root[data-theme="dark"] .mi-status-now { background: transparent; }
 .mi-status-now[hidden] { display: none; }
+.page-head .mi-status-now { order: 2; flex: 0 1 auto; }
+.page-head .theme-toggle { order: 3; }
+.page-head .menu-avatar-btn { order: 4; }
+@media (max-width: 720px) {
+  .page-head .mi-status-now { order: 1; margin-left: auto; }
+  .page-head .theme-toggle { order: 2; margin-left: 0; }
+  .page-head .menu-avatar-btn { order: 3; margin-left: 0; }
+  .page-head .chips-home { order: 4; }
+}
