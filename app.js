@@ -814,7 +814,71 @@ var BN = "০১২৩৪৫৬৭৮৯";
       var galleryEl = document.getElementById("galleryView");
       var boardEl = document.getElementById("boardView");
       var emptyEl = document.getElementById("emptyState");
-      var miStatusNowEl = document.getElementById("miStatusNow");
+      var statusDdEl = document.getElementById("statusDd");
+      var statusDdBtn = document.getElementById("statusDdBtn");
+      var statusDdLabel = document.getElementById("statusDdLabel");
+      var statusDdPanel = document.getElementById("statusDdPanel");
+      var statusDdItems = statusDdPanel ? Array.prototype.slice.call(statusDdPanel.querySelectorAll(".status-dd-item")) : [];
+      // Batch -64 (user's voice-call decision, 2026-12-04): the
+      // header slot before the theme icon is a list DROPDOWN,
+      // not the batch -63 display-only label. The button always
+      // shows the current selection; the five choices write the
+      // SAME state the menu uses (state.status / state.favOnly):
+      //   সব              → status "all",    favOnly false
+      //   নতুন লিস্ট       → status "নতুন",   favOnly false
+      //   পরে দেখার লিস্ট  → status "পরে দেখব", favOnly false
+      //   দেখা হয়ে গেছে   → status "দেখা শেষ", favOnly false
+      //   প্রিয়           → status "all",    favOnly true
+      // syncStatusDd() runs inside render(), so the button text
+      // and the panel's tick follow the filter state no matter
+      // which route changed it — this dropdown, the menu's
+      // status segments, the menu's প্রিয় pill, the menu's
+      // ✓/রিসেট, or goHome.
+      var STATUS_DD_TEXT = { "নতুন": "নতুন লিস্ট", "পরে দেখব": "পরে দেখার লিস্ট", "দেখা শেষ": "দেখা হয়ে গেছে" };
+      function statusDdSelection() {
+        if (state.favOnly) return { status: "all", fav: true };
+        return { status: state.status, fav: false };
+      }
+      function syncStatusDd() {
+        if (!statusDdBtn || !statusDdLabel) return;
+        var sel = statusDdSelection();
+        statusDdLabel.textContent = sel.fav ? "প্রিয়" : (STATUS_DD_TEXT[sel.status] || "সব");
+        statusDdBtn.className = "status-dd-btn" + (!sel.fav && sel.status !== "all" ? " " + statusClass(sel.status) : "");
+        statusDdItems.forEach(function (b) {
+          var on = b.getAttribute("data-dd-status") === sel.status && (b.getAttribute("data-dd-fav") === "1") === sel.fav;
+          b.setAttribute("aria-selected", on ? "true" : "false");
+        });
+      }
+      function closeStatusDd() {
+        if (!statusDdPanel || statusDdPanel.hidden) return;
+        statusDdPanel.hidden = true;
+        if (statusDdBtn) statusDdBtn.setAttribute("aria-expanded", "false");
+      }
+      function toggleStatusDd() {
+        if (!statusDdPanel) return;
+        var open = statusDdPanel.hidden;
+        statusDdPanel.hidden = !open;
+        if (statusDdBtn) statusDdBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+      if (statusDdBtn) statusDdBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        toggleStatusDd();
+      });
+      statusDdItems.forEach(function (b) {
+        b.addEventListener("click", function () {
+          state.status = b.getAttribute("data-dd-status");
+          state.favOnly = b.getAttribute("data-dd-fav") === "1";
+          syncStatusSeg();
+          closeStatusDd();
+          render();
+        });
+      });
+      document.addEventListener("click", function (e) {
+        if (statusDdEl && e.target && e.target.closest && !e.target.closest("#statusDd")) closeStatusDd();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeStatusDd();
+      });
       var favBtn = document.getElementById("favFilterBtn");
 
       function buildChips() {
@@ -929,27 +993,20 @@ var BN = "০১২৩৪৫৬৭৮৯";
         var list = filtered();
         favBtn.setAttribute("aria-pressed", state.favOnly ? "true" : "false");
 
-        // Batch -62 (user's correction, 2026-12-04): while a
-        // status filter is on (a specific status selected — the
-        // "all" state is the only unfiltered one), the running
-        // list's name shows INSIDE the menu's sticky bar, just
-        // before the গ্যালারি/বোর্ড mode icons, in the form
-        // "নতুন লিস্ট দেখছি" and in that status's own colour
-        // (the st-* class). It is NOT a line on the home page
-        // (batch -61 put it above the gallery — the user moved
-        // it). The card faces keep their own status chip in
-        // EVERY state (batch -62 revision 2, user's order —
-        // the batch -61 hiding rule is gone); the body class
-        // below remains only as a state marker.
-        var STATUS_NOW_TEXT = { "নতুন": "নতুন লিস্ট দেখছি", "পরে দেখব": "পরে দেখার লিস্ট দেখছি", "দেখা শেষ": "দেখা হয়ে গেছে" };
-        var sfOn = state.status !== "all" && !!STATUS_NOW_TEXT[state.status];
-        if (miStatusNowEl) {
-          miStatusNowEl.hidden = !sfOn;
-          if (sfOn) {
-            miStatusNowEl.textContent = STATUS_NOW_TEXT[state.status];
-            miStatusNowEl.className = "mi-status-now " + statusClass(state.status);
-          }
-        }
+        // Batch -64 (user's voice-call decision, 2026-12-04):
+        // the header slot before the theme icon is a list
+        // DROPDOWN (সব / নতুন লিস্ট / পরে দেখার লিস্ট / দেখা
+        // হয়ে গেছে / প্রিয়) — it replaced the batch -63
+        // display-only "…দেখছি" label (which itself replaced
+        // the batch -62 menu-bar label; the menu bar keeps NO
+        // label). syncStatusDd() runs on every render, so the
+        // dropdown's button text and tick always follow
+        // state.status / state.favOnly, whichever route changed
+        // them. The card faces keep their own status chip in
+        // EVERY state (batch -62 revision 2, user's order);
+        // the body class below remains only as a state marker.
+        var sfOn = state.status !== "all";
+        syncStatusDd();
         document.body.classList.toggle("status-filter-on", sfOn);
 
         // Batch -54 (2026-12-02, ছবি-ঝলকানি ফিক্স): তৈরি HTML
