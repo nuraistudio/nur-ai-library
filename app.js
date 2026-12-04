@@ -438,9 +438,9 @@ function mulberry32(a) {
       function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
       var LINKIFY_RE = (function () {
         var parts = [
-          "https?:\/\/[^\s<>\"']+",
-          "www\.[^\s<>\"']+",
-          "(?:[a-zA-Z0-9-]+\.)+(?:com|io|app|net|org|dev|ai|co|me|gg|tv|bd)\b(?:\/[^\s<>\"']*)?"
+          "https?:\\/\\/[^\\s<>\"']+",
+          "www\\.[^\\s<>\"']+",
+          "(?:[a-zA-Z0-9-]+\\.)+(?:com|io|app|net|org|dev|ai|co|me|gg|tv|bd)\\b(?:\\/[^\\s<>\"']*)?"
         ];
         SITE_LINKS.forEach(function (p) { parts.push(escRe(p[0])); });
         REPO_SEARCH.forEach(function (n) { parts.push(escRe(n)); });
@@ -878,7 +878,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         el.style.top = (-(h - 100) * fr.fy) + "%";
       }
       function applyAllFrames(root) {
-      Array.prototype.forEach.call((root || document).querySelectorAll(".framed"), function (el) {
+        Array.prototype.forEach.call((root || document).querySelectorAll(".framed"), function (el) {
           if (el.tagName !== "IMG" || (el.complete && el.naturalWidth)) applyFrame(el);
         });
       }
@@ -1112,7 +1112,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
           '<div class="thumb">' + thumbHTML(it) +
           '</div>' +
           '<div class="body">' +
-          '<h3>' + esc(it.title) + '</h3>' +
+            '<h3>' + esc(it.title) + '</h3>' +
             '<p class="sum">' + esc(it.summary) + '</p>' +
             cardMetaHTML(it) +
           '</div>' +
@@ -2297,6 +2297,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         ],
         "116": [
           { match: "প্রতিপক্ষের চোখে প্ল্যান", ts: Date.UTC(2026, 11, 4, 8, 51, 0), img: "assets/example-card116-step1.webp", alt: "ধাপ ১-এর উদাহরণ — লাল চিহ্নে তিনটি দুর্বল জায়গা চিহ্নিত ব্যবসায়িক পরিকল্পনা, ম্যাগনিফাইং গ্লাস আর ল্যাপটপ" },
+          { match: "বিশেষজ্ঞ প্যানেল", ts: Date.UTC(2026, 11, 4, 9, 41, 0), img: "assets/example-card116-step2.webp", alt: "ধাপ ২-এর উদাহরণ — টেবিলে বসে তর্ক করছেন তিন ভিন্ন ভূমিকার বিশেষজ্ঞ — ডাক্তার, ইঞ্জিনিয়ার আর ব্যবসায়ী; পাশে দাঁড়িয়ে শুনছেন মডারেটর" },
           { match: "উল্টো দিক থেকে ভাবা", ts: Date.UTC(2026, 11, 4, 8, 51, 0), img: "assets/example-card116-step3.webp", alt: "ধাপ ৩-এর উদাহরণ — সোনালি তারকা লক্ষ্য থেকে নিচে আজকের ৬০ মিনিটের কাজ পর্যন্ত স্টিকি নোটের চেইন" }
         ]
       };
@@ -4830,22 +4831,17 @@ function updateLiveCount() {
       function syncAiSwitch() {
         if (miAiSwitch) miAiSwitch.setAttribute("aria-checked", aiExamplesOn ? "true" : "false");
       }
-      // Batch -66: the Firebase userState listener calls this
-      // when the switch state arrives from another device.
-      window.__syncAiSwitchUI = syncAiSwitch;
       function flushPendingExampleRequests() {
         updEntries.forEach(function (e) {
           if (!e.builtTs) sendExampleRequest(e.key, e.match || "");
         });
       }
-      window.__flushPendingExampleRequests = flushPendingExampleRequests;
       if (miAiSwitch) {
         syncAiSwitch();
         miAiSwitch.addEventListener("click", function () {
           aiExamplesOn = !aiExamplesOn;
           try { window.localStorage.setItem(EXAMPLES_AI_KEY, aiExamplesOn ? "1" : "0"); } catch (e) {}
           syncAiSwitch();
-          if (window.__saveExamplesAiPref) window.__saveExamplesAiPref(aiExamplesOn);
           if (window.__setExamplesAiSync) window.__setExamplesAiSync(aiExamplesOn);
           if (aiExamplesOn) flushPendingExampleRequests();
           showToast(aiExamplesOn ? "লাইভ উদাহরণ AI সিঙ্ক চালু হয়েছে" : "লাইভ উদাহরণ AI সিঙ্ক বন্ধ — অনুরোধ এই ডিভাইসেই থাকবে");
@@ -4908,7 +4904,7 @@ function updateLiveCount() {
           else syncThemeToggle();
         };
         if (typeof themeMedia.addEventListener === "function") {
-        themeMedia.addEventListener("change", onSystemThemeChange);
+          themeMedia.addEventListener("change", onSystemThemeChange);
         } else if (typeof themeMedia.addListener === "function") {
           themeMedia.addListener(onSystemThemeChange);
         }
@@ -5667,7 +5663,7 @@ function initFirebase() {
               '<p class="confirm-sub">সাইন আউট করলে আবার সাইন ইন করে ঢুকতে হবে।</p>' +
               '<div class="confirm-row">' +
                 '<button type="button" class="confirm-btn confirm-no">না</button>' +
-              '<button type="button" class="confirm-btn confirm-yes">হ্যাঁ</button>' +
+                '<button type="button" class="confirm-btn confirm-yes">হ্যাঁ</button>' +
               '</div>' +
             '</div>';
           document.body.appendChild(signOutConfirmEl);
@@ -5736,20 +5732,6 @@ function initFirebase() {
             snap.forEach(function (d) { fresh[d.id] = d.data(); });
             var changed = stateSig(fresh) !== stateSig(userState);
             userState = fresh;
-            // Batch -66 (2026-12-04, user's order): the লাইভ
-            // উদাহরণ AI switch state syncs across the owner's
-            // devices through the userState "settings" doc. A
-            // different value here came from another device —
-            // adopt it silently (no toast): local store, switch
-            // UI and the example sync all follow.
-            var stDoc = fresh['settings'];
-            if (stDoc && typeof stDoc.examplesAi === 'boolean' && stDoc.examplesAi !== aiExamplesOn) {
-              aiExamplesOn = stDoc.examplesAi;
-              try { window.localStorage.setItem(EXAMPLES_AI_KEY, aiExamplesOn ? "1" : "0"); } catch (e) {}
-              if (window.__syncAiSwitchUI) window.__syncAiSwitchUI();
-              if (window.__setExamplesAiSync) window.__setExamplesAiSync(aiExamplesOn);
-              if (aiExamplesOn && window.__flushPendingExampleRequests) window.__flushPendingExampleRequests();
-            }
             if (!stateSnapSeen || changed) { stateSnapSeen = true; done(); }
           };
           // Example requests in Firestore: documents Mini has
@@ -5879,15 +5861,6 @@ function initFirebase() {
             } else {
               fsMod.getDocs(examplePendingQuery()).then(function (snap) { applyExampleRequestsSnap(snap); }).catch(function () { /* ignore */ });
             }
-          };
-          // Batch -66: persist the AI switch state to the
-          // userState "settings" doc so every device signed in
-          // with the owner's account shares it.
-          window.__saveExamplesAiPref = function (on) {
-            if (!fb || !fb.isOwner || !fsMod.setDoc || !fsMod.doc) return;
-            fsMod.setDoc(fsMod.doc(db, 'userState', 'settings'),
-              { examplesAi: !!on, updatedAt: fsMod.serverTimestamp ? fsMod.serverTimestamp() : null },
-              { merge: true }).catch(function () { /* ignore */ });
           };
           window.__setExamplesAiSync = function (on) {
             if (on) { startExampleSync(); return; }
