@@ -393,6 +393,7 @@ function mulberry32(a) {
         ["atlantic.bz", "https://atlantic.bz"],
         ["flystream.net", "https://flystream.net"],
         ["v6.olamovies.mov", "https://v6.olamovies.mov"],
+
         ["a.111477.xyz", "https://a.111477.xyz"],
         ["scloudx.pro", "https://scloudx.pro"],
         ["modlist.in", "https://modlist.in"],
@@ -621,6 +622,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
       }
       function purgeCardTraces(id) {
         var before = updEntries.length;
+
         updEntries = updEntries.filter(function (e) {
           return e.cardId !== id && String(e.key || "").split(":")[0] !== String(id);
         });
@@ -814,71 +816,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
       var galleryEl = document.getElementById("galleryView");
       var boardEl = document.getElementById("boardView");
       var emptyEl = document.getElementById("emptyState");
-      var statusDdEl = document.getElementById("statusDd");
-      var statusDdBtn = document.getElementById("statusDdBtn");
-      var statusDdLabel = document.getElementById("statusDdLabel");
-      var statusDdPanel = document.getElementById("statusDdPanel");
-      var statusDdItems = statusDdPanel ? Array.prototype.slice.call(statusDdPanel.querySelectorAll(".status-dd-item")) : [];
-      // Batch -64 (user's voice-call decision, 2026-12-04): the
-      // header slot before the theme icon is a list DROPDOWN,
-      // not the batch -63 display-only label. The button always
-      // shows the current selection; the five choices write the
-      // SAME state the menu uses (state.status / state.favOnly):
-      //   সব              → status "all",    favOnly false
-      //   নতুন লিস্ট       → status "নতুন",   favOnly false
-      //   পরে দেখার লিস্ট  → status "পরে দেখব", favOnly false
-      //   দেখা হয়ে গেছে   → status "দেখা শেষ", favOnly false
-      //   প্রিয়           → status "all",    favOnly true
-      // syncStatusDd() runs inside render(), so the button text
-      // and the panel's tick follow the filter state no matter
-      // which route changed it — this dropdown, the menu's
-      // status segments, the menu's প্রিয় pill, the menu's
-      // ✓/রিসেট, or goHome.
-      var STATUS_DD_TEXT = { "নতুন": "নতুন লিস্ট", "পরে দেখব": "পরে দেখার লিস্ট", "দেখা শেষ": "দেখা হয়ে গেছে" };
-      function statusDdSelection() {
-        if (state.favOnly) return { status: "all", fav: true };
-        return { status: state.status, fav: false };
-      }
-      function syncStatusDd() {
-        if (!statusDdBtn || !statusDdLabel) return;
-        var sel = statusDdSelection();
-        statusDdLabel.textContent = sel.fav ? "প্রিয়" : (STATUS_DD_TEXT[sel.status] || "সব");
-        statusDdBtn.className = "status-dd-btn" + (!sel.fav && sel.status !== "all" ? " " + statusClass(sel.status) : "");
-        statusDdItems.forEach(function (b) {
-          var on = b.getAttribute("data-dd-status") === sel.status && (b.getAttribute("data-dd-fav") === "1") === sel.fav;
-          b.setAttribute("aria-selected", on ? "true" : "false");
-        });
-      }
-      function closeStatusDd() {
-        if (!statusDdPanel || statusDdPanel.hidden) return;
-        statusDdPanel.hidden = true;
-        if (statusDdBtn) statusDdBtn.setAttribute("aria-expanded", "false");
-      }
-      function toggleStatusDd() {
-        if (!statusDdPanel) return;
-        var open = statusDdPanel.hidden;
-        statusDdPanel.hidden = !open;
-        if (statusDdBtn) statusDdBtn.setAttribute("aria-expanded", open ? "true" : "false");
-      }
-      if (statusDdBtn) statusDdBtn.addEventListener("click", function (e) {
-        e.stopPropagation();
-        toggleStatusDd();
-      });
-      statusDdItems.forEach(function (b) {
-        b.addEventListener("click", function () {
-          state.status = b.getAttribute("data-dd-status");
-          state.favOnly = b.getAttribute("data-dd-fav") === "1";
-          syncStatusSeg();
-          closeStatusDd();
-          render();
-        });
-      });
-      document.addEventListener("click", function (e) {
-        if (statusDdEl && e.target && e.target.closest && !e.target.closest("#statusDd")) closeStatusDd();
-      });
-      document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape") closeStatusDd();
-      });
+      var miStatusNowEl = document.getElementById("miStatusNow");
       var favBtn = document.getElementById("favFilterBtn");
 
       function buildChips() {
@@ -993,20 +931,27 @@ var BN = "০১২৩৪৫৬৭৮৯";
         var list = filtered();
         favBtn.setAttribute("aria-pressed", state.favOnly ? "true" : "false");
 
-        // Batch -64 (user's voice-call decision, 2026-12-04):
-        // the header slot before the theme icon is a list
-        // DROPDOWN (সব / নতুন লিস্ট / পরে দেখার লিস্ট / দেখা
-        // হয়ে গেছে / প্রিয়) — it replaced the batch -63
-        // display-only "…দেখছি" label (which itself replaced
-        // the batch -62 menu-bar label; the menu bar keeps NO
-        // label). syncStatusDd() runs on every render, so the
-        // dropdown's button text and tick always follow
-        // state.status / state.favOnly, whichever route changed
-        // them. The card faces keep their own status chip in
-        // EVERY state (batch -62 revision 2, user's order);
-        // the body class below remains only as a state marker.
-        var sfOn = state.status !== "all";
-        syncStatusDd();
+        // Batch -62 (user's correction, 2026-12-04): while a
+        // status filter is on (a specific status selected — the
+        // "all" state is the only unfiltered one), the running
+        // list's name shows INSIDE the menu's sticky bar, just
+        // before the গ্যালারি/বোর্ড mode icons, in the form
+        // "নতুন লিস্ট দেখছি" and in that status's own colour
+        // (the st-* class). It is NOT a line on the home page
+        // (batch -61 put it above the gallery — the user moved
+        // it). The card faces keep their own status chip in
+        // EVERY state (batch -62 revision 2, user's order —
+        // the batch -61 hiding rule is gone); the body class
+        // below remains only as a state marker.
+        var STATUS_NOW_TEXT = { "নতুন": "নতুন লিস্ট দেখছি", "পরে দেখব": "পরে দেখার লিস্ট দেখছি", "দেখা শেষ": "দেখা হয়ে গেছে" };
+        var sfOn = state.status !== "all" && !!STATUS_NOW_TEXT[state.status];
+        if (miStatusNowEl) {
+          miStatusNowEl.hidden = !sfOn;
+          if (sfOn) {
+            miStatusNowEl.textContent = STATUS_NOW_TEXT[state.status];
+            miStatusNowEl.className = "mi-status-now " + statusClass(state.status);
+          }
+        }
         document.body.classList.toggle("status-filter-on", sfOn);
 
         // Batch -54 (2026-12-02, ছবি-ঝলকানি ফিক্স): তৈরি HTML
@@ -2081,7 +2026,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         27: ["video"],
         32: ["content", "content"],
         33: ["none"],
-        34: ["none", "none"],
+        34: ["none", "content"],
         35: ["none", "none", "none", "none", "none", "none", "none", "none"],
         38: ["none", "none", "none", "none", "none", "none", "none"],
         39: ["image", "image", "image", "image", "image", "image", "image", "none"],
@@ -2146,10 +2091,10 @@ var BN = "০১২৩৪৫৬৭৮৯";
           { match: "গোপন টিপস", ts: Date.UTC(2026, 11, 1, 23, 16, 0), img: "assets/example-card78-bonus-v3.webp", alt: "বোনাস টিপসের উদাহরণ — সরাসরি আলোয় তোলা পরিষ্কার মুখের পোর্ট্রেট" }
         ],
         "39": [
-          { match: "ভাঁজ, ছেঁড়া", ts: Date.UTC(2026, 10, 30, 19, 51, 36), img: "assets/example-card39-step1.webp", alt: "ধাপ ১-এর উদাহরণ — উঠোনে ১৯৮০-র পরিবারের পরিষ্কার ছবি" },
-          { match: "সাদা-কালো", ts: Date.UTC(2026, 11, 1, 16, 46, 0), img: "assets/example-card39-step4.webp", alt: "ধাপ ৪-এর উদাহরণ — রঙিন করা পুরনো পারিবারিক ছবি: উঠোনে বাবা-মা ও দুই সন্তান" },
-          { match: "Lighting", ts: Date.UTC(2026, 10, 30, 20, 0, 8), img: "assets/example-card39-step5.webp", alt: "ধাপ ৫-এর উদাহরণ — সুষম প্রাকৃতিক আলোয় তোলা ঘরের ভেতরের পারিবারিক ছবি" },
-          { match: "Print-ready master", ts: Date.UTC(2026, 10, 30, 19, 51, 35), img: "assets/example-card39-step7.webp", alt: "ধাপ ৭-এর উদাহরণ — ঘরের ভেতরে ফরমাল পারিবারিক পোর্ট্রেট" }
+          { match: "ভাঁজ, ছেঁড়া", ts: Date.UTC(2026, 11, 4, 2, 37, 41), img: "assets/example-card39-step1-v2.webp", alt: "ধাপ ১-এর উদাহরণ — উঠোনে ১৯৮০-র পরিবারের পরিষ্কার ছবি" },
+          { match: "সাদা-কালো", ts: Date.UTC(2026, 11, 4, 2, 38, 52), img: "assets/example-card39-step4-v2.webp", alt: "ধাপ ৪-এর উদাহরণ — রঙিন করা পুরনো পারিবারিক ছবি: উঠোনে বাবা-মা ও দুই সন্তান" },
+          { match: "Lighting", ts: Date.UTC(2026, 11, 4, 2, 37, 52), img: "assets/example-card39-step5-v2.webp", alt: "ধাপ ৫-এর উদাহরণ — সুষম প্রাকৃতিক আলোয় তোলা ঘরের ভেতরের পারিবারিক ছবি" },
+          { match: "Print-ready master", ts: Date.UTC(2026, 11, 4, 2, 38, 3), img: "assets/example-card39-step7-v2.webp", alt: "ধাপ ৭-এর উদাহরণ — ঘরের ভেতরে ফরমাল পারিবারিক পোর্ট্রেট" }
         ],
         "50": [
           { match: "50 Viral Ideas", ts: Date.UTC(2026, 10, 30, 20, 0, 13), img: "assets/example-card50-prompt3.webp", alt: "প্রম্পট ৩-এর উদাহরণ — নোটবুকে ভাইরাল কনটেন্ট আইডিয়ার তালিকা, ফোনে ফেসবুক ফিড" },
@@ -2171,10 +2116,13 @@ var BN = "০১২৩৪৫৬৭৮৯";
         ],
         "96": [
           { match: "প্রতিদিনের ক্যাজুয়াল চ্যাট", ts: Date.UTC(2026, 11, 2, 8, 6, 0), img: "assets/example-card96-step1.webp", alt: "ধাপ ১-এর উদাহরণ — ক্যাফেতে বন্ধুর সঙ্গে ক্যাজুয়াল ইংরেজি চ্যাট" },
-          { match: "বিদেশি ক্লায়েন্টের সঙ্গে মিটিং", ts: Date.UTC(2026, 11, 2, 8, 6, 0), img: "assets/example-card96-step3.webp", alt: "ধাপ ৩-এর উদাহরণ — হেডসেট পরে ল্যাপটপে বিদেশি ক্লায়েন্টের সঙ্গে মিটিং" }
+          { match: "নিজের ভুল ধরার ব্যক্তিগত কোচ", ts: Date.UTC(2026, 11, 4, 8, 13, 0), img: "assets/example-card96-step2.webp", alt: "ধাপ ২-এর উদাহরণ — ফোনে AI কোচের সঙ্গে ইংরেজি বলার প্র্যাকটিস করছেন তরুণ, পাশে ল্যাপটপ" },
+          { match: "বিদেশি ক্লায়েন্টের সঙ্গে মিটিং", ts: Date.UTC(2026, 11, 2, 8, 6, 0), img: "assets/example-card96-step3.webp", alt: "ধাপ ৩-এর উদাহরণ — হেডসেট পরে ল্যাপটপে বিদেশি ক্লায়েন্টের সঙ্গে মিটিং" },
+          { match: "চাকরির ইন্টারভিউ / ভাইভা প্র্যাকটিস", ts: Date.UTC(2026, 11, 4, 8, 13, 0), img: "assets/example-card96-step4.webp", alt: "ধাপ ৪-এর উদাহরণ — অফিসে HR ম্যানেজারের সামনে চাকরির ইন্টারভিউ দিচ্ছেন তরুণ" }
         ],
         "89": [
           { match: "Media Buying Blueprint", ts: Date.UTC(2026, 11, 2, 8, 6, 0), img: "assets/example-card89-mediabuying.webp", alt: "Media Buying Blueprint প্রম্পটের উদাহরণ — অ্যাডস ড্যাশবোর্ড আর বাজেটের নোটবুক" },
+
           { match: "৫টি ভিন্ন Ad Variation", ts: Date.UTC(2026, 11, 2, 8, 6, 0), img: "assets/example-card89-advariation.webp", alt: "৫টি ভিন্ন Ad Variation প্রম্পটের উদাহরণ — ডেস্কে সাজানো ৫টি আলাদা অ্যাড কনসেপ্ট" }
         ],
         "91": [
@@ -2189,6 +2137,9 @@ var BN = "০১২৩৪৫৬৭৮৯";
         ],
         "108": [
           { match: "প্রম্পট দিয়ে পুরো এডিট করান", ts: Date.UTC(2026, 11, 3, 11, 37, 0), img: "assets/example-card108-step2.webp", alt: "ধাপ ২-এর উদাহরণ — ফোনে ৯:১৬ ভার্টিকাল রিল, নিচে বড় বোল্ড সাবটাইটেলসহ তৈরি ভিডিও; পাশে ল্যাপটপে এডিটিং টাইমলাইন" }
+        ],
+        "34": [
+          { match: "Fill-in template — নিজে পূরণ করে ব্যবহার করো", ts: Date.UTC(2026, 11, 4, 8, 13, 0), img: "assets/example-card34-template.webp", alt: "Fill-in template-এর উদাহরণ — ল্যাপটপে CREATE ফ্রেমওয়ার্কের খালি টেমপ্লেট ফরম, পাশে নোটবুক আর কফি" }
         ]
       };
       // Built examples the reader has undone by deleting their
@@ -2394,6 +2345,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
             copyExampleLink(url, isVideo);
           });
         } else {
+
           copyExampleLink(url, isVideo);
         }
       }
@@ -2664,6 +2616,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         }
         // Batch -54 (2026-12-02, ছবি-ঝলকানি ফিক্স): এই স্লটে
         // হুবহু এই ছবিটাই যদি ইতিমধ্যে বসে থাকে, স্লট আবার
+
         // বানাবে না — নতুন <img> মানেই লোড হওয়া ছবি ফাঁকা
         // হয়ে যাওয়া আর লোড-কাউন্টডাউন নতুন করে শুরু।
         // ছবিটা এসে গিয়ে থাকলে onReady তখনই চলবে (বাটনের
@@ -2900,6 +2853,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         }
         if (!found) return false;
         if (reqTs && isFinite(reqTs) && reqTs > 0) {
+
           var provablyNew = true;
           for (var j = 0; j < list.length; j++) {
             if (heading.indexOf(list[j].match) === -1) continue;
@@ -3130,6 +3084,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // registration and pending entry together, with the
       // userState mirror rewritten so the ghost does not travel
       // to the next device. A record whose countdown is still
+
       // running is NEVER swept: it may be a fresh request made
       // on this very device whose document write is still in
       // flight. Silent — no toast.
@@ -3356,6 +3311,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         // moment, so the two places always show the same
         // remaining time.
         // Batch -55 (ব্যবহারকারী, 2026-12-02): কোনো উদাহরণ-
+
         // এন্ট্রির কাউন্টডাউন এই টিকে শেষ হলে (অনুরোধ →
         // চলমান) সেটা ধরে রাখা হয় — নিচে তালিকাটা আবার
         // সাজানো হবে, যাতে চলমান এন্ট্রি নিজে থেকে তার
@@ -3566,6 +3522,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // Swipe wrapper for one entry: the entry button slides
       // inside this clipped wrapper and reveals the Delete
       // button parked at its right edge.
+
       function updSwipeWrap(btn) {
         var wrap = document.createElement("div");
         wrap.className = "upd-swipe";
@@ -3813,6 +3770,7 @@ function updateLiveCount() {
         if (!it || !it.boxHTML) return "";
         for (var i = 0; i < 40; i++) {
           var meta = stepMetaForKey(cardId + ":p" + i);
+
           if (!meta) break;
           if (meta.match && meta.match.indexOf(match) !== -1) return cardId + ":p" + i;
         }
@@ -4058,6 +4016,7 @@ function updateLiveCount() {
           slot.hidden = true;
           slot.innerHTML = "";
         } else {
+
           if (!exampleRequests[key]) {
             // The request moment is stored with the request —
             // the countdown in the card and the countdown in
@@ -4278,6 +4237,7 @@ function updateLiveCount() {
               pb.type = "button";
               pb.className = "tool-btn prompt-main";
               pb.setAttribute("aria-label", "প্রম্পট দেখুন বা লুকান");
+
               pb.setAttribute("aria-pressed", "false");
               pb.innerHTML = EYE_OFF_SVG + "<span>প্রম্পট দেখুন</span>";
               pel.hidden = true;
@@ -4495,6 +4455,7 @@ function updateLiveCount() {
             }
           };
           if (boxBuilt) {
+
             eb2.classList.remove("requested");
             eb2.classList.add("has-example");
             var sb2 = eb2.querySelector("span");
@@ -4745,6 +4706,7 @@ function updateLiveCount() {
           }
           var queued = function () {
             srcReqQueueAdd(url);
+
             miSrcAddInput.value = "";
             miSrcAddForm.hidden = true;
             if (miSrcAddNote) {
@@ -4976,6 +4938,7 @@ function updateLiveCount() {
           sheetReturn = { scrollTop: miScroll ? miScroll.scrollTop : 0 };
           closeMaster();
           openSheet(id);
+
           // If the card did not actually open, drop the marker
           // so the next gallery-opened card is unaffected.
           if (!overlay.classList.contains("open")) sheetReturn = null;
@@ -5214,6 +5177,7 @@ function syncItemsFromState() {
   if (window.__applyDeletedCards) {
     var delIds = [];
     ITEMS.forEach(function (it) {
+
       var s = userState[String(it.id)] || {};
       if (s.deletedCard) delIds.push(it.id);
     });
@@ -5494,6 +5458,7 @@ document.addEventListener("keydown", function (e) {
     closeProfile();
   }
 }, true);
+
 document.getElementById("profilePhotoBtn").addEventListener("click", function () { profileFileEl.click(); });
 profileFileEl.addEventListener("change", function () {
   var file = profileFileEl.files && profileFileEl.files[0];
@@ -5726,6 +5691,7 @@ function initFirebase() {
             // উদাহরণ counts agree.
             // Batch -56: the ghost sweep only runs for the
             // UNSCOPED snapshot (the live pending listener),
+
             // whose pending set is complete. A card-scoped read
             // sees only that card's documents -- sweeping from
             // it would mistake every other card's live record
