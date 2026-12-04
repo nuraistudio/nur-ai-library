@@ -3264,3 +3264,125 @@ button, button * { font-family: var(--font-button); }
 .mi-mylist-item .t { display: block; font-family: var(--font-small); font-size: 14.5px; font-weight: 600; color: var(--text); line-height: 1.4; }
 .mi-mylist-item .s { display: block; font-family: var(--font-small); font-size: 13px; color: var(--muted); margin-top: 2px; }
 .mi-mylist-empty { font-family: var(--font-small); font-size: 13.5px; color: var(--muted); margin: 0; }
+/* ---------- Batch -68 (2026-12-04): public-view bottom tab bar ----------
+   The approved public-home sample's bottom navigation (হোম / প্রিয় /
+   আমার লিস্ট / অ্যাকাউন্ট). PUBLIC ONLY: the bar renders only under
+   body.is-public (set by applyViewerModeUI in app.js); the owner's
+   view never gets it. Light/dark follow the site variables. */
+.pub-tabbar { display: none; }
+body.is-public .pub-tabbar {
+  display: flex;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -4px 16px rgba(15, 15, 15, .07);
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+}
+:root[data-theme="dark"] body.is-public .pub-tabbar { box-shadow: 0 -4px 16px rgba(0, 0, 0, .35); }
+/* Content must never hide behind the bar in the public view. */
+body.is-public .wrap { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+.pub-tab {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  padding: 6px 2px 4px;
+  cursor: pointer;
+  color: var(--muted);
+  font-family: "Hind Siliguri", "Noto Sans Bengali", sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  -webkit-tap-highlight-color: transparent;
+}
+.pub-tab svg { display: block; }
+.pub-tab.active { color: var(--link); }
+.pub-tab[data-tab="fav"].active { color: var(--star); }
+.pub-tab[data-tab="list"].active { color: #b45309; }
+:root[data-theme="dark"] .pub-tab[data-tab="list"].active { color: #f2d98c; }
+/* The two public panels (sign-in prompt + অ্যাকাউন্ট) that swap with
+   the grid from the tab bar. */
+.pub-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  padding: 26px 18px;
+  margin-top: 16px;
+  text-align: center;
+}
+.pub-panel-title {
+  font-family: "Hind Siliguri", "Noto Sans Bengali", sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0 0 6px;
+}
+.pub-panel-text {
+  font-family: var(--font-small);
+  font-size: 14px;
+  color: var(--muted);
+  margin: 0 0 16px;
+}
+.pub-panel-btn {
+  font-family: "Hind Siliguri", "Noto Sans Bengali", sans-serif;
+  font-size: 14.5px;
+  font-weight: 600;
+  background: var(--link);
+  color: #ffffff;
+  border: 1px solid var(--link);
+  border-radius: 10px;
+  padding: 10px 20px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.pub-panel-btn.is-ghost {
+  background: transparent;
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+.pub-acct-photo {
+  display: block;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin: 0 auto 10px;
+}
+.pub-acct-initial {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  margin: 0 auto 10px;
+  background: var(--link);
+  color: #ffffff;
+  font-family: "Hind Siliguri", "Noto Sans Bengali", sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+}
+.pub-acct-initial.is-sil { background: var(--bg-hover); color: var(--muted); }
+.pub-acct-name {
+  font-family: "Hind Siliguri", "Noto Sans Bengali", sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0 0 2px;
+}
+.pub-acct-email {
+  font-family: var(--font-small);
+  font-size: 13.5px;
+  color: var(--muted);
+  margin: 0 0 16px;
+}
+.pub-acct-name + .pub-panel-btn { margin-top: 14px; }
