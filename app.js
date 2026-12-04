@@ -199,7 +199,7 @@ function mulberry32(a) {
         { bg: ["#2e1065", "#6d28d9", "#c084fc"], glow: "#d8b4fe", badge: ["#ffffff", "#f3e8ff"], ink: "#7c3aed" },
         { bg: ["#0f172a", "#155e75", "#22d3ee"], glow: "#67e8f9", badge: ["#ffffff", "#cffafe"], ink: "#0e7490" },
         { bg: ["#292524", "#92400e", "#fbbf24"], glow: "#fde68a", badge: ["#fffbeb", "#fef3c7"], ink: "#92400e" },
-        { bg: ["#500724", "#be185d", "#fb923c"], glow: "#fdba74", badge: ["#ffffff", "#ffe4e6"], ink: "#be185d" }
+        { bg: ["#500724", "#be185d", "#fb923c"], glow: "#fdba74", badge: ["#ffffff", "#ffe4e6"], ink: "#be123c" }
       ];
       function sparkPath(r) {
         var q = Math.round(r * 0.16 * 10) / 10;
@@ -698,6 +698,129 @@ var BN = "০১২৩৪৫৬৭৮৯";
       }
       window.__renderMyList = renderMyList;
 
+      // ---------- Public bottom tab bar (Batch -68) ----------
+      // The approved public-home sample's bottom navigation —
+      // হোম / প্রিয় / আমার লিস্ট / অ্যাকাউন্ট — live at last
+      // (it was a chat sample only until now; the user's order,
+      // 2026-12-04 evening call). The bar shows ONLY in the
+      // public view: the CSS keys off body.is-public (set by
+      // applyViewerModeUI), and every function here no-ops for
+      // the owner, whose view is untouched. The tabs drive the
+      // SAME state/render the header dropdown uses — প্রিয় =
+      // favOnly, আমার লিস্ট = the পরে দেখব status — over the
+      // viewer's own marks (viewerMarks above), so the two
+      // controls can never disagree. অ্যাকাউন্ট swaps the grid
+      // for an account panel whose buttons reuse the existing
+      // sign-in / sign-out flows by clicking the menu's own
+      // buttons — no auth code is duplicated here.
+      var pubTabbarEl = document.getElementById("pubTabbar");
+      var pubAcctPanelEl = document.getElementById("pubAcctPanel");
+      var pubSigninPromptEl = document.getElementById("pubSigninPrompt");
+      var pubAcctOpen = false;
+      var pubAcctSig = null;
+      function pubSignedIn() { return !!(fb && fb.user); }
+      function pubActiveTab() {
+        if (pubAcctOpen) return "account";
+        if (state.favOnly) return "fav";
+        if (state.status === "পরে দেখব") return "list";
+        return "home";
+      }
+      function pubClickAuthBtn(id) {
+        var b = document.getElementById(id);
+        if (b) b.click();
+      }
+      function renderPubAcct() {
+        if (!pubAcctPanelEl) return;
+        var user = (fb && fb.user) || null;
+        var sig = user ? (user.email + "|" + (user.displayName || "") + "|" + (user.photoURL || "")) : "out";
+        if (sig === pubAcctSig && !pubAcctPanelEl.hidden) return;
+        pubAcctSig = sig;
+        if (!user) {
+          pubAcctPanelEl.innerHTML =
+            '<span class="pub-acct-initial is-sil"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12a4.2 4.2 0 1 0-4.2-4.2A4.2 4.2 0 0 0 12 12zm0 2.1c-3.5 0-8.4 1.8-8.4 5.4v2.7h16.8v-2.7c0-3.6-4.9-5.4-8.4-5.4z"/></svg></span>' +
+            '<p class="pub-acct-name">সাইন ইন করা নেই</p>' +
+            '<p class="pub-panel-text">সাইন ইন করলে আপনার প্রিয় আর আমার লিস্টের চিহ্ন সব ডিভাইসে সেভ থাকবে।</p>' +
+            '<button type="button" class="pub-panel-btn" id="pubSignInBtn">Google দিয়ে সাইন ইন</button>';
+          var si = document.getElementById("pubSignInBtn");
+          if (si) si.addEventListener("click", function () { pubClickAuthBtn("signInBtn"); });
+          return;
+        }
+        var name = user.displayName || user.email || "";
+        var email = user.displayName ? (user.email || "") : "";
+        var av = user.photoURL
+          ? '<img class="pub-acct-photo" src="' + esc(user.photoURL) + '" alt="" />'
+          : '<span class="pub-acct-initial">' + esc((name || "?").charAt(0).toUpperCase()) + '</span>';
+        pubAcctPanelEl.innerHTML = av +
+          '<p class="pub-acct-name">' + esc(name) + '</p>' +
+          (email ? '<p class="pub-acct-email">' + esc(email) + '</p>' : '') +
+          '<button type="button" class="pub-panel-btn is-ghost" id="pubSignOutBtn">সাইন আউট</button>';
+        var so = document.getElementById("pubSignOutBtn");
+        if (so) so.addEventListener("click", function () { pubClickAuthBtn("signOutBtn"); });
+      }
+      // Runs at the end of every render(): keeps the bar's
+      // active tab, the account panel and the signed-out
+      // sign-in prompt in step with state + auth. For the
+      // owner it only makes sure the panels stay hidden.
+      function syncPubTabView() {
+        if (!pubTabbarEl) return;
+        if (canEdit()) {
+          if (pubAcctPanelEl) pubAcctPanelEl.hidden = true;
+          if (pubSigninPromptEl) pubSigninPromptEl.hidden = true;
+          return;
+        }
+        var tab = pubActiveTab();
+        Array.prototype.forEach.call(pubTabbarEl.querySelectorAll(".pub-tab"), function (b) {
+          var on = b.getAttribute("data-tab") === tab;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        // Signed out, প্রিয় / আমার লিস্ট have no account to
+        // hold marks yet — a simple sign-in prompt takes the
+        // grid's place (হোম keeps working as usual).
+        var showPrompt = !pubAcctOpen && !pubSignedIn() && (state.favOnly || state.status === "পরে দেখব");
+        if (pubAcctPanelEl) pubAcctPanelEl.hidden = !pubAcctOpen;
+        if (pubSigninPromptEl) pubSigninPromptEl.hidden = !showPrompt;
+        if (pubAcctOpen || showPrompt) {
+          galleryEl.hidden = true;
+          emptyEl.hidden = true;
+        }
+        if (pubAcctOpen) renderPubAcct();
+      }
+      window.__syncPubTabView = syncPubTabView;
+      function pubTabGo(tab) {
+        if (canEdit()) return;
+        if (tab === "account") {
+          pubAcctOpen = true;
+          render();
+          window.scrollTo({ top: 0 });
+          return;
+        }
+        pubAcctOpen = false;
+        if (tab === "fav") {
+          state.status = "all";
+          state.favOnly = true;
+        } else if (tab === "list") {
+          state.status = "পরে দেখব";
+          state.favOnly = false;
+        } else {
+          state.cat = "সব";
+          state.status = "নতুন";
+          state.favOnly = false;
+          state.src = "সব";
+          buildChips();
+          buildSrcList();
+        }
+        render();
+        window.scrollTo({ top: 0 });
+      }
+      if (pubTabbarEl) {
+        Array.prototype.forEach.call(pubTabbarEl.querySelectorAll(".pub-tab"), function (b) {
+          b.addEventListener("click", function () { pubTabGo(b.getAttribute("data-tab")); });
+        });
+      }
+      var pubPromptSignInBtn = document.getElementById("pubPromptSignIn");
+      if (pubPromptSignInBtn) pubPromptSignInBtn.addEventListener("click", function () { pubClickAuthBtn("signInBtn"); });
+
       // Favourites (★): the owner's picks live in Firestore userState
       // (favourite) and are synced into the favs map after sign-in;
       // toggling a star writes through persistState.
@@ -744,7 +867,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         Array.prototype.forEach.call(document.querySelectorAll("#masterOverlay .upd-item:not(.dyn)"), function (el) {
           if (el.getAttribute("data-card-id") !== String(id)) return;
           var w = el.closest ? el.closest(".upd-swipe") : null;
-          if (w) w.remove(); else el.remove();
+        if (w) w.remove(); else el.remove();
         });
       }
       function purgeCardTraces(id) {
@@ -1165,6 +1288,10 @@ var BN = "০১২৩৪৫৬৭৮৯";
 
         galleryEl.hidden = false;
         emptyEl.hidden = list.length !== 0;
+        // Batch -68: the public tab bar / account panel /
+        // sign-in prompt follow state + auth on every render
+        // (a no-op for the owner beyond keeping panels hidden).
+        syncPubTabView();
       }
 
       // ---------- Scroll lock ----------
@@ -2717,7 +2844,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
             if (lbSuppressClick) {
               lbSuppressClick = false;
               if (lbSuppressTimer) { clearTimeout(lbSuppressTimer); lbSuppressTimer = null; }
-              return;
+            return;
             }
             if (ev.target === exampleLightboxEl) closeExampleLightbox();
           });
@@ -4771,7 +4898,7 @@ function updateLiveCount() {
           sendSrcRequest(url).then(function () {
             var i = rest.indexOf(url);
             if (i !== -1) { rest.splice(i, 1); srcReqQueueSave(rest); }
-          }).catch(function () { /* stays queued for the next try */ });
+        }).catch(function () { /* stays queued for the next try */ });
         });
       }
       if (miSrcAddBtn && miSrcAddForm) {
@@ -5182,6 +5309,9 @@ function updateLiveCount() {
         state.favOnly = false;
         state.src = "সব";
         state.view = "gallery";
+        // Batch -68: Home also leaves the public অ্যাকাউন্ট
+        // panel — the tab bar falls back to হোম.
+        pubAcctOpen = false;
         syncStatusSeg();
         buildChips();
         buildSrcList();
