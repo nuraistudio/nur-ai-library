@@ -581,8 +581,8 @@
       .card:hover, .card:focus-visible { box-shadow: var(--shadow-lg); outline: none; }
       .card .thumb { line-height: 0; position: relative; }
       .card .thumb svg { width: 100%; height: auto; display: block; }
-      .card .thumb img, .sheet .thumb img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
-      .thumb-wrap { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; }
+      .card .thumb img, .sheet .thumb img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; display: block; }
+      .thumb-wrap { position: relative; display: block; width: 100%; aspect-ratio: 3 / 2; overflow: hidden; }
       .thumb-wrap img.framed { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; aspect-ratio: auto; display: block; -webkit-user-drag: none; user-select: none; }
       .sheet .thumb-wrap { cursor: grab; touch-action: none; }
       .sheet .thumb-wrap.dragging { cursor: grabbing; }
