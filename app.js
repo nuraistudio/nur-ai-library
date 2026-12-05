@@ -397,7 +397,7 @@ var gx = R(200 + (rnd() - 0.5) * 250), gy = R(112 + (rnd() - 0.5) * 110), gr = R
         ["ComfyUI MCP", "https://github.com/artokun/comfyui-mcp"],
         ["ElevenLabs Skills", "https://github.com/elevenlabs/skills"],
         ["AI Music Skills", "https://github.com/bitwize-music-studio/claude-ai-music-skills"],
-        ["Adobe Stock", "https://stock.adobe.com"],
+                ["Adobe Stock", "https://stock.adobe.com"],
         ["Shutterstock", "https://www.shutterstock.com"],
         ["Freepik", "https://www.freepik.com"],
         ["Amazon KDP", "https://kdp.amazon.com"],
@@ -629,7 +629,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         viewerMarks[k] = merged;
         saveStore(VIEWER_MARKS_KEY, viewerMarks);
         if (window.__persistViewerState) window.__persistViewerState();
-        renderMyList();
+              renderMyList();
       }
       function applyViewerMarks() {
         if (canEdit()) return;
@@ -715,8 +715,6 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // buttons — no auth code is duplicated here.
       var pubTabbarEl = document.getElementById("pubTabbar");
       var pubAcctPanelEl = document.getElementById("pubAcctPanel");
-      var pubSigninPromptEl = document.getElementById("pubSigninPrompt");
-      var pubAcctOpen = false;
       var pubAcctSig = null;
       function pubSignedIn() { return !!(fb && fb.user); }
       function pubActiveTab() {
@@ -876,7 +874,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
           return e.cardId !== id && String(e.key || "").split(":")[0] !== String(id);
         });
         if (updEntries.length !== before) { saveUpdEntries(); renderUpdateEntries(); }
-        sweepDeletedStaticUpdItems(id);
+              sweepDeletedStaticUpdItems(id);
         var hadReq = false;
         Object.keys(exampleRequests).forEach(function (key) {
           if (String(key).split(":")[0] !== String(id)) return;
@@ -1121,7 +1119,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         b.addEventListener("click", function () {
           state.status = b.getAttribute("data-dd-status");
           state.favOnly = b.getAttribute("data-dd-fav") === "1";
-          syncStatusSeg();
+                    syncStatusSeg();
           closeStatusDd();
           render();
         });
@@ -1368,7 +1366,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         var s = SOURCES[it.src] || {};
         var url = it.postUrl || s.url || location.href;
         var abs = url;
-        try { abs = new URL(url, location.href).href; } catch (e) {}
+              try { abs = new URL(url, location.href).href; } catch (e) {}
         if (navigator.share) {
           navigator.share({ title: it.title, text: it.title, url: abs }).catch(function (err) {
             if (err && err.name === "AbortError") return;
@@ -2066,7 +2064,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         // Mouse double-click fallback (same closeFn path, same
         // interactive-element exclusion); if a pair counter above
         // already closed the overlay this is a no-op.
-        overlayEl.addEventListener("dblclick", function (e) {
+      overlayEl.addEventListener("dblclick", function (e) {
           if (!isOpen()) return;
           if (isInteractive(e.target)) return;
           if (suppressed()) return; // the pair began on a button — not a close gesture
@@ -2340,16 +2338,16 @@ var BN = "০১২৩৪৫৬৭৮৯";
         "6": [
           { match: "প্রোডাক্টের ছবি আপলোড", ts: Date.UTC(2026, 10, 30, 11, 39, 28), img: "assets/example-card6-step2.webp", alt: "ধাপ ২-এর উদাহরণ — দিনের আলোতে তোলা মধুর জারের পরিষ্কার প্রোডাক্ট ছবি" },
           { match: "মেইন হিরো ছবি", ts: Date.UTC(2026, 10, 28, 19, 57, 33), img: "assets/hero-example-brand-poster.jpg", alt: "ধাপ ৩-এর প্রম্পট দিয়ে বানানো মেইন হিরো ছবির উদাহরণ" },
-          { match: "কাস্টমার ব্যবহারের সিন", ts: Date.UTC(2026, 10, 30, 14, 11, 34), img: "assets/example-card6-step4.webp", alt: "ধাপ ৪-এর উদাহরণ — সকালের নাশতার টেবিলে কাস্টমার টোস্টে মধু ঢালছে" },
+          { match: "কাস্টমার ব্যবহারের সিন", ts: Date.UTC(2026, 11, 5, 11, 32, 0), img: "assets/example-card6-step4-v2.webp", alt: "ধাপ ৪-এর উদাহরণ — সকালের নাশতার টেবিলে কাস্টমার টোস্টে মধু ঢালছে" },
           { match: "অফারের লেখার জায়গাসহ পোস্টার", ts: Date.UTC(2026, 11, 2, 15, 49, 29), img: "assets/example-card6-step5.webp", alt: "ধাপ ৫-এর উদাহরণ — ডানদিকে বড় মধুর জার, বাঁদিকে অফার-লেখার খালি জায়গা, উৎসবের মুডের পোস্টার" },
           { match: "কোলাজ স্টাইল পোস্টার", ts: Date.UTC(2026, 11, 3, 8, 6, 42), img: "assets/example-card6-step6.webp", alt: "ধাপ ৬-এর উদাহরণ — একই মধুর জারের কোলাজ পোস্টার: মাঝে হিরো শট, হাতে ধরা ক্লোজ-আপ, প্রাকৃতিক উপকরণসহ ফ্ল্যাট লে ও ব্যবহারের ক্লোজ-আপ" }
         ],
         "75": [
-          { match: "বিশেষজ্ঞের ভূমিকা", ts: Date.UTC(2026, 11, 2, 8, 6, 0), img: "assets/example-card75-technique1-v2.webp", alt: "টেকনিক ১-এর নতুন উদাহরণ — হোয়াইটবোর্ডে সেলস ফানেল বোঝাচ্ছেন সিনিয়র মার্কেটিং স্ট্রাটেজিস্ট" },
+          { match: "বিশেষজ্ঞের ভূমিকা", ts: Date.UTC(2026, 11, 5, 11, 32, 0), img: "assets/example-card75-technique1-v3.webp", alt: "টেকনিক ১-এর নতুন উদাহরণ — হোয়াইটবোর্ডে সেলস ফানেল বোঝাচ্ছেন সিনিয়র মার্কেটিং স্ট্রাটেজিস্ট" },
           { match: "নিজের পছন্দের নমুনা", ts: Date.UTC(2026, 11, 2, 8, 6, 0), img: "assets/example-card75-technique4.webp", alt: "টেকনিক ৪-এর উদাহরণ — হাতে লেখা নমুনা আর ল্যাপটপে নতুন লেখা, রাতের ডেস্ক" }
         ],
         "66": [
-          { match: "Whisk", ts: Date.UTC(2026, 10, 30, 15, 15, 26), img: "assets/example-card66-lifestyle.webp", alt: "ঢাকার ক্যাফেতে ঘড়ি পরা তরুণ — golden hour-এ তোলা লাইফস্টাইল ছবি" }
+          { match: "Whisk", ts: Date.UTC(2026, 11, 5, 11, 32, 0), img: "assets/example-card66-lifestyle-v2.webp", alt: "ঢাকার ক্যাফেতে ঘড়ি পরা তরুণ — golden hour-এ তোলা লাইফস্টাইল ছবি" }
         ],
         "58": [
           { match: "অডিট prompt", ts: Date.UTC(2026, 10, 30, 15, 15, 26), img: "assets/example-card58-audit.webp", alt: "কন্টেন্ট পারফরম্যান্সের analytics dashboard — কোন পোস্ট ভাইরাল, কোনটা ফ্লপ" }
@@ -2368,7 +2366,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
           { match: "Giant in the City", ts: Date.UTC(2026, 11, 1, 21, 13, 0), img: "assets/example-card78-step5-v2.webp", alt: "ধাপ ৫-এর উদাহরণ — ফিউচারিস্টিক শহরের কাঁচের টাওয়ারের মাঝে বসা দৈত্যাকার মানুষ, নিচে হলুদ ট্যাক্সি" },
           { match: "Cartoon Doppelgänger", ts: Date.UTC(2026, 11, 1, 18, 42, 0), img: "assets/example-card78-step6.webp", alt: "ধাপ ৬-এর উদাহরণ — বাস্তব মানুষের পাশে একই পোশাকে তার 3D কার্টুন ভার্সন, কাঁধে হাত রেখে হাসছে" },
           { match: "Time Traveller", ts: Date.UTC(2026, 11, 1, 18, 42, 0), img: "assets/example-card78-step7.webp", alt: "ধাপ ৭-এর উদাহরণ — একই মুখের ৫ যুগ: প্রাচীন রাজা, মধ্যযুগীয় যোদ্ধা, ১৯২০-এর ভদ্রলোক, আধুনিক উদ্যোক্তা ও সাইবারপাঙ্ক লিডার" },
-          { match: "Impossible Selfie", ts: Date.UTC(2026, 11, 1, 18, 42, 0), img: "assets/example-card78-step8.webp", alt: "ধাপ ৮-এর উদাহরণ — মহাকাশ স্টেশনের বাইরে ভাসমান নভোচারীর সেলফি, পেছনে নীল পৃথিবী" },
+          { match: "Impossible Selfie", ts: Date.UTC(2026, 11, 5, 11, 32, 0), img: "assets/example-card78-step8-v2.webp", alt: "ধাপ ৮-এর উদাহরণ — মহাকাশ স্টেশনের বাইরে ভাসমান নভোচারীর সেলফি, পেছনে নীল পৃথিবী" },
           { match: "গোপন টিপস", ts: Date.UTC(2026, 11, 1, 23, 16, 0), img: "assets/example-card78-bonus-v3.webp", alt: "বোনাস টিপসের উদাহরণ — সরাসরি আলোয় তোলা পরিষ্কার মুখের পোর্ট্রেট" }
         ],
         "39": [
@@ -2379,27 +2377,27 @@ var BN = "০১২৩৪৫৬৭৮৯";
         ],
         "50": [
           { match: "50 Viral Ideas", ts: Date.UTC(2026, 10, 30, 20, 0, 13), img: "assets/example-card50-prompt3.webp", alt: "প্রম্পট ৩-এর উদাহরণ — নোটবুকে ভাইরাল কনটেন্ট আইডিয়ার তালিকা, ফোনে ফেসবুক ফিড" },
-          { match: "Reels & Hook", ts: Date.UTC(2026, 11, 1, 21, 13, 0), img: "assets/example-card50-prompt4.webp", alt: "প্রম্পট ৪-এর উদাহরণ — রিং লাইটের সামনে ফোনে Reels বানাচ্ছেন ক্রিয়েটর, পাশে হুক-মেইন-CTA লেখা নোট ও আচারের জার" },
+          { match: "Reels & Hook", ts: Date.UTC(2026, 11, 5, 11, 32, 0), img: "assets/example-card50-prompt4-v2.webp", alt: "প্রম্পট ৪-এর উদাহরণ — রিং লাইটের সামনে ফোনে Reels বানাচ্ছেন ক্রিয়েটর, পাশে হুক-মেইন-CTA লেখা নোট ও আচারের জার" },
           { match: "Audit & Rewrite", ts: Date.UTC(2026, 10, 30, 20, 0, 11), img: "assets/example-card50-prompt5.webp", alt: "প্রম্পট ৫-এর উদাহরণ — ফোন ও ল্যাপটপে পোস্ট অডিট ও নতুন করে লেখা" },
           { match: "Content That Converts", ts: Date.UTC(2026, 11, 1, 16, 46, 0), img: "assets/example-card50-prompt6.webp", alt: "প্রম্পট ৬-এর উদাহরণ — ফোনে কাস্টমারের কমেন্ট ও মেসেজ, পাশে নোটবুকে কনটেন্ট আইডিয়া ও মধুর জার" }
         ],
         "26": [
-          { match: "High-Retention Viral Specialist", ts: Date.UTC(2026, 11, 2, 14, 54, 0), img: "assets/example-card26-prompt1.webp", alt: "Prompt ১-এর উদাহরণ — হোম স্টুডিওতে ক্যামেরার দিকে ঝুঁকে হুক রেকর্ড করছেন ক্রিয়েটর, পাশে রিটেনশন গ্রাফ" },
-          { match: "Documentary & Suspense", ts: Date.UTC(2026, 10, 30, 20, 0, 9), img: "assets/example-card26-prompt2.webp", alt: "Prompt ২-এর উদাহরণ — কুয়াশা-ভোরে নদীতে নৌকায় জেলে, ডকুমেন্টারি মুড" },
+          { match: "High-Retention Viral Specialist", ts: Date.UTC(2026, 11, 5, 11, 32, 0), img: "assets/example-card26-prompt1-v2.webp", alt: "Prompt ১-এর উদাহরণ — হোম স্টুডিওতে ক্যামেরার দিকে ঝুঁকে হুক রেকর্ড করছেন ক্রিয়েটর, পাশে রিটেনশন গ্রাফ" },
+          { match: "Documentary & Suspense", ts: Date.UTC(2026, 11, 5, 11, 32, 0), img: "assets/example-card26-prompt2-v2.webp", alt: "Prompt ২-এর উদাহরণ — কুয়াশা-ভোরে নদীতে নৌকায় জেলে, ডকুমেন্টারি মুড" },
           { match: "Watch-Time Strategist", ts: Date.UTC(2026, 10, 30, 20, 0, 35), img: "assets/example-card26-prompt3.webp", alt: "Prompt ৩-এর উদাহরণ — রিটেনশন গ্রাফ ও এডিট টাইমলাইনসহ ক্রিয়েটরের ডেস্ক" },
           { match: "Human Psychology & Climax Builder", ts: Date.UTC(2026, 11, 2, 14, 54, 0), img: "assets/example-card26-prompt4.webp", alt: "Prompt ৪-এর উদাহরণ — গোধূলিতে পাহাড়ের চূড়ায় গল্পের ক্লাইম্যাক্সে পৌঁছানো গল্পকার, নিচে শ্রোতারা" }
         ],
         "87": [
-          { match: "The Email Master", ts: Date.UTC(2026, 11, 2, 8, 6, 0), img: "assets/example-card87-step2.webp", alt: "ধাপ ২-এর উদাহরণ — ল্যাপটপে প্রফেশনাল ইমেইল লিখছেন আত্মবিশ্বাসী পেশাজীবী" },
-          { match: "The Meeting Intelligence", ts: Date.UTC(2026, 11, 2, 8, 59, 0), img: "assets/example-card87-step3.webp", alt: "ধাপ ৩-এর উদাহরণ — ল্যাপটপে মিটিং নোটস থেকে সাজানো সিদ্ধান্ত, অ্যাকশন আইটেম ও ডেডলাইনের সারাংশ" },
-          { match: "The Excel & Data Expert", ts: Date.UTC(2026, 11, 2, 12, 0, 0), img: "assets/example-card87-step4.webp", alt: "ধাপ ৪-এর উদাহরণ — ল্যাপটপে সেলস চার্টে লাল বৃত্তে চিহ্নিত অসঙ্গতি দেখছেন পেশাজীবী" },
+          { match: "The Email Master", ts: Date.UTC(2026, 11, 5, 11, 32, 0), img: "assets/example-card87-step2-v2.webp", alt: "ধাপ ২-এর উদাহরণ — ল্যাপটপে প্রফেশনাল ইমেইল লিখছেন আত্মবিশ্বাসী পেশাজীবী" },
+          { match: "The Meeting Intelligence", ts: Date.UTC(2026, 11, 5, 11, 32, 0), img: "assets/example-card87-step3-v2.webp", alt: "ধাপ ৩-এর উদাহরণ — ল্যাপটপে মিটিং নোটস থেকে সাজানো সিদ্ধান্ত, অ্যাকশন আইটেম ও ডেডলাইনের সারাংশ" },
+          { match: "The Excel & Data Expert", ts: Date.UTC(2026, 11, 5, 11, 32, 0), img: "assets/example-card87-step4-v2.webp", alt: "ধাপ ৪-এর উদাহরণ — ল্যাপটপে সেলস চার্টে লাল বৃত্তে চিহ্নিত অসঙ্গতি দেখছেন পেশাজীবী" },
           { match: "The Work Automator", ts: Date.UTC(2026, 11, 2, 12, 0, 0), img: "assets/example-card87-step5.webp", alt: "ধাপ ৫-এর উদাহরণ — ল্যাপটপে ইমেইল থেকে স্প্রেডশিট, ক্যালেন্ডার ও মেসেজে অটোমেশন ফ্লো" }
         ],
         "96": [
-          { match: "প্রতিদিনের ক্যাজুয়াল চ্যাট", ts: Date.UTC(2026, 11, 2, 8, 6, 0), img: "assets/example-card96-step1.webp", alt: "ধাপ ১-এর উদাহরণ — ক্যাফেতে বন্ধুর সঙ্গে ক্যাজুয়াল ইংরেজি চ্যাট" },
-          { match: "নিজের ভুল ধরার ব্যক্তিগত কোচ", ts: Date.UTC(2026, 11, 4, 8, 13, 0), img: "assets/example-card96-step2.webp", alt: "ধাপ ২-এর উদাহরণ — ফোনে AI কোচের সঙ্গে ইংরেজি বলার প্র্যাকটিস করছেন তরুণ, পাশে ল্যাপটপ" },
-          { match: "বিদেশি ক্লায়েন্টের সঙ্গে মিটিং", ts: Date.UTC(2026, 11, 2, 8, 6, 0), img: "assets/example-card96-step3.webp", alt: "ধাপ ৩-এর উদাহরণ — হেডসেট পরে ল্যাপটপে বিদেশি ক্লায়েন্টের সঙ্গে মিটিং" },
-          { match: "চাকরির ইন্টারভিউ / ভাইভা প্র্যাকটিস", ts: Date.UTC(2026, 11, 4, 8, 13, 0), img: "assets/example-card96-step4.webp", alt: "ধাপ ৪-এর উদাহরণ — অফিসে HR ম্যানেজারের সামনে চাকরির ইন্টারভিউ দিচ্ছেন তরুণ" }
+          { match: "প্রতিদিনের ক্যাজুয়াল চ্যাট", ts: Date.UTC(2026, 11, 5, 11, 32, 0), img: "assets/example-card96-step1-v2.webp", alt: "ধাপ ১-এর উদাহরণ — ক্যাফেতে বসে ক্যাজুয়াল ইংরেজি চ্যাট প্র্যাকটিস করছেন তিনি" },
+          { match: "নিজের ভুল ধরার ব্যক্তিগত কোচ", ts: Date.UTC(2026, 11, 5, 11, 32, 0), img: "assets/example-card96-step2-v2.webp", alt: "ধাপ ২-এর উদাহরণ — ফোনে AI কোচের সঙ্গে ইংরেজি বলার প্র্যাকটিস করছেন তিনি, পাশে ল্যাপটপ" },
+          { match: "বিদেশি ক্লায়েন্টের সঙ্গে মিটিং", ts: Date.UTC(2026, 11, 5, 11, 32, 0), img: "assets/example-card96-step3-v2.webp", alt: "ধাপ ৩-এর উদাহরণ — হেডসেট পরে ল্যাপটপে বিদেশি ক্লায়েন্টের সঙ্গে মিটিং" },
+          { match: "চাকরির ইন্টারভিউ / ভাইভা প্র্যাকটিস", ts: Date.UTC(2026, 11, 5, 11, 32, 0), img: "assets/example-card96-step4-v2.webp", alt: "ধাপ ৪-এর উদাহরণ — অফিসে HR ম্যানেজারের সামনে চাকরির ইন্টারভিউ দিচ্ছেন তিনি" }
         ],
         "89": [
           { match: "Media Buying Blueprint", ts: Date.UTC(2026, 11, 2, 8, 6, 0), img: "assets/example-card89-mediabuying.webp", alt: "Media Buying Blueprint প্রম্পটের উদাহরণ — অ্যাডস ড্যাশবোর্ড আর বাজেটের নোটবুক" },
@@ -2407,7 +2405,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
           { match: "৫টি ভিন্ন Ad Variation", ts: Date.UTC(2026, 11, 2, 8, 6, 0), img: "assets/example-card89-advariation.webp", alt: "৫টি ভিন্ন Ad Variation প্রম্পটের উদাহরণ — ডেস্কে সাজানো ৫টি আলাদা অ্যাড কনসেপ্ট" }
         ],
         "91": [
-          { match: "প্রম্পট", ts: Date.UTC(2026, 11, 2, 8, 6, 0), img: "assets/example-card91-prompt.webp", alt: "প্রম্পটের উদাহরণ — বাক্সের ভেতর ছোট্ট ঘর, ওপরে দৈত্য — একই মানুষের তিন রূপ" }
+          { match: "প্রম্পট", ts: Date.UTC(2026, 11, 5, 11, 32, 0), img: "assets/example-card91-prompt-v2.webp", alt: "প্রম্পটের উদাহরণ — বাক্সের ভেতর ছোট্ট ঘর, ওপরে দৈত্য — একই মানুষের তিন রূপ" }
         ],
         "100": [
           { match: "ল্যান্ডিং পেজ কপি", ts: Date.UTC(2026, 11, 4, 14, 12, 0), img: "assets/example-card100-step5-v2.webp", alt: "ধাপ ৫-এর নতুন উদাহরণ — ল্যাপটপে ক্যাশ অন ডেলিভারি ব্যাজসহ বাংলাদেশি ই-কমার্স ল্যান্ডিং পেজ, পাশে ফোনে ফেসবুক অ্যাড, ডেস্কে পার্সেল বাক্স" },
@@ -2417,14 +2415,14 @@ var BN = "০১২৩৪৫৬৭৮৯";
           { match: "প্রম্পট", ts: Date.UTC(2026, 11, 2, 10, 5, 0), img: "assets/example-card88-collage.webp", alt: "প্রম্পটের উদাহরণ — ৩×৩ গ্রিডে ৯ প্যানেলের ক্যারেক্টার কোলাজ: সার্ফবোর্ড, পাহাড়, পেপার প্লেন, কফি কাপ, দোলনা, জাগলিং, চ্যাট ইন্টারফেস, ওয়েটলিফটিং, চাঁদ — সব প্যানেলে একই মানুষ, কালো টি-শার্ট আর নীল জিন্স" }
         ],
         "108": [
-          { match: "প্রম্পট দিয়ে পুরো এডিট করান", ts: Date.UTC(2026, 11, 3, 11, 37, 0), img: "assets/example-card108-step2.webp", alt: "ধাপ ২-এর উদাহরণ — ফোনে ৯:১৬ ভার্টিকাল রিল, নিচে বড় বোল্ড সাবটাইটেলসহ তৈরি ভিডিও; পাশে ল্যাপটপে এডিটিং টাইমলাইন" }
+          { match: "প্রম্পট দিয়ে পুরো এডিট করান", ts: Date.UTC(2026, 11, 5, 11, 32, 0), img: "assets/example-card108-step2-v2.webp", alt: "ধাপ ২-এর উদাহরণ — ফোনে ৯:১৬ ভার্টিকাল রিল, নিচে বড় বোল্ড সাবটাইটেলসহ তৈরি ভিডিও; পাশে ল্যাপটপে এডিটিং টাইমলাইন" }
         ],
         "34": [
           { match: "Fill-in template — নিজে পূরণ করে ব্যবহার করো", ts: Date.UTC(2026, 11, 4, 8, 13, 0), img: "assets/example-card34-template.webp", alt: "Fill-in template-এর উদাহরণ — ল্যাপটপে CREATE ফ্রেমওয়ার্কের খালি টেমপ্লেট ফরম, পাশে নোটবুক আর কফি" }
         ],
         "116": [
           { match: "প্রতিপক্ষের চোখে প্ল্যান", ts: Date.UTC(2026, 11, 4, 8, 51, 0), img: "assets/example-card116-step1.webp", alt: "ধাপ ১-এর উদাহরণ — লাল চিহ্নে তিনটি দুর্বল জায়গা চিহ্নিত ব্যবসায়িক পরিকল্পনা, ম্যাগনিফাইং গ্লাস আর ল্যাপটপ" },
-          { match: "বিশেষজ্ঞ প্যানেল", ts: Date.UTC(2026, 11, 4, 9, 41, 0), img: "assets/example-card116-step2.webp", alt: "ধাপ ২-এর উদাহরণ — টেবিলে বসে তর্ক করছেন তিন ভিন্ন ভূমিকার বিশেষজ্ঞ — ডাক্তার, ইঞ্জিনিয়ার আর ব্যবসায়ী; পাশে দাঁড়িয়ে শুনছেন মডারেটর" },
+          { match: "বিশেষজ্ঞ প্যানেল", ts: Date.UTC(2026, 11, 5, 11, 32, 0), img: "assets/example-card116-step2-v2.webp", alt: "ধাপ ২-এর উদাহরণ — বিশেষজ্ঞ প্যানেলে একই মানুষের চারটি রূপ — ডাক্তার, ইঞ্জিনিয়ার, ব্যবসায়ী ও প্রেজেন্টার" },
           { match: "উল্টো দিক থেকে ভাবা", ts: Date.UTC(2026, 11, 4, 8, 51, 0), img: "assets/example-card116-step3.webp", alt: "ধাপ ৩-এর উদাহরণ — সোনালি তারকা লক্ষ্য থেকে নিচে আজকের ৬০ মিনিটের কাজ পর্যন্ত স্টিকি নোটের চেইন" },
           { match: "জ্ঞানের ফাঁক খোঁজা", ts: Date.UTC(2026, 11, 4, 14, 12, 0), img: "assets/example-card116-step4.webp", alt: "ধাপ ৪-এর উদাহরণ — হাতে লেখা নোটে লাল কলমে ফাঁক চিহ্নিত করা, ম্যাগনিফাইং গ্লাস আর লাল প্রশ্নবোধক চিহ্ন" },
           { match: "ব্যর্থতার আগেই ময়নাতদন্ত", ts: Date.UTC(2026, 11, 5, 11, 21, 0), img: "assets/example-card116-step5.webp", alt: "ধাপ ৫-এর উদাহরণ — প্রজেক্ট পোস্ট-মর্টেম রিপোর্ট: ব্যর্থতার ৫টি সম্ভাব্য কারণ, আগাম সতর্ক-সংকেত ও সস্তা সমাধানসহ" }
@@ -2578,7 +2576,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
           menu._menuCloseTimer = null;
           menu._menuClosing = false;
           menu.hidden = true;
-        }, EXAMPLE_MENU_CLOSE_MS);
+                }, EXAMPLE_MENU_CLOSE_MS);
       }
       function closeExampleMenus(except) {
         Array.prototype.forEach.call(document.querySelectorAll(".example-menu"), function (m) {
@@ -2856,7 +2854,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
           // iOS Safari's own pinch gesture event: blocking it
           // keeps the browser from page-zooming over the popup.
           exampleLightboxEl.addEventListener("gesturestart", function (ev) { ev.preventDefault(); });
-          document.addEventListener("keydown", function (ev) {
+                document.addEventListener("keydown", function (ev) {
             if (ev.key === "Escape" && !exampleLightboxEl.hidden) closeExampleLightbox();
           });
         }
@@ -3090,7 +3088,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         if (!it) return null;
         if (pk === "box") return it.example ? { text: it.example } : null;
         var list = BUILT_STEP_EXAMPLES[it.id];
-        if (!list) return null;
+                if (!list) return null;
         list = Array.isArray(list) ? list : [list];
         var meta = stepMetaForKey(key);
         var heading = (meta && meta.match) || "";
@@ -3552,7 +3550,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
       function waitMsForKey(key) {
         var w = STEP_WAIT_MS[key];
         return (typeof w === "number" && isFinite(w) && w > 0) ? w : FALLBACK_WAIT_MS;
-      }
+              }
       // The stored request moment for a key: a fresh request
       // stores { heading, ts }; older stores hold a plain
       // number or `true` (no moment — reads as time-up).
@@ -3659,9 +3657,9 @@ var BN = "০১২৩৪৫৬৭৮৯";
       var BUILT_EXAMPLE_TIMES = {
         "6|প্রোডাক্টের ছবি আপলোড": Date.UTC(2026, 10, 30, 11, 39, 28),
         "6|মেইন হিরো ছবি": Date.UTC(2026, 10, 28, 19, 57, 33),
-        "6|কাস্টমার ব্যবহারের সিন": Date.UTC(2026, 10, 30, 14, 11, 34),
-        "75|বিশেষজ্ঞের ভূমিকা": Date.UTC(2026, 10, 30, 15, 2, 0),
-        "66|Whisk": Date.UTC(2026, 10, 30, 15, 15, 26),
+        "6|কাস্টমার ব্যবহারের সিন": Date.UTC(2026, 11, 5, 11, 32, 0),
+        "75|বিশেষজ্ঞের ভূমিকা": Date.UTC(2026, 11, 5, 11, 32, 0),
+        "66|Whisk": Date.UTC(2026, 11, 5, 11, 32, 0),
         "58|অডিট prompt": Date.UTC(2026, 10, 30, 15, 15, 26),
         "74|৩ লাইনের প্রফেশনাল সামারি": Date.UTC(2026, 10, 30, 16, 18, 46),
         "74|STAR মেথডে উত্তর সাজানো": Date.UTC(2026, 10, 30, 16, 24, 55),
@@ -3675,19 +3673,19 @@ var BN = "০১২৩৪৫৬৭৮৯";
         "78|Giant in the City": Date.UTC(2026, 11, 1, 21, 13, 0),
         "78|Cartoon Doppelgänger": Date.UTC(2026, 11, 1, 18, 42, 0),
         "78|Time Traveller": Date.UTC(2026, 11, 1, 18, 42, 0),
-        "78|Impossible Selfie": Date.UTC(2026, 11, 1, 18, 42, 0),
+        "78|Impossible Selfie": Date.UTC(2026, 11, 5, 11, 32, 0),
         "39|ভাঁজ, ছেঁড়া": Date.UTC(2026, 10, 30, 19, 51, 36),
         "39|সাদা-কালো": Date.UTC(2026, 11, 1, 16, 46, 0),
         "39|Lighting": Date.UTC(2026, 10, 30, 20, 0, 8),
         "39|Print-ready master": Date.UTC(2026, 10, 30, 19, 51, 35),
         "50|50 Viral Ideas": Date.UTC(2026, 10, 30, 20, 0, 13),
-        "50|Reels & Hook": Date.UTC(2026, 11, 1, 21, 13, 0),
+        "50|Reels & Hook": Date.UTC(2026, 11, 5, 11, 32, 0),
         "50|Audit & Rewrite": Date.UTC(2026, 10, 30, 20, 0, 11),
         "50|Content That Converts": Date.UTC(2026, 11, 1, 16, 46, 0),
-        "26|Documentary & Suspense": Date.UTC(2026, 10, 30, 20, 0, 9),
+        "26|Documentary & Suspense": Date.UTC(2026, 11, 5, 11, 32, 0),
         "26|Watch-Time Strategist": Date.UTC(2026, 10, 30, 20, 0, 35),
         "88|প্রম্পট": Date.UTC(2026, 11, 2, 10, 5, 0),
-        "87|The Excel & Data Expert": Date.UTC(2026, 11, 2, 12, 0, 0),
+        "87|The Excel & Data Expert": Date.UTC(2026, 11, 5, 11, 32, 0),
         "87|The Work Automator": Date.UTC(2026, 11, 2, 12, 0, 0),
         "100|AI প্রম্পট — পেজ রেস্ট্রিক্টেড হলে রিকভারি ক্যাম্পেইন": Date.UTC(2026, 11, 2, 12, 0, 0)
       };
@@ -3767,7 +3765,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // A hand-written (static) entry already covers this built
       // example — no dynamic twin is created for it.
       function staticCovers(cardId, builtMatch) {
-        var items = document.querySelectorAll("#masterOverlay .upd-item:not(.dyn)");
+              var items = document.querySelectorAll("#masterOverlay .upd-item:not(.dyn)");
         for (var i = 0; i < items.length; i++) {
           if (+items[i].getAttribute("data-card-id") === cardId &&
               items[i].getAttribute("data-step-match") === builtMatch) return true;
@@ -4010,7 +4008,7 @@ function updateLiveCount() {
         });
         if (changed) saveUpdEntries();
         renderUpdateEntries();
-      }
+              }
       window.__syncUpdateEntries = syncUpdateEntries;
       // Sweep for swipe-deleted hand-written entries: a static
       // entry whose built example the reader undid is removed,
@@ -4488,7 +4486,7 @@ function updateLiveCount() {
             tools.className = "prompt-tools";
             lastTools = tools;
             var slot = document.createElement("div");
-            slot.className = "example-slot";
+                        slot.className = "example-slot";
             slot.hidden = true;
             var cb = makeToolBtn(COPY_SVG, "কপি", "এই প্রম্পটটি কপি করুন");
             cb.classList.add("prompt-copy");
@@ -4695,7 +4693,7 @@ function updateLiveCount() {
             };
             boxCopyBtnEl.className = "tool-btn";
             boxCopyBtnEl.innerHTML = COPY_SVG + "<span>কপি</span>";
-          } else {
+                      } else {
             // Restore the original separate buttons for every other card.
             boxTools.classList.remove("prompt-bar");
             document.getElementById("boxExampleBtn").classList.remove("bar-seg");
@@ -4932,7 +4930,7 @@ function updateLiveCount() {
             if (miSrcAddNote) {
               miSrcAddNote.hidden = false;
               miSrcAddNote.textContent = "পাঠানো হয়েছে — Mini যাচাই করে সোর্সটি যোগ করে দেবে";
-            }
+                          }
             showToast("সোর্সের অনুরোধ পাঠানো হয়েছে");
           }).catch(function (e) {
             console.warn("sourceRequests লেখা যায়নি:", e);
@@ -5093,7 +5091,7 @@ function updateLiveCount() {
         // A backdrop tap on the (dimmed) heading's spot = Home,
         // not just close (see clickOnHeadingArea).
         if (clickOnHeadingArea(e)) { goHome(); return; }
-        closeMaster();
+        closeSheet();
       });
       document.addEventListener("keydown", function (e) {
         if (e.key === "Escape") closeMaster();
@@ -5162,7 +5160,7 @@ function updateLiveCount() {
             // whose BUILT example is currently shown is closed
             // through its own উদাহরণ button — the canonical
             // toggle, so the shown-store, the button label and
-            // aria-pressed all stay consistent. A step whose
+                      // aria-pressed all stay consistent. A step whose
             // button lacks .has-example has no built example
             // (its slot, when visible at all, holds a pending
             // request note) and is NEVER pressed here: pressing
@@ -5684,7 +5682,7 @@ profileOverlay.addEventListener("click", function (e) {
   // the detail and menu overlays (goHome closes this popup
   // too, via its closeProfile call).
   if (window.__aiLibHeadingTap && window.__aiLibHeadingTap(e)) return;
-  closeProfile();
+    closeProfile();
 });
 document.addEventListener("keydown", function (e) {
   // Capture phase: প্রোফাইল খোলা থাকলে Escape শুধু প্রোফাইলই
@@ -5921,7 +5919,7 @@ function initFirebase() {
                 var dts = 0;
                 try { dts = v.requestedAt && v.requestedAt.toMillis ? v.requestedAt.toMillis() : 0; } catch (e) {}
                 if (!(key in doneMap) || dts > doneMap[key]) doneMap[key] = dts;
-              } else if (v.status === 'cancelled') {
+                              } else if (v.status === 'cancelled') {
                 cancelledList.push({ key: key, docId: d.id });
               } else if (v.status === 'pending') {
                 var ts = 0;
