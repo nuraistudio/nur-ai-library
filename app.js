@@ -977,12 +977,12 @@ var BN = "০১২৩৪৫৬৭৮৯";
         else frameStore[it.id] = { z: Math.round(fr.z * 1000) / 1000, fx: Math.round(fr.fx * 1000) / 1000, fy: Math.round(fr.fy * 1000) / 1000 };
         saveStore("library-frames-v1", frameStore);
       }
-      // Cover geometry: an image's base size as % of the 16:9 wrapper before
+      // Cover geometry: an image's base size as % of the 3:2 wrapper before
       // zoom, from its own aspect ratio.
       function frameGeom(el) {
-        // Generated magic art is exactly 16:9, so it needs no cover crop.
+        // Generated magic art is exactly 3:2, so it needs no cover crop.
         if (el.tagName !== "IMG") return { bw: 100, bh: 100 };
-        var A = el.naturalWidth / el.naturalHeight, C = 16 / 9;
+        var A = el.naturalWidth / el.naturalHeight, C = 3 / 2;
         if (A > C) return { bw: 100 * A / C, bh: 100 };
         return { bw: 100, bh: 100 * C / A };
       }
