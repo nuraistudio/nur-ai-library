@@ -1795,9 +1795,7 @@ export const CARDS = [
  "example": "",
  "hideExample": true,
  "defaultStatus": "নতুন"
-}
- },
-
+},
 {
  "id": 123,
  "title": "এক রাতেই বদলে গেল টেলিগ্রাম — Pavel Durov-এর ১৩টি নতুন ঘোষণা",
