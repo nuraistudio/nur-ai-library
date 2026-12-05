@@ -715,6 +715,8 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // buttons — no auth code is duplicated here.
       var pubTabbarEl = document.getElementById("pubTabbar");
       var pubAcctPanelEl = document.getElementById("pubAcctPanel");
+      var pubSigninPromptEl = document.getElementById("pubSigninPrompt");
+      var pubAcctOpen = false;
       var pubAcctSig = null;
       function pubSignedIn() { return !!(fb && fb.user); }
       function pubActiveTab() {
