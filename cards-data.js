@@ -2143,4 +2143,31 @@ export const CARDS = [
  "hideExample": true,
  "defaultStatus": "নতুন"
 }
+ ,
+ {
+ "id": 136,
+ "title": "Claude দিয়ে বানানো মোবাইল OS — পুরনো ফোনে নতুন জীবন (Cheip OS)",
+ "summary": "কেউ একজন Claude ব্যবহার করে Rust-এ পুরো একটা মোবাইল অপারেটিং সিস্টেম বানিয়েছেন — Cheip OS; পুরনো Nokia Lumia 735-এ চলে, Android ও Linux অ্যাপ সাপোর্ট, নিজস্ব ব্রাউজার, গান-রেডিও-পডকাস্টসহ",
+ "category": "AI খবর",
+ "sourceProfile": "Nasir Uddin Shamim",
+ "sourceKey": "nasir",
+ "sourceUrl": "https://www.facebook.com/NasirUShamim/posts/pfbid05FVmHv7BkUMf9go6bzWGCKXgHzv8JEQJ3bcrsKtZMCgZm7jn36ddCRhAcnujKHC5l",
+ "postDate": "2026-12-06",
+ "postDateLabel": "৬ ডিসেম্বর ২০২৬",
+ "collectedTimeLabel": "দুপুর ১২:০০",
+ "cover": "assets/card-136-ai.webp",
+ "aiThumbs": [
+  "assets/card-136-ai.webp"
+ ],
+ "aiThumbsAll": [
+  "card-136-ai.webp"
+ ],
+ "useCases": "",
+ "boxLabel": "বিস্তারিত",
+ "bodyHtml": "<p class='steps-intro'>কেউ একজন Claude ব্যবহার করে পুরো একটা মোবাইল অপারেটিং সিস্টেম বানিয়ে ফেলেছেন — পুরনো সাপোর্ট শেষ ফোনগুলোকে আবার জীবিত করার জন্য। নাম Cheip OS, লেখা হয়েছে Rust ভাষায়, ভিত্তিতে mainline Linux আর postmarketOS। ডেভেলপার এটা চালিয়ে দেখিয়েছেন পুরনো Nokia Lumia 735-এ।</p><div class='step-sec'><h4>১. Android আর Linux অ্যাপ সাপোর্ট</h4><ul class='step-list'><li>Cheip OS-এ Android অ্যাপের পাশাপাশি Linux অ্যাপও চলে।</li></ul></div><div class='step-sec'><h4>২. নিজের মতো সাজানো যায় এমন হোম স্ক্রিন আর উইজেট</h4><ul class='step-list'><li>হোম স্ক্রিন আর উইজেট নিজের মতো করে সাজানো যায়।</li></ul></div><div class='step-sec'><h4>৩. নানা ওয়ালপেপার আর আইকন স্টাইল</h4><ul class='step-list'><li>নানা রকম ওয়ালপেপার আর আইকন স্টাইল থেকে পছন্দমতো বেছে নেওয়া যায়।</li></ul></div><div class='step-sec'><h4>৪. নিজস্ব ব্রাউজার আর ফাইল ম্যানেজার</h4><ul class='step-list'><li>Cheip OS-এর নিজস্ব ব্রাউজার আর ফাইল ম্যানেজার আছে।</li></ul></div><div class='step-sec'><h4>৫. গান, রেডিও আর পডকাস্ট</h4><ul class='step-list'><li>গান শোনা, রেডিও আর পডকাস্ট — সবই OS-এর ভেতরেই আছে।</li></ul></div><div class='step-sec'><h4>৬. ক্যালেন্ডার, নোট আর ক্যালকুলেটর</h4><ul class='step-list'><li>ক্যালেন্ডার, নোট আর ক্যালকুলেটর — দরকারি সব টুলই সঙ্গে আছে।</li></ul></div><div class='step-sec'><h4>৭. Wi-Fi আর Bluetooth সাপোর্ট</h4><ul class='step-list'><li>Wi-Fi আর Bluetooth — দুটোই সাপোর্ট করে।</li></ul></div><div class='step-sec'><h4>৮. অটোমেটিক সফটওয়্যার আপডেট</h4><ul class='step-list'><li>সফটওয়্যার আপডেট আসে অটোমেটিক — হাতে করে আপডেট করতে হয় না।</li></ul></div><div class='step-sec'><h4>৯. অন্য ফোনে পোর্ট করার গাইড</h4><ul class='step-list'><li>ডেভেলপার Claude ব্যবহার করে অন্য ফোনে Cheip OS পোর্ট করার গাইডও দিয়ে দিয়েছেন। সোর্স: github.com/cheipstudio-cmyk/cheip-os</li></ul></div><div class='steps-lesson'><p class='lesson-label'>মনে রাখার কথা</p><p class='lesson-text'>ইলেকট্রনিক বর্জ্যের বিরুদ্ধে লড়াইটা ঠিক এভাবেই করতে হয় — পুরনো ফোন ফেলে না দিয়ে, AI দিয়ে তাতে নতুন জীবন দেওয়া যায়।</p></div>",
+ "promptText": "Claude দিয়ে বানানো মোবাইল OS — পুরনো ফোনে নতুন জীবন (Cheip OS)\n\nকেউ একজন Claude ব্যবহার করে পুরো একটা মোবাইল অপারেটিং সিস্টেম বানিয়ে ফেলেছেন — পুরনো সাপোর্ট শেষ ফোনগুলোকে আবার জীবিত করার জন্য। নাম Cheip OS, লেখা হয়েছে Rust ভাষায়, ভিত্তিতে mainline Linux আর postmarketOS। ডেভেলপার এটা চালিয়ে দেখিয়েছেন পুরনো Nokia Lumia 735-এ।\n\n১. Android আর Linux অ্যাপ সাপোর্ট\n• Cheip OS-এ Android অ্যাপের পাশাপাশি Linux অ্যাপও চলে।\n\n২. নিজের মতো সাজানো যায় এমন হোম স্ক্রিন আর উইজেট\n• হোম স্ক্রিন আর উইজেট নিজের মতো করে সাজানো যায়।\n\n৩. নানা ওয়ালপেপার আর আইকন স্টাইল\n• নানা রকম ওয়ালপেপার আর আইকন স্টাইল থেকে পছন্দমতো বেছে নেওয়া যায়।\n\n৪. নিজস্ব ব্রাউজার আর ফাইল ম্যানেজার\n• Cheip OS-এর নিজস্ব ব্রাউজার আর ফাইল ম্যানেজার আছে।\n\n৫. গান, রেডিও আর পডকাস্ট\n• গান শোনা, রেডিও আর পডকাস্ট — সবই OS-এর ভেতরেই আছে।\n\n৬. ক্যালেন্ডার, নোট আর ক্যালকুলেটর\n• ক্যালেন্ডার, নোট আর ক্যালকুলেটর — দরকারি সব টুলই সঙ্গে আছে।\n\n৭. Wi-Fi আর Bluetooth সাপোর্ট\n• Wi-Fi আর Bluetooth — দুটোই সাপোর্ট করে।\n\n৮. অটোমেটিক সফটওয়্যার আপডেট\n• সফটওয়্যার আপডেট আসে অটোমেটিক — হাতে করে আপডেট করতে হয় না।\n\n৯. অন্য ফোনে পোর্ট করার গাইড\n• ডেভেলপার Claude ব্যবহার করে অন্য ফোনে Cheip OS পোর্ট করার গাইডও দিয়ে দিয়েছেন। সোর্স: github.com/cheipstudio-cmyk/cheip-os\n\nমনে রাখার কথা\nইলেকট্রনিক বর্জ্যের বিরুদ্ধে লড়াইটা ঠিক এভাবেই করতে হয় — পুরনো ফোন ফেলে না দিয়ে, AI দিয়ে তাতে নতুন জীবন দেওয়া যায়।",
+ "example": "",
+ "hideExample": true,
+ "defaultStatus": "নতুন"
+ }
  ];
