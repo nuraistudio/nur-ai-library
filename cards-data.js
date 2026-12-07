@@ -2178,7 +2178,7 @@ export const CARDS = [
  "category": "ফ্রি রিসোর্স",
  "sourceProfile": "Nasir Uddin Shamim",
  "sourceKey": "nasir",
- "sourceUrl": "https://www.facebook.com/reel/1634200547970290/"
+ "sourceUrl": "https://www.facebook.com/reel/1634200547970290/",
  "postDate": "2026-12-06",
  "postDateLabel": "৬ ডিসেম্বর ২০২৬",
  "collectedTimeLabel": "বিকেল ৫:০১",
