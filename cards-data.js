@@ -2508,4 +2508,51 @@ export const CARDS = [
  "bodyHtml": "<p class='steps-intro'>নিজের ছবি আপলোড করে ChatGPT-তে প্রম্পট দিলেই তৈরি হবে বৃষ্টির পর রাতের নিয়ন-আলোয় ভেজা বাস্কেটবল কোর্টে দাঁড়ানো সিনেমাটিক ফ্যাশন ছবি — পোস্টে ৬টি ছবি ছিল, প্রতিটার প্রম্পট আলাদা করে ছবির বিবরণে দেওয়া; এখানে ১ম ছবির পুরো প্রম্পট হুবহু দেওয়া হলো।</p><div class='step-sec'><h4>১. নিয়ন বাস্কেটবল কোর্টে ফ্যাশন এডিটোরিয়াল (ছবি ১)</h4><ul class='step-list'><li>বৃষ্টির পর রাতের নিয়ন-আলোয় ভেজা বাস্কেটবল কোর্টের মাঝখানে দাঁড়ানো — ভেজা অ্যাসফল্টে হলুদ আর টিল রঙের আলোর প্রতিফলন, মাটিতে সিনেমাটিক কুয়াশা।</li><li>লম্বা হলুদ ভার্সিটি জ্যাকেট — পেছনে আর হাতায় কালো অ্যানিমে-ধাঁচের ছবি আর গ্রাফিতি, নিচে ফিটেড সাদা শার্ট, হলুদ সেলাইয়ের কালো ছেঁড়া জিন্স আর হাই-টপ স্নিকার্স।</li><li>হাতে বাস্কেটবল; পেছনে জ্বলজ্বলে “CHASE GREATNESS” গ্রাফিতি, চারপাশে নিয়ন সাইন আর দূরে আলো-ঝলমলে শহরের ভবন; ওপরের কোর্ট-লাইটের নাটকীয় স্পটলাইট।</li></ul><p class='step-prompt' data-ptype='image'>\"A dramatic full-shot cinematic portrait of a confident young man standing in the middle of a neon-lit basketball court at night after rainfall, uploaded face as reference with complete facial accuracy and ultra-detailed realism, wearing a long yellow varsity jacket with black anime-style illustrations and graffiti symbols painted across the back and sleeves, layered over a fitted white shirt, black ripped jeans with yellow stitched details, and premium high-top sneakers inspired by luxury sneaker advertisements, holding a basketball branded like a viral sports campaign while neon signs flicker around the court, giant illuminated city buildings towering in the distance, wet asphalt reflecting vibrant yellow and teal lighting, cinematic fog rolling across the ground, massive distressed graffiti text reading “CHASE GREATNESS” glowing behind the character, dramatic spotlight effect from overhead court lights, intense shadows and glossy textures on the jacket and pavement, shallow depth of field with cinematic bokeh lights, dynamic low-angle composition, modern streetwear fashion editorial aesthetic, hyper-realistic digital art, shot on a 35mm lens, aspect ratio 3:4.\"</p></div>",
  "promptText": "A dramatic full-shot cinematic portrait of a confident young man standing in the middle of a neon-lit basketball court at night after rainfall, uploaded face as reference with complete facial accuracy and ultra-detailed realism, wearing a long yellow varsity jacket with black anime-style illustrations and graffiti symbols painted across the back and sleeves, layered over a fitted white shirt, black ripped jeans with yellow stitched details, and premium high-top sneakers inspired by luxury sneaker advertisements, holding a basketball branded like a viral sports campaign while neon signs flicker around the court, giant illuminated city buildings towering in the distance, wet asphalt reflecting vibrant yellow and teal lighting, cinematic fog rolling across the ground, massive distressed graffiti text reading “CHASE GREATNESS” glowing behind the character, dramatic spotlight effect from overhead court lights, intense shadows and glossy textures on the jacket and pavement, shallow depth of field with cinematic bokeh lights, dynamic low-angle composition, modern streetwear fashion editorial aesthetic, hyper-realistic digital art, shot on a 35mm lens, aspect ratio 3:4."
 }
+ ,
+ {
+ "id": 154,
+ "title": "কুয়াশাচ্ছন্ন রাস্তায় কাগজের চিঠির বৃষ্টি — নিজের ছবি দিয়ে ১টি প্রম্পট",
+ "summary": "নিজের ছবি আপলোড করে ChatGPT-তে প্রম্পট দিলেই তৈরি হবে কুয়াশাচ্ছন্ন ফাঁকা রাস্তায় কাগজের চিঠির বৃষ্টির মধ্যে দাঁড়ানো সিনেমাটিক এডিটোরিয়াল ছবি — এক হাতে চিঠি ধরা, গায়ে ঢিলেঢালা চারকোল কোট; পোস্টের ১৪টি ছবির মধ্যে ১ম ছবির পুরো প্রম্পট হুবহু দেওয়া হলো",
+ "category": "প্রম্পট",
+ "sourceProfile": "AI Trends",
+ "sourceKey": "aitends",
+ "sourceUrl": "https://www.facebook.com/aitrendstools/posts/pfbid02ZQJB1FXg3tbXUBRW9nesccsLinamy5ALcaZ4KHXz6KxxzXDCk1camXieaubYQPpKl",
+ "postDate": "2026-11-29",
+ "postDateLabel": "২৯ নভেম্বর ২০২৬",
+ "collectedTimeLabel": "বিকেল ৫:৫০",
+ "cover": "assets/card-154-ai.webp",
+ "aiThumbs": [
+  "assets/card-154-ai.webp"
+ ],
+ "aiThumbsAll": [
+  "card-154-ai.webp"
+ ],
+ "useCases": "",
+ "boxLabel": "বিস্তারিত",
+ "bodyHtml": "<p class='steps-intro'>নিজের ছবি আপলোড করে ChatGPT-তে প্রম্পট দিলেই তৈরি হবে কুয়াশাচ্ছন্ন ফাঁকা রাস্তায় কাগজের চিঠির বৃষ্টির মধ্যে দাঁড়ানো সিনেমাটিক এডিটোরিয়াল ছবি — পোস্টে ১৪টি ছবি ছিল, প্রতিটার প্রম্পট আলাদা করে ছবির বিবরণে দেওয়া; এখানে ১ম ছবির পুরো প্রম্পট হুবহু দেওয়া হলো।</p><div class='step-sec'><h4>১. কুয়াশাচ্ছন্ন রাস্তায় কাগজের চিঠির বৃষ্টি (ছবি ১)</h4><ul class='step-list'><li>কুয়াশাচ্ছন্ন ফাঁকা রাস্তায় দাঁড়ানো — চারপাশে তুষারের মতো ঝরছে শত শত কাগজের চিঠি, একটা চিঠি ধরতে হাত তোলা, মুখ আকাশের দিকে।</li><li>ঢিলেঢালা চারকোল কোট, ঢিলে কালো ট্রাউজার আর কালো বুট; ভেজা পেভমেন্টে সাদা চকে লেখা।</li><li>বাতাসে ভাসমান চিঠিগুলো মিলে ওপরে “2027” সংখ্যা তৈরি করছে; ধূসর কুয়াশা, ফ্যাকাশে কাগজের সাদা আর চারকোল রঙ, হালকা ফিল্ম গ্রেইন, কাব্যিক স্বপ্নিল আবহ।</li></ul><p class='step-prompt' data-ptype='image'>\"Ultra-realistic surreal cinematic editorial photograph featuring a man, uploaded face as reference, standing in a foggy empty street as hundreds of paper letters fall around him like snow. The subject is positioned in the center of the frame, photographed in a full-body composition, one hand raised catching a letter, looking upward. He wears an oversized charcoal coat, loose dark trousers, and dark boots. The falling letters gather in the air to form the numbers \"2027\" above him, and the wet pavement below is chalked with \"@AI Trends\" in thin white letters. Muted grey fog, pale paper white and charcoal, subtle film grain, poetic and dreamlike mood, vertical 9:16 composition.\"</p></div>",
+ "promptText": "Ultra-realistic surreal cinematic editorial photograph featuring a man, uploaded face as reference, standing in a foggy empty street as hundreds of paper letters fall around him like snow. The subject is positioned in the center of the frame, photographed in a full-body composition, one hand raised catching a letter, looking upward. He wears an oversized charcoal coat, loose dark trousers, and dark boots. The falling letters gather in the air to form the numbers \"2027\" above him, and the wet pavement below is chalked with \"@AI Trends\" in thin white letters. Muted grey fog, pale paper white and charcoal, subtle film grain, poetic and dreamlike mood, vertical 9:16 composition."
+},
+ {
+ "id": 155,
+ "title": "কুয়াশায় ঢাকা বাতিঘরের পাদদেশে দাঁড়ানো — নিজের ছবি দিয়ে ১টি প্রম্পট",
+ "summary": "নিজের ছবি আপলোড করে ChatGPT-তে প্রম্পট দিলেই তৈরি হবে ঘন সমুদ্র-কুয়াশায় ঢাকা উঁচু বাতিঘরের পাদদেশে দাঁড়ানো সিনেমাটিক এডিটোরিয়াল ছবি — ক্রিম রঙের ফিশারম্যান সোয়েটার, নিচ থেকে লো-অ্যাঙ্গেল; প্রম্পটটি লেখকের কমেন্টে দেওয়া ছিল, পুরোটা হুবহু দেওয়া হলো",
+ "category": "প্রম্পট",
+ "sourceProfile": "AI Trends",
+ "sourceKey": "aitends",
+ "sourceUrl": "https://www.facebook.com/aitrendstools/posts/pfbid0ejaeaRqadFW8axb1PWxeEFB82yUNrxegB5FSn1vupAkRCF24WxtcYFwWKQGKyTvvl",
+ "postDate": "2026-11-29",
+ "postDateLabel": "২৯ নভেম্বর ২০২৬",
+ "collectedTimeLabel": "বিকেল ৫:৫০",
+ "cover": "assets/card-155-ai.webp",
+ "aiThumbs": [
+  "assets/card-155-ai.webp"
+ ],
+ "aiThumbsAll": [
+  "card-155-ai.webp"
+ ],
+ "useCases": "",
+ "boxLabel": "বিস্তারিত",
+ "bodyHtml": "<p class='steps-intro'>নিজের ছবি আপলোড করে ChatGPT-তে প্রম্পট দিলেই তৈরি হবে ঘন সমুদ্র-কুয়াশায় ঢাকা উঁচু বাতিঘরের পাদদেশে দাঁড়ানো সিনেমাটিক এডিটোরিয়াল ছবি — পোস্টে ১টি ছবি ছিল, প্রম্পটটি লেখকের কমেন্টে দেওয়া; এখানে পুরো প্রম্পট হুবহু দেওয়া হলো।</p><div class='step-sec'><h4>১. কুয়াশায় ঢাকা বাতিঘরের পাদদেশে (ছবি ১)</h4><ul class='step-list'><li>ঘন সমুদ্র-কুয়াশায় ঢাকা উঁচু পুরনো বাতিঘরের পাদদেশে দাঁড়ানো — নিচ থেকে লো-অ্যাঙ্গেল, সাদা কুয়াশায় মিলিয়ে যাওয়া বাতিঘরের চূড়া।</li><li>ঢিলেঢালা ক্রিম রঙের ফিশারম্যান সোয়েটার, ঢিলে কালো ট্রাউজার আর পুরনো বুট; বাতিঘরের ক্ষীণ আলো কুয়াশার ভেতর দিয়ে মৃদু জ্বলছে।</li><li>ওপরে কুয়াশায় মিলিয়ে যাওয়া বড় পাতলা সাদা “2027” লেখা, নিচে বাম কোণে ছোট “@AI Trends”; ধূসর, ক্রিম আর ফ্যাকাশে নীল রঙ, শান্ত রহস্যময় আবহ।</li></ul><p class='step-prompt' data-ptype='image'>\"Ultra-realistic cinematic atmospheric editorial photograph featuring a man, uploaded face as reference, standing at the base of a tall weathered lighthouse completely wrapped in dense sea fog. The subject is positioned in the lower-center of the frame, photographed from a low angle, his body small against the towering lighthouse fading upward into white fog. He wears an oversized cream fisherman's sweater, loose dark trousers, and worn boots. The lighthouse's faint lamp glows softly through the mist above him. Typography: \"2027\" in large thin white letters dissolving into the fog in the upper portion, and a small \"@AI Trends\" in the lower-left corner. Muted grey, cream and pale blue palette, subtle film grain, quiet and mysterious mood, vertical 9:16 composition.\"</p></div>",
+ "promptText": "Ultra-realistic cinematic atmospheric editorial photograph featuring a man, uploaded face as reference, standing at the base of a tall weathered lighthouse completely wrapped in dense sea fog. The subject is positioned in the lower-center of the frame, photographed from a low angle, his body small against the towering lighthouse fading upward into white fog. He wears an oversized cream fisherman's sweater, loose dark trousers, and worn boots. The lighthouse's faint lamp glows softly through the mist above him. Typography: \"2027\" in large thin white letters dissolving into the fog in the upper portion, and a small \"@AI Trends\" in the lower-left corner. Muted grey, cream and pale blue palette, subtle film grain, quiet and mysterious mood, vertical 9:16 composition."
+}
   ];
