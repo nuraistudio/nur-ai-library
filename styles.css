@@ -3788,3 +3788,31 @@ body.is-public .wrap { padding-bottom: calc(150px + env(safe-area-inset-bottom))
   font-size: 13px;
 }
 .src-review-btns .src-discard-btn svg { display: block; flex: 0 0 auto; }
+
+/* ---------- Batch -81 (2026-12-07, user's voice feedback) ----------
+   The review popup must stay inside the visible screen:
+   the box no longer grows past the phone's viewport. Its
+   height is capped at the visible height minus the
+   overlay's own 28px top + 28px bottom padding, the box
+   becomes a column flex so the header stays fixed at
+   the top, and the item list takes the room left over
+   and scrolls inside the box (min-height:0 is what lets
+   the list actually shrink instead of stretching the
+   box). The batch -78 grouped-list look is untouched:
+   the list keeps its overflow-x clipping from the
+   shorthand above and only the Y axis turns scrollable.
+   The empty state keeps its overflow:visible — that
+   rule's specificity is higher and there is nothing to
+   scroll. The 100vh line is the fallback; 100dvh tracks
+   the phone's visible height as browser chrome shows
+   and hides. */
+.src-review-box {
+  display: flex; flex-direction: column;
+  max-height: calc(100vh - 56px);
+  max-height: calc(100dvh - 56px);
+}
+.src-review-head { flex: 0 0 auto; }
+.src-review-list {
+  flex: 1 1 auto; min-height: 0;
+  overflow-y: auto; overscroll-behavior: contain;
+}
