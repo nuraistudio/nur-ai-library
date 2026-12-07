@@ -88,7 +88,10 @@ function saveSrcTogglesLocal() {
 // Batch -74 (2026-12-07, user's order): under the source
 // cards, above the add-a-source form, a row of amount
 // buttons (৫ / ১০ / ১৫ / ২০টি কার্ড) picks how many cards
-// one toggle press grants. The choice (srcAmount) is one
+// one toggle press grants. Batch -80 (2026-12-07, user's
+// voice feedback): the choices are now ৩ / ৫ / ১০ / ১৫টি
+// কার্ড — 20 is gone, 3 is new; the default stays 5. The
+// choice (srcAmount) is one
 // number shared by all sources; it persists in
 // localStorage and in the same settings doc (field
 // srcAmount). Turning a toggle ON also writes
@@ -97,7 +100,7 @@ function saveSrcTogglesLocal() {
 // lands (cards now arrive one by one), and the source
 // card's status line counts live from srcQuota.
 var SRC_AMOUNT_KEY = "ai-lib-src-amount-v1";
-var SRC_AMOUNTS = [5, 10, 15, 20];
+var SRC_AMOUNTS = [3, 5, 10, 15];
 var srcAmount = 5;
 try {
   var srcAmountSaved = Number(window.localStorage.getItem(SRC_AMOUNT_KEY) || 0);
@@ -5082,12 +5085,21 @@ function updateLiveCount() {
         items.forEach(function (e, ei) {
           if (!e) return;
           var addSent = sentAdds.indexOf(reviewAddId(key, e)) !== -1;
+          // Batch -80 (2026-12-07, user's voice feedback):
+          // a small muted WHY line under the heading (the
+          // skipped entry's own "why", one line, ellipsis
+          // when long), and "বাদ দাও" is now an ICON-ONLY
+          // button — a trash glyph, no text; the aria-label
+          // keeps its name and the discard behaviour (the
+          // same onSrcDiscardClick + srcDiscarded write) is
+          // untouched.
           html += '<div class="src-review-item">' +
             '<p class="src-review-item-head">' + esc(skipHead(e.t)) + '</p>' +
+            (e.why ? '<p class="src-review-item-why">' + esc(e.why) + '</p>' : '') +
             (e.url ? '<a class="src-link" href="' + esc(e.url) + '" target="_blank" rel="noopener">আসল পোস্ট</a>' : '') +
             '<div class="src-review-btns">' +
               '<button type="button" class="chip src-add-btn" data-key="' + esc(key) + '" data-idx="' + ei + '"' + (addSent ? ' disabled' : '') + '>' + (addSent ? 'অনুরোধ পাঠানো হয়েছে' : 'যুক্ত করো') + '</button>' +
-              '<button type="button" class="chip src-discard-btn" data-key="' + esc(key) + '" data-idx="' + ei + '">বাদ দাও</button>' +
+              '<button type="button" class="chip src-discard-btn" data-key="' + esc(key) + '" data-idx="' + ei + '" aria-label="বাদ দাও" title="বাদ দাও"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6.5 7l.9 12.1A1 1 0 0 0 8.4 20h7.2a1 1 0 0 0 1-0.9L17.5 7"/><path d="M10 11v5M14 11v5"/></svg></button>' +
             '</div>' +
             '</div>';
         });
