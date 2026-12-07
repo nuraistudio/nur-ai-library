@@ -3563,3 +3563,14 @@ body.is-public .wrap { padding-bottom: calc(150px + env(safe-area-inset-bottom))
   cursor: pointer;
 }
 .src-add-btn[disabled] { opacity: .6; cursor: default; font-weight: 500; }
+/* Batch -77: the review item's "বাদ দাও" button — same
+   chip shape as "যুক্ত করো" but muted, so the two read
+   apart at a glance. */
+.src-discard-btn {
+  flex: 0 0 auto;
+  min-height: 32px; padding: 2px 12px;
+  font-family: var(--font-button); font-size: 13.5px; font-weight: 600;
+  cursor: pointer;
+  background: transparent; color: var(--muted);
+  border-color: var(--border);
+}

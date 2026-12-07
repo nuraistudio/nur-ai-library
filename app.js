@@ -112,6 +112,13 @@ var srcQuota = {};
 // from the collection digests of 2026-12-07) is the
 // fallback, so the counts line is right from the first open.
 var srcStats = {};
+// Batch -77 (2026-12-07, user's order): posts the owner
+// threw away from the review list ("বাদ দাও") — each
+// post's url (its title when it has no url) is kept in
+// the same settings doc (field srcDiscarded) so Mini's
+// collection runs never bring them back into a skipped
+// list.
+var srcDiscarded = [];
 var SRC_STATS_SEED = {"nasir":{"reviewed":68,"taken":68,"skipped":[]},"ashib":{"reviewed":22,"taken":22,"skipped":[]},"aitends":{"reviewed":56,"taken":8,"skipped":[{"d":"৭ ডিসেম্বর ২০২৬","t":"ছবির সেট (১১টি ছবি) — 'Open ChatGPT → Upload Your Image → Copy and Paste the Prompt' ধাঁচের ছবির সেট","why":"প্রম্পট শুধু ছবির ভেতরের লেখায় ছিল — লেখা আকারে প্রম্পট পাওয়া যায়নি","url":"https://www.facebook.com/aitrendstools/posts/pfbid024LRLefgkouTou8h3M1H2zWsUtitB7vsoTCq6GHJxvWuaeyjLebXBu5dUJNqTzqoHl"},{"d":"৭ ডিসেম্বর ২০২৬","t":"ভিডিও পোস্ট — ক্যাপশন নেই","why":"বিষয় শনাক্ত করা যায়নি — কার্ডের মতো কনটেন্ট নেই","url":""},{"d":"৬ ডিসেম্বর ২০২৬","t":"ছবির সেট (১২টি ছবি) — 'Open ChatGPT → Upload Your Image → Copy and Paste the Prompt' ধাঁচের ছবির সেট","why":"প্রম্পট শুধু ছবির ভেতরের লেখায় ছিল — লেখা আকারে প্রম্পট পাওয়া যায়নি","url":""},{"d":"৬ ডিসেম্বর ২০২৬","t":"ছবির সেট (৮টি ছবি) — 'Open ChatGPT → Upload Your Image → Copy and Paste the Prompt' ধাঁচের ছবির সেট, ক্যাপশন '🔥🔥'","why":"প্রম্পট শুধু ছবির ভেতরের লেখায় ছিল — লেখা আকারে প্রম্পট পাওয়া যায়নি","url":""},{"d":"৬ ডিসেম্বর ২০২৬","t":"ভিডিও — অ্যানিমেটেড হাতি, রাতের সাভানা","why":"ক্যাপশন/প্রম্পট নেই","url":""},{"d":"৬ ডিসেম্বর ২০২৬","t":"ছবির সেট (৭টি ছবি) — 'Open ChatGPT → Upload Your Image → Copy and Paste the Prompt' ধাঁচের ছবির সেট","why":"প্রম্পট শুধু ছবির ভেতরের লেখায় ছিল — লেখা আকারে প্রম্পট পাওয়া যায়নি","url":""},{"d":"৬ ডিসেম্বর ২০২৬","t":"ছবির সেট (৩টি ছবি) — 'Open ChatGPT → Upload Your Image → Copy and Paste the Prompt' ধাঁচের ছবির সেট","why":"প্রম্পট শুধু ছবির ভেতরের লেখায় ছিল — লেখা আকারে প্রম্পট পাওয়া যায়নি; ক্যাপশনে 'Save This Post & Follow' লাইনও ছিল","url":""},{"d":"৬ ডিসেম্বর ২০২৬","t":"ছবির সেট (১৫টি ছবি) — জন্মদিনের পোস্ট, 'Open ChatGPT → Upload Your Image → Copy and Paste the Prompt' ধাঁচের ছবির সেট","why":"প্রম্পট শুধু ছবির ভেতরের লেখায় ছিল — লেখা আকারে প্রম্পট পাওয়া যায়নি","url":""},{"d":"৬ ডিসেম্বর ২০২৬","t":"ছবির সেট (১২টি ছবি) — 'Open ChatGPT → Upload Your Image → Copy and Paste the Prompt' ধাঁচের ছবির সেট","why":"প্রম্পট শুধু ছবির ভেতরের লেখায় ছিল — লেখা আকারে প্রম্পট পাওয়া যায়নি","url":""},{"d":"৬ ডিসেম্বর ২০২৬","t":"ছবির সেট (৫টি ছবি) — 'Open ChatGPT → Upload Your Image → Copy and Paste the Prompt' ধাঁচের ছবির সেট","why":"প্রম্পট শুধু ছবির ভেতরের লেখায় ছিল — লেখা আকারে প্রম্পট পাওয়া যায়নি","url":""},{"d":"৬ ডিসেম্বর ২০২৬","t":"ছবির সেট (৪টি ছবি) — 'Open ChatGPT → Upload Your Image → Copy and Paste the Prompt' ধাঁচের ছবির সেট","why":"প্রম্পট শুধু ছবির ভেতরের লেখায় ছিল — লেখা আকারে প্রম্পট পাওয়া যায়নি","url":""},{"d":"৬ ডিসেম্বর ২০২৬","t":"টিজার ভিডিও — 'I will Post it Tomorrow 😅'","why":"টিজার — আসল কনটেন্ট নেই","url":""},{"d":"৬ ডিসেম্বর ২০২৬","t":"'Don't act like this mouse' — নৈতিক গল্পের অ্যানিমেশন","why":"বিষয়ের বাইরে (মোটিভেশনাল)","url":""},{"d":"৫ ডিসেম্বর ২০২৬","t":"2027 New Year পোর্ট্রেট সেট (১৬টি ছবি)","why":"প্রম্পট কমেন্টে ছিল — সে সেশনে সময় শেষ হয়ে যাওয়ায় নেওয়া হয়নি","url":"https://www.facebook.com/aitrendstools/posts/pfbid02G9w15aWzM8VRcu3eEFFzzTZAdhu9a3B4xhuGrrgtLXdrNdtc8kZiA1DNw4WuoWqDl"},{"d":"৫ ডিসেম্বর ২০২৬","t":"2027 New Year পোর্ট্রেট সেট (১০টি ছবি)","why":"প্রম্পট কমেন্টে ছিল — সে সেশনে সময় শেষ হয়ে যাওয়ায় নেওয়া হয়নি","url":"https://www.facebook.com/aitrendstools/posts/pfbid02wH6izcQC1Pprz6CVdJoNm6q8uabHUxhXXSBTngStv2ZvF3gfWYanhspUSCXv5a8Fl"},{"d":"৫ ডিসেম্বর ২০২৬","t":"2027 পোর্ট্রেট সেট (১১টি ছবি)","why":"প্রম্পট কমেন্টে ছিল — সে সেশনে সময় শেষ হয়ে যাওয়ায় নেওয়া হয়নি","url":"https://www.facebook.com/aitrendstools/posts/pfbid02Y6cZHZrkrL7s1LzumRsQF1Whh5THmoTU92HizxUb9Lfj1SJzLqn312HEApfTaHYql"},{"d":"৫ ডিসেম্বর ২০২৬","t":"'Happy New Year 2027' পোস্টার সেট (৩টি ছবি)","why":"প্রম্পট কমেন্টে ছিল — সে সেশনে সময় শেষ হয়ে যাওয়ায় নেওয়া হয়নি","url":"https://www.facebook.com/aitrendstools/posts/pfbid02GVG9qT76fmEapWvdQk65N8LU2Pe33E3r1G7VBQuB6o5BAfJnGbZe4f38d5QHvXeEl"},{"d":"৪ ডিসেম্বর ২০২৬","t":"winter/royal থিমের পোর্ট্রেট সেট (১৮টি ছবি)","why":"প্রম্পট কমেন্টে ছিল — সে সেশনে সময় শেষ হয়ে যাওয়ায় নেওয়া হয়নি","url":"https://www.facebook.com/aitrendstools/posts/pfbid0k6wQxEb3QXuNoNVNWsPoteLjt4MAD2CND5ujrhYZB31B2jXqfrFjotU5EnLFBMDxl"},{"d":"৪ ডিসেম্বর ২০২৬","t":"আর্টিস্টিক পোর্ট্রেট সেট (৬টি ছবি)","why":"প্রম্পট কমেন্টে ছিল — সে সেশনে সময় শেষ হয়ে যাওয়ায় নেওয়া হয়নি","url":"https://www.facebook.com/aitrendstools/posts/pfbid0FfeWQJwXL2f9jtVpzCWUFyC7wsXHP1HQ1fXJtSS485ErEbrf5Bdk5hkw4vztqFgWl"},{"d":"৪ ডিসেম্বর ২০২৬","t":"2027 হুডি/creator flat-lay সেট (১০টি ছবি)","why":"প্রম্পট কমেন্টে ছিল — সে সেশনে সময় শেষ হয়ে যাওয়ায় নেওয়া হয়নি","url":""},{"d":"৪ ডিসেম্বর ২০২৬","t":"moody পোর্ট্রেট সেট (১৩টি ছবি)","why":"প্রম্পট কমেন্টে ছিল — সে সেশনে সময় শেষ হয়ে যাওয়ায় নেওয়া হয়নি","url":"https://www.facebook.com/aitrendstools/posts/pfbid023ytVFLA2SJd2QCh213fZt91E3mwtDDaZeEpkRk6dUFMbG7SygQAY9qB1Jioncofml"},{"d":"৩ ডিসেম্বর ২০২৬","t":"cozy autumn পোর্ট্রেট সেট (১০টি ছবি)","why":"প্রম্পট কমেন্টে ছিল — সে সেশনে সময় শেষ হয়ে যাওয়ায় নেওয়া হয়নি","url":"https://www.facebook.com/aitrendstools/posts/pfbid022egDc3ZN5fjJZuaQeKgTDXq3u96Y8rLcqroWoXQKUCfQpAnTe1PHaLRH42TFLJuel"},{"d":"৩ ডিসেম্বর ২০২৬","t":"চশমা/ক্লাউন/glitch পোর্ট্রেট সেট (১১টি ছবি)","why":"প্রম্পট কমেন্টে ছিল — সে সেশনে সময় শেষ হয়ে যাওয়ায় নেওয়া হয়নি","url":"https://www.facebook.com/aitrendstools/posts/pfbid0DMY8KS8HHsusQJNbtnCuAZTpLomU6pCSHEf2Rif1YAjALHVAxcNumRBzrMp9T6Jfl"},{"d":"৩ ডিসেম্বর ২০২৬","t":"cinematic পোর্ট্রেট সেট (৪টি ছবি)","why":"প্রম্পট কমেন্টে ছিল — সে সেশনে সময় শেষ হয়ে যাওয়ায় নেওয়া হয়নি","url":"https://www.facebook.com/aitrendstools/posts/pfbid02693Twb5kM7PnQj8ZfjR4ubmyhKatT2APdMYmDLBFryrDM4rTQyPc3rYbQpgQZps7l"},{"d":"৩ ডিসেম্বর ২০২৬","t":"পোর্ট্রেট পোস্ট — পিন-কমেন্টে '50,000+ Master Prompts Vault' বিক্রির পিচ","why":"প্রম্পট শুধু ছবির ভেতরে; পিন-কমেন্ট কোর্স-বিক্রির প্রচার — বাদ","url":"https://www.facebook.com/aitrendstools/posts/pfbid0SiGsNPraz5vCvd4hs2trKGtGMT6JUveNj3RUwk6UrnkbTN2hRm6uu7ffzaw8MHpCl"},{"d":"৩ ডিসেম্বর ২০২৬","t":"ডেস্কে কাজ করা ক্লান্ত বাবা, মেয়ে জড়িয়ে ধরে আছে","why":"প্রম্পট শুধু রিপ্লাইয়ে — যাচাই হয়নি","url":"https://www.facebook.com/aitrendstools/posts/pfbid02JkKCdtRkYya6uTcwUhabQKQQZ1zJsuZvpWz2QMEjwZSAuwoN2E9iuNPRZ72Z9JdHl"},{"d":"৩ ডিসেম্বর ২০২৬","t":"Happy New Year 2027 সেট (৩টি ছবি)","why":"প্রম্পট কমেন্টে ছিল — সে সেশনে সময় শেষ হয়ে যাওয়ায় নেওয়া হয়নি","url":"https://www.facebook.com/aitrendstools/posts/pfbid0n5PchPukVqGM46AW3eN36DE9C3TajAEg9iuEe4Ktmzc1m4GQSJ1DLX3wBQ2Ri22ql"},{"d":"৩ ডিসেম্বর ২০২৬","t":"বৃষ্টির রাতে বাবা-মেয়ের আবেগঘন ছবি","why":"প্রম্পট শুধু রিপ্লাইয়ে — যাচাই হয়নি","url":"https://www.facebook.com/aitrendstools/posts/pfbid02FvVtzegiA35jZoCGR7gY6Vohc8r3tfFSs2Vk5H13idyKenqzDThBoXLH3n2Mqju9l"},{"d":"২ ডিসেম্বর ২০২৬","t":"Happy New Year 2027 সেট (৩টি ছবি)","why":"প্রম্পট কমেন্টে ছিল — সে সেশনে সময় শেষ হয়ে যাওয়ায় নেওয়া হয়নি","url":"https://www.facebook.com/aitrendstools/posts/pfbid0bY9B94fAQusAxagM8op1PUo4ypgn5CpXS2Vp9DqH3fJisJJzuybPottua1huSZHPl"},{"d":"২ ডিসেম্বর ২০২৬","t":"2027 পোর্ট্রেট সেট (১২টি ছবি)","why":"পিন-করা প্রম্পট কমেন্ট দেখা যায়নি — সে সেশনে নেওয়া হয়নি","url":"https://www.facebook.com/aitrendstools/posts/pfbid0JzQNVFgqjwmt9yg2MLTaoaCbnhxQJnXdK3byW4PTBdj1sTmevfhdHoHZA3xrrrbsl"},{"d":"২ ডিসেম্বর ২০২৬","t":"cinematic পুরুষ পোর্ট্রেট সেট (২১টি ছবি)","why":"প্রম্পট কমেন্টে ছিল — সে সেশনে সময় শেষ হয়ে যাওয়ায় নেওয়া হয়নি","url":"https://www.facebook.com/aitrendstools/posts/pfbid02wFTiFa5a5pdGFfPLCpcDsWaNdgyuRA257YRa8NatLB8RBdEsM8m18khHGpQ5VdT5l"},{"d":"২ ডিসেম্বর ২০২৬","t":"levitating/race-car/city পোর্ট্রেট সেট (১০টি ছবি)","why":"প্রম্পট কমেন্টে ছিল — সে সেশনে সময় শেষ হয়ে যাওয়ায় নেওয়া হয়নি","url":"https://www.facebook.com/aitrendstools/posts/pfbid02kqy2Js45kdeSngCVDXAGGH7p3rD8GBJRKFJ9TZW8kL8A73K95RG1xWgN3MzvS7Shl"},{"d":"২ ডিসেম্বর ২০২৬","t":"মোটিভেশনাল রিল (ভিডিও)","why":"প্রম্পট/টুল কনটেন্ট নেই — বিষয়ের বাইরে","url":"https://www.facebook.com/reel/1629811925058322/"},{"d":"১ ডিসেম্বর ২০২৬","t":"দাড়ি-পোর্ট্রেট সেট (৪টি ছবি) — 'By ChatGPT'","why":"প্রম্পট পোস্টের লেখায় ছিল না — সে রানে নেওয়া হয়নি","url":"https://www.facebook.com/aitrendstools/posts/pfbid028UaC16i4TEca2YzYgoC7wWy7DM8uBm2hb3sLk4UaUbgkpFPEgYpPVGFopd7QjAX4l"},{"d":"১ ডিসেম্বর ২০২৬","t":"পোর্ট্রেট সেট (১০টি ছবি) — '🤍🖤'","why":"পিন-কমেন্টে 'Prompts in comments' — পুরো প্রম্পট যাচাই হয়নি","url":"https://www.facebook.com/aitrendstools/posts/pfbid0chXPmLyD4FV9GJZ2GHRi61waY4MAN7wJVgaL7g2sa1XsUmJSQPGmjG6aZhiWL4Pdl"},{"d":"১ ডিসেম্বর ২০২৬","t":"পোর্ট্রেট সেট (১০টি ছবি)","why":"পিন-কমেন্টে 'Prompts in comments' — পুরো প্রম্পট যাচাই হয়নি","url":"https://www.facebook.com/aitrendstools/posts/pfbid028RjW3q5vKU94mk32ydYN6da1rxSuUwVNH5LDJ2eaEu1rgbP1W1dEjh8Nent65TRyl"},{"d":"১ ডিসেম্বর ২০২৬","t":"পোর্ট্রেট সেট (১১টি ছবি)","why":"প্রম্পট কমেন্টে ('in comments') — যাচাই হয়নি","url":"https://www.facebook.com/aitrendstools/posts/pfbid0dsZbFcAoRyuLnDc4Q53uATp26Sg8rp6fuYPpYH8QgzZcB3EgYLqkHsCWtcYvRxupl"},{"d":"১ ডিসেম্বর ২০২৬","t":"পোর্ট্রেট সেট (১৩টি ছবি)","why":"প্রম্পট পোস্টের লেখায় ছিল না — সে রানে নেওয়া হয়নি","url":"https://www.facebook.com/aitrendstools/posts/pfbid02VQfLeA6b8ypca886gfKiyEfs6UjXo1rZLogEsNWzHQppG1CYQ33ShF85dTsdeHG2l"},{"d":"১ ডিসেম্বর ২০২৬","t":"পোর্ট্রেট সেট (১২টি ছবি)","why":"প্রম্পট পোস্টের লেখায় ছিল না — সে রানে নেওয়া হয়নি","url":"https://www.facebook.com/aitrendstools/posts/pfbid02ZShVzUVcdm7hFX22oPAKmGxVk78SF4UPn4yC625dgNNFrVSMEGT3EJcF6xq2KCE7l"},{"d":"১ ডিসেম্বর ২০২৬","t":"পোর্ট্রেট সেট (১০টি ছবি)","why":"প্রম্পট পোস্টের লেখায় ছিল না — সে রানে নেওয়া হয়নি","url":"https://www.facebook.com/aitrendstools/posts/pfbid02zRb9fGZbKFypvFM6ZDUjNhFnRZFqwHkofCdkhz2LkdoXhgbJQ4iC1NQ22y6YZ1qWl"},{"d":"৩০ নভেম্বর ২০২৬","t":"পোর্ট্রেট সেট (১৫টি ছবি)","why":"প্রম্পট পোস্টের লেখায় ছিল না — সে রানে নেওয়া হয়নি","url":"https://www.facebook.com/aitrendstools/posts/pfbid09QXN1g5zLn5tLLpxBvoqiP3nEJMzpvQ5GMqXgUec4tngt3FW81e9n8tD942AixUrl"},{"d":"৩০ নভেম্বর ২০২৬","t":"টেক্সট-ছবির সেট (৩টি ছবি) — '🔥🔥'","why":"প্রম্পট লেখায় ছিল না — ছবির ভেতরে থাকতে পারে, যাচাই হয়নি","url":"https://www.facebook.com/aitrendstools/posts/pfbid02aJHDnV9J7cP1ehZK5uFbXKfcwhHRypc1hHkLCb46XXseQeDuwJttxhhsSwbLaowrl"},{"d":"৩০ নভেম্বর ২০২৬","t":"অন্যের ভিডিও পোস্টের রিশেয়ার (আরবি লেখা)","why":"রিশেয়ার — প্রম্পট নেই, বিষয়ের বাইরে","url":"https://www.facebook.com/aitrendstools/posts/pfbid0FaQU2aiLma4z7WXX1ddHmBdxMMq9eRh5EUuBu5pEXW1VBFxmAuKfVdk7EP5xyJ29l"},{"d":"৩০ নভেম্বর ২০২৬","t":"ছবির সেট (২টি ছবি) — '🔥🔥'","why":"প্রম্পট পোস্টের লেখায় ছিল না — সে রানে নেওয়া হয়নি","url":"https://www.facebook.com/aitrendstools/posts/pfbid02biQZ68Lv64Udnbz3emtEF6swXAKCpuw9njUZZCrvBSi2eUKcWnPNSzePzmTkSp8hl"},{"d":"২৯ নভেম্বর ২০২৬","t":"পোর্ট্রেট সেট (৯টি ছবি)","why":"প্রম্পট পোস্টের লেখায় ছিল না — সে রানে নেওয়া হয়নি","url":"https://www.facebook.com/aitrendstools/posts/pfbid035VoSwFpSLtUXbFpAa6LdmJ1Z4eBiszrBoWzci35U7H5ortyR7Wby7pUb426RwdApl"},{"d":"২৯ নভেম্বর ২০২৬","t":"পোর্ট্রেট সেট (১৩টি ছবি) — '🔥🔥'","why":"প্রম্পট পোস্টের লেখায় ছিল না — সে রানে নেওয়া হয়নি","url":"https://www.facebook.com/aitrendstools/posts/pfbid0y6VJJeFyAApvpk6JVELew13tzWskoW7LWQtLnKEFDTWejPWjMJoMy8GNCUtT9KKgl"},{"d":"২৯ নভেম্বর ২০২৬","t":"পোর্ট্রেট সেট (১৩টি ছবি)","why":"প্রম্পট পোস্টের লেখায় ছিল না — সে রানে নেওয়া হয়নি","url":"https://www.facebook.com/aitrendstools/posts/pfbid0fuQ9s3tXJbmkGfKjooq47awcmjzTHrP5V6XSmyvgujZF2LMg9BDjRAdiJ49bDYXil"},{"d":"২৯ নভেম্বর ২০২৬","t":"পোর্ট্রেট সেট (১১টি ছবি)","why":"প্রম্পট পোস্টের লেখায় ছিল না — সে রানে নেওয়া হয়নি","url":"https://www.facebook.com/aitrendstools/posts/pfbid0m3epJY52gRo4rpxWJbrWbhMxFK6qmZWp2Kz4UepJKcgNG8qdmxPR4ayA2bfcCPErl"}]}};
 function srcStatsFor(k, liveTaken) {
   var s = srcStats[k] || SRC_STATS_SEED[k] || null;
@@ -5058,6 +5065,53 @@ function updateLiveCount() {
           showToast("এখন পাঠানো যায়নি — পরে আবার চেষ্টা করুন");
         });
       }
+      // Batch -77 (2026-12-07, user's order): the review
+      // list's "বাদ দাও" button, beside "যুক্ত করো" — the
+      // owner throws a skipped post away for good. The
+      // entry leaves srcStats[key].skipped at once and
+      // reviewed drops with it, so the counts line
+      // (reviewed − taken) stays exact; the post's url
+      // (its title when it has no url) joins srcDiscarded
+      // in the settings doc so collection runs never
+      // re-add it. A failed save restores the entry.
+      function onSrcDiscardClick(ev) {
+        var btn = ev && ev.currentTarget;
+        if (!btn || btn.disabled) return;
+        var key = btn.getAttribute("data-key") || "";
+        var idx = Number(btn.getAttribute("data-idx"));
+        if (!key || !(idx >= 0)) return;
+        var st0 = srcStatsFor(key, 0);
+        var e = st0 && st0.skipped ? st0.skipped[idx] : null;
+        if (!e) return;
+        if (!(fb && fb.isOwner)) {
+          showToast("শুধু সাইন-ইন করা মালিক বাদ দিতে পারবেন");
+          return;
+        }
+        // Materialise the effective stats (cloud or seed)
+        // into srcStats, so the removal is what gets saved.
+        var hadStats = Object.prototype.hasOwnProperty.call(srcStats, key);
+        var prevStats = srcStats[key];
+        var prevDiscarded = srcDiscarded.slice();
+        var work = { reviewed: st0.reviewed, taken: st0.taken, skipped: st0.skipped.slice() };
+        work.skipped.splice(idx, 1);
+        if (work.reviewed > work.taken) work.reviewed -= 1;
+        srcStats[key] = work;
+        var ident = e.url || e.t || "";
+        if (ident && srcDiscarded.indexOf(ident) === -1) srcDiscarded.push(ident);
+        buildSrcList();
+        var revert = function () {
+          if (hadStats) srcStats[key] = prevStats; else delete srcStats[key];
+          srcDiscarded = prevDiscarded;
+          buildSrcList();
+          showToast("এখন সেভ করা যায়নি — পরে আবার চেষ্টা করুন");
+        };
+        var saved = null;
+        try { saved = window.__saveSrcDiscard ? window.__saveSrcDiscard(key) : null; } catch (err) { saved = null; }
+        if (!saved || !saved.then) { revert(); return; }
+        saved.then(function () {
+          showToast("বাদ দেওয়া হয়েছে");
+        }).catch(revert);
+      }
       // Batch -76: a review item's simple heading — the
       // skipped entry's own words, trimmed to at most
       // five words (the user's ৩–৫ শব্দের হেডিং rule).
@@ -5146,6 +5200,7 @@ function updateLiveCount() {
                 '<div class="src-skip-row">' +
                   (e.url ? '<a class="src-link" href="' + esc(e.url) + '" target="_blank" rel="noopener">আসল পোস্ট</a>' : '') +
                   '<button type="button" class="chip src-add-btn" data-key="' + esc(k) + '" data-idx="' + ei + '"' + (addSent ? ' disabled' : '') + '>' + (addSent ? 'অনুরোধ পাঠানো হয়েছে' : 'যুক্ত করো') + '</button>' +
+                  '<button type="button" class="chip src-discard-btn" data-key="' + esc(k) + '" data-idx="' + ei + '">বাদ দাও</button>' +
                 '</div>' +
                 '</div>';
             });
@@ -5178,6 +5233,10 @@ function updateLiveCount() {
           var addBtns = miSrcList.querySelectorAll(".src-add-btn");
           for (var adi = 0; adi < addBtns.length; adi++) {
             addBtns[adi].addEventListener("click", onSrcReviewAddClick);
+          }
+          var disBtns = miSrcList.querySelectorAll(".src-discard-btn");
+          for (var ddi = 0; ddi < disBtns.length; ddi++) {
+            disBtns[ddi].addEventListener("click", onSrcDiscardClick);
           }
         } catch (e) {}
       }
@@ -6284,6 +6343,21 @@ function initFirebase() {
                 if (window.__syncSrcTogglesUI) window.__syncSrcTogglesUI();
               }
             }
+            // Batch -77 (2026-12-07, user's order): the
+            // discarded-post list (srcDiscarded) syncs
+            // through the same settings doc — adopt silently
+            // like srcStats, so every owner device (and
+            // Mini's checks) shares the same throw-away set.
+            if (stDoc && Array.isArray(stDoc.srcDiscarded)) {
+              var incDisc = [];
+              stDoc.srcDiscarded.forEach(function (u) {
+                var su = String(u || '');
+                if (su && incDisc.indexOf(su) === -1) incDisc.push(su);
+              });
+              if (JSON.stringify(incDisc) !== JSON.stringify(srcDiscarded)) {
+                srcDiscarded = incDisc;
+              }
+            }
             if (!stateSnapSeen || changed) { stateSnapSeen = true; done(); }
           };
           // Example requests in Firestore: documents Mini has
@@ -6446,6 +6520,21 @@ function initFirebase() {
             fsMod.setDoc(fsMod.doc(db, 'userState', 'settings'),
               { srcToggles: cleanToggles, srcAmount: srcAmount, srcQuota: cleanQuota, updatedAt: fsMod.serverTimestamp ? fsMod.serverTimestamp() : null },
               { merge: true }).catch(function () { /* ignore */ });
+          };
+          // Batch -77: persist a review-list discard — the
+          // source's updated srcStats entry plus the whole
+          // srcDiscarded list — to the same settings doc.
+          // A merge-write naming only these fields, so the
+          // toggles/quota/amount (and other sources' stats)
+          // are never clobbered. The promise is returned so
+          // the caller can restore the entry on failure.
+          window.__saveSrcDiscard = function (key) {
+            if (!fb || !fb.isOwner || !fsMod.setDoc || !fsMod.doc) return Promise.reject(new Error('firebase-not-ready'));
+            var statsPatch = {};
+            if (key && srcStats[key]) statsPatch[key] = srcStats[key];
+            return fsMod.setDoc(fsMod.doc(db, 'userState', 'settings'),
+              { srcStats: statsPatch, srcDiscarded: srcDiscarded.slice(), updatedAt: fsMod.serverTimestamp ? fsMod.serverTimestamp() : null },
+              { merge: true });
           };
           window.__setExamplesAiSync = function (on) {
             if (on) { startExampleSync(); return; }
