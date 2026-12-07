@@ -3848,3 +3848,45 @@ body.is-public .wrap { padding-bottom: calc(150px + env(safe-area-inset-bottom))
   background: #ffffff; color: #1d1d1b; border-color: #ffffff;
 }
 .src-link-row .src-review-btn { font-size: 11px; line-height: 1.3; }
+
+/* ---------- Batch -83 (2026-12-07, user's voice feedback) ----------
+   (1) The "রিভিউ" label on the source card shrinks
+   further and loses its underline for good: plain
+   small text in the heading font (Hind Siliguri,
+   --font-button) at 10.5px — smaller than batch -82's
+   11px — still at the link line's far right end; the
+   base .src-review-btn rule underlines it, so the
+   underline is switched off here (this selector is
+   the more specific one and comes later).
+   (2) The review popup's actions share ONE row
+   (batch -83 markup in app.js): [আসল পোস্ট]
+   [যুক্ত করো] [বাদ দাও icon]. The post link is now
+   an OUTLINE chip inside the row — transparent
+   background, a single border line in the link
+   colour, link-coloured text, no fill — carrying an
+   up-right arrow glyph; "যুক্ত করো" keeps its
+   filled green and gains a plus glyph. The two text
+   buttons are EQUAL size: both flex 1 1 0 at the
+   same 32px min-height, same padding and font size,
+   their glyphs centred beside the label. The
+   icon-only discard keeps batch -80's fixed 46px
+   red square. With no URL the post button is absent
+   and the add button simply takes the wider share —
+   the row still reads right. */
+.src-link-row .src-review-btn {
+  font-family: var(--font-button); font-size: 10.5px; font-weight: 600;
+  line-height: 1.3; text-decoration: none; border-bottom: 0;
+}
+.src-review-btns .src-post-btn {
+  flex: 1 1 0; min-height: 32px; padding: 3px 12px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font-family: var(--font-button); font-size: 13px; font-weight: 700;
+  background: transparent; color: var(--link);
+  border: 1px solid var(--link); text-decoration: none;
+  cursor: pointer; white-space: nowrap;
+}
+.src-review-btns .src-add-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.src-review-btns .src-post-btn svg,
+.src-review-btns .src-add-btn svg { display: block; flex: 0 0 auto; }

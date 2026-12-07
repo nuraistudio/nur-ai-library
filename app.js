@@ -5100,12 +5100,22 @@ function updateLiveCount() {
           // keeps its name and the discard behaviour (the
           // same onSrcDiscardClick + srcDiscarded write) is
           // untouched.
+          // Batch -83 (2026-12-07, user's voice feedback):
+          // the item's actions now share ONE row —
+          // [আসল পোস্ট] [যুক্ত করো] [বাদ দাও icon] — the
+          // post link moves INTO the button row as an
+          // outline chip carrying an up-right arrow
+          // glyph, and "যুক্ত করো" gains a plus glyph;
+          // the two text buttons are equal size
+          // (styles.css batch -83 block). No URL → no
+          // post button; the row then holds just the
+          // add + discard buttons.
           html += '<div class="src-review-item">' +
             '<p class="src-review-item-head">' + esc(skipHead(e.t)) + '</p>' +
             (e.why ? '<p class="src-review-item-why">' + esc(e.why) + '</p>' : '') +
-            (e.url ? '<a class="src-link" href="' + esc(e.url) + '" target="_blank" rel="noopener">আসল পোস্ট</a>' : '') +
             '<div class="src-review-btns">' +
-              '<button type="button" class="chip src-add-btn" data-key="' + esc(key) + '" data-idx="' + ei + '"' + (addSent ? ' disabled' : '') + '>' + (addSent ? 'অনুরোধ পাঠানো হয়েছে' : 'যুক্ত করো') + '</button>' +
+              (e.url ? '<a class="chip src-post-btn" href="' + esc(e.url) + '" target="_blank" rel="noopener">আসল পোস্ট<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></a>' : '') +
+              '<button type="button" class="chip src-add-btn" data-key="' + esc(key) + '" data-idx="' + ei + '"' + (addSent ? ' disabled' : '') + '><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>' + (addSent ? 'অনুরোধ পাঠানো হয়েছে' : 'যুক্ত করো') + '</button>' +
               '<button type="button" class="chip src-discard-btn" data-key="' + esc(key) + '" data-idx="' + ei + '" aria-label="বাদ দাও" title="বাদ দাও"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6.5 7l.9 12.1A1 1 0 0 0 8.4 20h7.2a1 1 0 0 0 1-0.9L17.5 7"/><path d="M10 11v5M14 11v5"/></svg></button>' +
             '</div>' +
             '</div>';
@@ -5309,7 +5319,8 @@ function updateLiveCount() {
           // rhythm — first line: avatar + name with the
           // toggle at the line's right end (in flow, no
           // longer absolute); below it ONE counts line
-          // (দেখা হয়েছে · যুক্ত হয়েছে · পোস্ট বাদ);
+          // (batch -83 wording: "Nটি পোস্ট থেকে Mটি
+          // যুক্ত হয়েছে · Kটি পোস্ট বাদ");
           // below that only the profile link, then the
           // live on-note when a session runs.
           // Batch -78 (2026-12-07, user's voice-call
@@ -5332,7 +5343,7 @@ function updateLiveCount() {
               '<p class="src-name">' + esc(src.name) + '</p>' +
             '</div>' +
             '<button type="button" class="src-toggle" role="switch" data-key="' + esc(k) + '" aria-checked="' + (togOn ? 'true' : 'false') + '" aria-label="' + esc(src.name) + ' সংগ্রহ টগল"><span class="src-toggle-knob"></span></button>' +
-            '<p class="src-meta"><span class="src-counts">' + bnNum(st.reviewed) + 'টি পোস্ট দেখা হয়েছে · ' + bnNum(st.taken) + 'টি যুক্ত হয়েছে · ' + bnNum(kSkip) + 'টি পোস্ট বাদ</span></p>' +
+            '<p class="src-meta"><span class="src-counts">' + bnNum(st.reviewed) + 'টি পোস্ট থেকে ' + bnNum(st.taken) + 'টি যুক্ত হয়েছে · ' + bnNum(kSkip) + 'টি পোস্ট বাদ</span></p>' +
             '<div class="src-link-row"><a class="src-link" href="' + esc(src.url) + '" target="_blank" rel="noopener">' + esc(src.label) + '</a>' +
               (st.skipped.length
                 ? '<button type="button" class="src-review-btn" data-key="' + esc(k) + '" aria-expanded="' + (openSkipKey === k ? 'true' : 'false') + '">রিভিউ</button>'
