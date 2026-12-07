@@ -5212,10 +5212,24 @@ function updateLiveCount() {
       // Batch -76: a review item's simple heading — the
       // skipped entry's own words, trimmed to at most
       // five words (the user's ৩–৫ শব্দের হেডিং rule).
+      // Batch -79: the 5-word cut must never leave a
+      // dangling separator at the end (e.g. "ছবির সেট
+      // (১১টি ছবি) —") — trailing separator words are
+      // dropped and trailing separator characters are
+      // stripped from the last remaining word.
       function skipHead(t) {
         var w = String(t || "").trim().split(/\s+/).filter(function (x) { return !!x; });
         if (!w.length) return "বাদ যাওয়া পোস্ট";
-        return w.slice(0, 5).join(" ");
+        var out = w.slice(0, 5);
+        var sepTail = /[-—–·•,;:→»…]+$/;
+        while (out.length > 1) {
+          var last = out[out.length - 1].replace(sepTail, "");
+          if (last) { out[out.length - 1] = last; break; }
+          out.pop();
+        }
+        var s = out.join(" ").trim();
+        if (!s || /^[-—–·•,;:→»…\s]+$/.test(s)) return "বাদ যাওয়া পোস্ট";
+        return s;
       }
       // Batch -71: the Firebase userState listener calls this
       // when the toggle map arrives from another device —
