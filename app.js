@@ -60,17 +60,19 @@ var aiExamplesOn = false;
 try { aiExamplesOn = window.localStorage.getItem(EXAMPLES_AI_KEY) === "1"; } catch (e) {}
 
 // ---------- সোর্স সংগ্রহ টগল (Batch -71, user's order,
-// 2026-12-07): a toggle beside each source in the menu's
-// সোর্স panel. The stored value is the epoch-ms moment the
-// source was turned ON (0 / absent = OFF); a source counts
-// as ON only while less than 20 minutes have passed since
-// that moment — after 20 minutes it is off by itself, no
-// write needed. The map persists in localStorage and syncs
-// across the owner's devices through the userState
-// "settings" doc (field srcToggles), mirroring the
-// batch -66 AI switch. Mini's checks read the same field. --
+// 2026-12-07; grant semantics Batch -73, same day): a
+// toggle beside each source in the menu's সোর্স panel. The
+// stored value is the epoch-ms moment the source was
+// turned ON (0 / absent = OFF). A press grants collection
+// of up to 5 cards from that source; there is no time
+// window — the source counts as ON while the value is
+// > 0, and Mini's checks set it back to 0 once the 5
+// cards are placed (or the source runs out of posts).
+// The map persists in localStorage and syncs across the
+// owner's devices through the userState "settings" doc
+// (field srcToggles), mirroring the batch -66 AI switch.
+// Mini's checks read the same field. --
 var SRC_TOGGLES_KEY = "ai-lib-src-toggles-v1";
-var SRC_TOGGLE_MS = 20 * 60 * 1000;
 var srcToggles = {};
 try {
   var srcTogglesParsed = JSON.parse(window.localStorage.getItem(SRC_TOGGLES_KEY) || "{}");
@@ -78,13 +80,7 @@ try {
 } catch (e) {}
 function srcToggleOn(key) {
   var t = Number(srcToggles[key] || 0);
-  return t > 0 && (Date.now() - t) < SRC_TOGGLE_MS;
-}
-function srcToggleMinsLeft(key) {
-  var t = Number(srcToggles[key] || 0);
-  if (!(t > 0)) return 0;
-  var left = SRC_TOGGLE_MS - (Date.now() - t);
-  return left > 0 ? Math.ceil(left / 60000) : 0;
+  return t > 0;
 }
 function saveSrcTogglesLocal() {
   try { window.localStorage.setItem(SRC_TOGGLES_KEY, JSON.stringify(srcToggles)); } catch (e) {}
@@ -4896,34 +4892,14 @@ function updateLiveCount() {
       // signed-in owner may flip one; the flip persists
       // locally at once and to the userState "settings" doc
       // through window.__saveSrcToggles when Firebase is
-      // ready. While any source is effectively ON, a light
-      // 30-second timer refreshes this list (only while the
-      // panel is open) so the remaining-minutes line counts
-      // down and an expired toggle visibly turns off; the
-      // timer stops by itself when nothing is on.
-      var srcToggleTimer = null;
-      function anySrcToggleOn() {
-        try {
-          return Object.keys(SOURCES).some(function (k) { return srcToggleOn(k); });
-        } catch (e) { return false; }
-      }
-      function syncSrcToggleTimer() {
-        try {
-          if (anySrcToggleOn()) {
-            if (!srcToggleTimer) {
-              srcToggleTimer = window.setInterval(function () {
-                try {
-                  if (miSrcPop && !miSrcPop.hidden) buildSrcList();
-                  if (!anySrcToggleOn()) syncSrcToggleTimer();
-                } catch (e) {}
-              }, 30000);
-            }
-          } else if (srcToggleTimer) {
-            window.clearInterval(srcToggleTimer);
-            srcToggleTimer = null;
-          }
-        } catch (e) {}
-      }
+      // ready.
+      // Batch -73 (2026-12-07, user's order): the ON note no
+      // longer counts down minutes — a press now grants
+      // collection of up to 5 cards from that source and the
+      // backend turns the toggle off once they are placed,
+      // so the 30-second countdown refresh timer is gone;
+      // remote changes still re-render at once through
+      // window.__syncSrcTogglesUI below.
       function onSrcToggleClick(ev) {
         var btn = ev && ev.currentTarget;
         if (!btn) return;
@@ -4938,14 +4914,12 @@ function updateLiveCount() {
         saveSrcTogglesLocal();
         buildSrcList();
         if (window.__saveSrcToggles) window.__saveSrcToggles();
-        syncSrcToggleTimer();
       }
       // Batch -71: the Firebase userState listener calls this
       // when the toggle map arrives from another device —
-      // re-render the list and the countdown timer silently.
+      // re-render the list silently.
       window.__syncSrcTogglesUI = function () {
         try { buildSrcList(); } catch (e) {}
-        syncSrcToggleTimer();
       };
       function buildSrcList() {
         if (!miSrcList) return;
@@ -4969,7 +4943,7 @@ function updateLiveCount() {
               '<p class="src-name">' + esc(src.name) + '</p>' +
               '<p class="src-meta">' + bnNum(src.seen) + 'টা পোস্ট থেকে <strong>' + bnNum(n) + 'টি এন্ট্রি</strong> যোগ হয়েছে · সংগ্রহ শুরু ' + esc(src.since) + ' থেকে এখনো চলছে</p>' +
               '<a class="src-link" href="' + esc(src.url) + '" target="_blank" rel="noopener">' + esc(src.label) + '</a>' +
-              (togOn ? '<p class="src-on-note">চালু আছে · আর ' + bnNum(srcToggleMinsLeft(k)) + ' মিনিট</p>' : '') +
+              (togOn ? '<p class="src-on-note">চালু আছে · ৫টি কার্ড আনা হচ্ছে</p>' : '') +
             '</div>' +
             '<button type="button" class="src-toggle" role="switch" data-key="' + esc(k) + '" aria-checked="' + (togOn ? 'true' : 'false') + '" aria-label="' + esc(src.name) + ' সংগ্রহ টগল"><span class="src-toggle-knob"></span></button>' +
             '</div>';
@@ -5108,9 +5082,6 @@ function updateLiveCount() {
         });
       }
       buildSrcList();
-      // Batch -71: a toggle left ON (this device or adopted
-      // from another) starts its countdown refresh at once.
-      syncSrcToggleTimer();
       // Batch -65: the categories live in the home page's chip
       // row (#chips in the heading row — buildChips above is
       // unchanged); status / ★ প্রিয় selection lives in the
@@ -6023,8 +5994,8 @@ function initFirebase() {
             // per-source collection toggles sync through the
             // same "settings" doc. A different srcToggles map
             // here came from another device — adopt it
-            // silently (no toast): local store, list UI and
-            // the countdown timer all follow.
+            // silently (no toast): local store and list UI
+            // follow.
             if (stDoc && stDoc.srcToggles && typeof stDoc.srcToggles === 'object') {
               var incToggles = {};
               Object.keys(stDoc.srcToggles).forEach(function (k) {
