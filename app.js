@@ -4999,12 +4999,109 @@ function updateLiveCount() {
       // Batch -76 (2026-12-07, user's feedback): the count
       // itself is plain text now ("Kটি পোস্ট বাদ") and a
       // separate "রিভিউ" button beside it opens the list.
+      // Batch -78 (2026-12-07, user's voice-call feedback):
+      // the list no longer opens inline under the card —
+      // "রিভিউ" opens a popup (detail-popup style) holding
+      // that source's skipped posts; openSkipKey now names
+      // the source whose popup is open ("" = none).
       function onSrcReviewClick(ev) {
         var btn = ev && ev.currentTarget;
         if (!btn) return;
         var key = btn.getAttribute("data-key") || "";
-        openSkipKey = (openSkipKey === key) ? "" : key;
+        if (!key) return;
+        openSrcReview(key);
+      }
+      // Batch -78: the review popup — one lazily built
+      // overlay (the cardConfirm pattern), above the menu
+      // sheet. The menu underneath never moves, so closing
+      // the popup lands exactly where the reader was.
+      var srcReviewEl = null;
+      function ensureSrcReviewPopup() {
+        if (srcReviewEl) return srcReviewEl;
+        srcReviewEl = document.createElement("div");
+        srcReviewEl.className = "src-review-overlay";
+        srcReviewEl.hidden = true;
+        srcReviewEl.innerHTML =
+          '<div class="src-review-box" role="dialog" aria-modal="true" aria-label="বাদ যাওয়া পোস্ট">' +
+            '<div class="src-review-head">' +
+              '<p class="src-review-title"></p>' +
+              '<button type="button" class="src-review-close" aria-label="বন্ধ করুন">×</button>' +
+            '</div>' +
+            '<div class="src-review-list"></div>' +
+          '</div>';
+        document.body.appendChild(srcReviewEl);
+        srcReviewEl.addEventListener("click", function (ev) { if (ev.target === srcReviewEl) closeSrcReview(); });
+        srcReviewEl.querySelector(".src-review-close").addEventListener("click", closeSrcReview);
+        return srcReviewEl;
+      }
+      function openSrcReview(key) {
+        ensureSrcReviewPopup();
+        openSkipKey = key;
         buildSrcList();
+        if (srcReviewEl.hidden) {
+          srcReviewEl.hidden = false;
+          lockScroll();
+        }
+        renderSrcReviewList();
+      }
+      function closeSrcReview() {
+        if (!srcReviewEl || srcReviewEl.hidden) return;
+        srcReviewEl.hidden = true;
+        openSkipKey = "";
+        unlockScroll();
+        buildSrcList();
+      }
+      // Batch -78: render the open popup's list from the
+      // current stats. Each item follows the লাইভ উদাহরণ
+      // separation rhythm (styles.css): a short heading,
+      // the original-post link when there is one, and the
+      // যুক্ত করো / বাদ দাও pair below in two clearly
+      // different colours. The add/discard handlers are
+      // the very same ones the inline list used — they
+      // re-render through buildSrcList, whose tail calls
+      // back into this function while the popup is open,
+      // so the list updates in place.
+      function renderSrcReviewList() {
+        if (!srcReviewEl || srcReviewEl.hidden || !openSkipKey) return;
+        var key = openSkipKey;
+        var src = SOURCES[key];
+        var st = srcStatsFor(key, 0);
+        var titleEl = srcReviewEl.querySelector(".src-review-title");
+        if (titleEl) titleEl.textContent = "বাদ যাওয়া পোস্ট — " + (src ? src.name : "");
+        var listEl = srcReviewEl.querySelector(".src-review-list");
+        if (!listEl) return;
+        var items = (st && st.skipped) ? st.skipped.slice(0, 30) : [];
+        if (!items.length) {
+          listEl.classList.add("is-empty");
+          listEl.innerHTML = '<p class="src-review-empty">কোনো বাদ যাওয়া পোস্ট নেই</p>';
+          return;
+        }
+        listEl.classList.remove("is-empty");
+        var sentAdds = reviewAddsSent();
+        var html = "";
+        items.forEach(function (e, ei) {
+          if (!e) return;
+          var addSent = sentAdds.indexOf(reviewAddId(key, e)) !== -1;
+          html += '<div class="src-review-item">' +
+            '<p class="src-review-item-head">' + esc(skipHead(e.t)) + '</p>' +
+            (e.url ? '<a class="src-link" href="' + esc(e.url) + '" target="_blank" rel="noopener">আসল পোস্ট</a>' : '') +
+            '<div class="src-review-btns">' +
+              '<button type="button" class="chip src-add-btn" data-key="' + esc(key) + '" data-idx="' + ei + '"' + (addSent ? ' disabled' : '') + '>' + (addSent ? 'অনুরোধ পাঠানো হয়েছে' : 'যুক্ত করো') + '</button>' +
+              '<button type="button" class="chip src-discard-btn" data-key="' + esc(key) + '" data-idx="' + ei + '">বাদ দাও</button>' +
+            '</div>' +
+            '</div>';
+        });
+        listEl.innerHTML = html;
+        try {
+          var pAddBtns = listEl.querySelectorAll(".src-add-btn");
+          for (var pai = 0; pai < pAddBtns.length; pai++) {
+            pAddBtns[pai].addEventListener("click", onSrcReviewAddClick);
+          }
+          var pDisBtns = listEl.querySelectorAll(".src-discard-btn");
+          for (var pdi = 0; pdi < pDisBtns.length; pdi++) {
+            pDisBtns[pdi].addEventListener("click", onSrcDiscardClick);
+          }
+        } catch (e) {}
       }
       // Batch -76: the review list's "যুক্ত করো" button —
       // the owner, after reading the original post, asks
@@ -5138,6 +5235,13 @@ function updateLiveCount() {
         var keys = Object.keys(SOURCES);
         var html = '<div class="src-summary"><span class="src-summary-num">' + bnNum(total) + 'টা এন্ট্রি</span>' +
           '<span class="src-summary-sub">' + bnNum(keys.length) + 'টা প্রোফাইল থেকে সংগ্রহ</span></div>';
+        // Batch -78: the source cards form ONE grouped
+        // block (.src-group) in the লাইভ উদাহরণ rhythm —
+        // first card rounds only its top corners, the last
+        // only its bottom corners, hairlines between
+        // (styles.css). The summary above stays OUTSIDE
+        // the group: plain text, no container.
+        html += '<div class="src-group">';
         keys.forEach(function (k, idx) {
           var src = SOURCES[k];
           var n = counts[k] || 0;
@@ -5172,41 +5276,33 @@ function updateLiveCount() {
           // rhythm — first line: avatar + name with the
           // toggle at the line's right end (in flow, no
           // longer absolute); below it ONE counts line
-          // (দেখা হয়েছে · যুক্ত হয়েছে · পোস্ট বাদ) with
-          // the রিভিউ button right beside the বাদ count;
+          // (দেখা হয়েছে · যুক্ত হয়েছে · পোস্ট বাদ);
           // below that only the profile link, then the
           // live on-note when a session runs.
+          // Batch -78 (2026-12-07, user's voice-call
+          // feedback): the রিভিউ button moves OFF the
+          // counts line onto the profile-link line — link
+          // at the left, রিভিউ at that line's far right
+          // end — and the skipped list itself now opens
+          // in the review popup (renderSrcReviewList),
+          // no longer inline under the card. The toggle
+          // stays pinned to the far right end of the
+          // name line (styles.css .src-head .src-toggle).
           html += '<div class="src-card mi-src-card">' +
             '<div class="src-head">' +
               '<span class="src-avatar src-av-' + ((idx % 3) + 1) + '" aria-hidden="true">' + esc(src.name.charAt(0)) + '</span>' +
               '<p class="src-name">' + esc(src.name) + '</p>' +
               '<button type="button" class="src-toggle" role="switch" data-key="' + esc(k) + '" aria-checked="' + (togOn ? 'true' : 'false') + '" aria-label="' + esc(src.name) + ' সংগ্রহ টগল"><span class="src-toggle-knob"></span></button>' +
             '</div>' +
-            '<p class="src-meta"><span class="src-counts">' + bnNum(st.reviewed) + 'টি পোস্ট দেখা হয়েছে · ' + bnNum(st.taken) + 'টি যুক্ত হয়েছে · ' + bnNum(kSkip) + 'টি পোস্ট বাদ</span>' +
+            '<p class="src-meta"><span class="src-counts">' + bnNum(st.reviewed) + 'টি পোস্ট দেখা হয়েছে · ' + bnNum(st.taken) + 'টি যুক্ত হয়েছে · ' + bnNum(kSkip) + 'টি পোস্ট বাদ</span></p>' +
+            '<div class="src-link-row"><a class="src-link" href="' + esc(src.url) + '" target="_blank" rel="noopener">' + esc(src.label) + '</a>' +
               (st.skipped.length
                 ? '<button type="button" class="src-review-btn" data-key="' + esc(k) + '" aria-expanded="' + (openSkipKey === k ? 'true' : 'false') + '">রিভিউ</button>'
-                : '') + '</p>' +
-            '<a class="src-link" href="' + esc(src.url) + '" target="_blank" rel="noopener">' + esc(src.label) + '</a>' +
+                : '') + '</div>' +
             (onNote ? '<p class="src-on-note">' + onNote + '</p>' : '') +
             '</div>';
-          if (openSkipKey === k && st.skipped.length) {
-            var sentAdds = reviewAddsSent();
-            html += '<div class="src-skip-list"><p class="src-skip-title">বাদ যাওয়া পোস্ট — ' + esc(src.name) + '</p>';
-            st.skipped.slice(0, 30).forEach(function (e, ei) {
-              if (!e) return;
-              var addSent = sentAdds.indexOf(reviewAddId(k, e)) !== -1;
-              html += '<div class="src-skip-item">' +
-                '<p class="src-skip-head">' + esc(skipHead(e.t)) + '</p>' +
-                '<div class="src-skip-row">' +
-                  (e.url ? '<a class="src-link" href="' + esc(e.url) + '" target="_blank" rel="noopener">আসল পোস্ট</a>' : '') +
-                  '<button type="button" class="chip src-add-btn" data-key="' + esc(k) + '" data-idx="' + ei + '"' + (addSent ? ' disabled' : '') + '>' + (addSent ? 'অনুরোধ পাঠানো হয়েছে' : 'যুক্ত করো') + '</button>' +
-                  '<button type="button" class="chip src-discard-btn" data-key="' + esc(k) + '" data-idx="' + ei + '">বাদ দাও</button>' +
-                '</div>' +
-                '</div>';
-            });
-            html += '</div>';
-          }
         });
+        html += '</div>';
         // Batch -74: the amount row — under the source
         // cards, above the add-a-source form. The selected
         // amount is what the next toggle press grants.
@@ -5239,6 +5335,11 @@ function updateLiveCount() {
             disBtns[ddi].addEventListener("click", onSrcDiscardClick);
           }
         } catch (e) {}
+        // Batch -78: while the review popup is open, keep
+        // its list in step with the panel — an add/discard
+        // pressed inside the popup re-renders through
+        // here. A no-op when the popup is closed.
+        renderSrcReviewList();
       }
       var miSrcAddBtn = document.getElementById("miSrcAddBtn");
       var miSrcAddForm = document.getElementById("miSrcAddForm");
