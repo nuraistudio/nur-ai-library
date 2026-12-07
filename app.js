@@ -58,6 +58,37 @@ var EXAMPLES_AI_KEY = "ai-lib-examples-ai-v1";
 var aiExamplesOn = false;
 try { aiExamplesOn = window.localStorage.getItem(EXAMPLES_AI_KEY) === "1"; } catch (e) {}
 
+// ---------- সোর্স সংগ্রহ টগল (Batch -71, user's order,
+// 2026-12-07): a toggle beside each source in the menu's
+// সোর্স panel. The stored value is the epoch-ms moment the
+// source was turned ON (0 / absent = OFF); a source counts
+// as ON only while less than 20 minutes have passed since
+// that moment — after 20 minutes it is off by itself, no
+// write needed. The map persists in localStorage and syncs
+// across the owner's devices through the userState
+// "settings" doc (field srcToggles), mirroring the
+// batch -66 AI switch. Mini's checks read the same field. --
+var SRC_TOGGLES_KEY = "ai-lib-src-toggles-v1";
+var SRC_TOGGLE_MS = 20 * 60 * 1000;
+var srcToggles = {};
+try {
+  var srcTogglesParsed = JSON.parse(window.localStorage.getItem(SRC_TOGGLES_KEY) || "{}");
+  if (srcTogglesParsed && typeof srcTogglesParsed === "object") srcToggles = srcTogglesParsed;
+} catch (e) {}
+function srcToggleOn(key) {
+  var t = Number(srcToggles[key] || 0);
+  return t > 0 && (Date.now() - t) < SRC_TOGGLE_MS;
+}
+function srcToggleMinsLeft(key) {
+  var t = Number(srcToggles[key] || 0);
+  if (!(t > 0)) return 0;
+  var left = SRC_TOGGLE_MS - (Date.now() - t);
+  return left > 0 ? Math.ceil(left / 60000) : 0;
+}
+function saveSrcTogglesLocal() {
+  try { window.localStorage.setItem(SRC_TOGGLES_KEY, JSON.stringify(srcToggles)); } catch (e) {}
+}
+
 function stateOf(it) {
   var s = userState[String(it.id)] || {};
   return {
@@ -4853,6 +4884,62 @@ function updateLiveCount() {
       // profile link, it is written to the Firestore
       // "sourceRequests" collection as pending, and Mini verifies
       // and adds the source automatically.
+      // Batch -71: per-source collection toggles (see the
+      // srcToggles note at the top of this file). Only the
+      // signed-in owner may flip one; the flip persists
+      // locally at once and to the userState "settings" doc
+      // through window.__saveSrcToggles when Firebase is
+      // ready. While any source is effectively ON, a light
+      // 30-second timer refreshes this list (only while the
+      // panel is open) so the remaining-minutes line counts
+      // down and an expired toggle visibly turns off; the
+      // timer stops by itself when nothing is on.
+      var srcToggleTimer = null;
+      function anySrcToggleOn() {
+        try {
+          return Object.keys(SOURCES).some(function (k) { return srcToggleOn(k); });
+        } catch (e) { return false; }
+      }
+      function syncSrcToggleTimer() {
+        try {
+          if (anySrcToggleOn()) {
+            if (!srcToggleTimer) {
+              srcToggleTimer = window.setInterval(function () {
+                try {
+                  if (miSrcPop && !miSrcPop.hidden) buildSrcList();
+                  if (!anySrcToggleOn()) syncSrcToggleTimer();
+                } catch (e) {}
+              }, 30000);
+            }
+          } else if (srcToggleTimer) {
+            window.clearInterval(srcToggleTimer);
+            srcToggleTimer = null;
+          }
+        } catch (e) {}
+      }
+      function onSrcToggleClick(ev) {
+        var btn = ev && ev.currentTarget;
+        if (!btn) return;
+        var key = btn.getAttribute("data-key");
+        if (!key) return;
+        if (!(fb && fb.isOwner)) {
+          showToast("শুধু সাইন-ইন করা মালিক টগল বদলাতে পারবেন");
+          return;
+        }
+        if (srcToggleOn(key)) { srcToggles[key] = 0; }
+        else { srcToggles[key] = Date.now(); }
+        saveSrcTogglesLocal();
+        buildSrcList();
+        if (window.__saveSrcToggles) window.__saveSrcToggles();
+        syncSrcToggleTimer();
+      }
+      // Batch -71: the Firebase userState listener calls this
+      // when the toggle map arrives from another device —
+      // re-render the list and the countdown timer silently.
+      window.__syncSrcTogglesUI = function () {
+        try { buildSrcList(); } catch (e) {}
+        syncSrcToggleTimer();
+      };
       function buildSrcList() {
         if (!miSrcList) return;
         var counts = {};
@@ -4868,16 +4955,26 @@ function updateLiveCount() {
         keys.forEach(function (k, idx) {
           var src = SOURCES[k];
           var n = counts[k] || 0;
+          var togOn = srcToggleOn(k);
           html += '<div class="src-card mi-src-card">' +
             '<span class="src-avatar src-av-' + ((idx % 3) + 1) + '" aria-hidden="true">' + esc(src.name.charAt(0)) + '</span>' +
             '<div class="src-main">' +
               '<p class="src-name">' + esc(src.name) + '</p>' +
               '<p class="src-meta">' + bnNum(src.seen) + 'টা পোস্ট থেকে <strong>' + bnNum(n) + 'টি এন্ট্রি</strong> যোগ হয়েছে · সংগ্রহ শুরু ' + esc(src.since) + ' থেকে এখনো চলছে</p>' +
               '<a class="src-link" href="' + esc(src.url) + '" target="_blank" rel="noopener">' + esc(src.label) + '</a>' +
-            '</div></div>';
+              (togOn ? '<p class="src-on-note">চালু আছে · আর ' + bnNum(srcToggleMinsLeft(k)) + ' মিনিট</p>' : '') +
+            '</div>' +
+            '<button type="button" class="src-toggle" role="switch" data-key="' + esc(k) + '" aria-checked="' + (togOn ? 'true' : 'false') + '" aria-label="' + esc(src.name) + ' সংগ্রহ টগল"><span class="src-toggle-knob"></span></button>' +
+            '</div>';
         });
         html += '<p class="src-rule"><span class="k">নিয়ম:</span> যে পোস্ট একবার নেওয়া হয়েছে তা আর নেওয়া হবে না।</p>';
         miSrcList.innerHTML = html;
+        try {
+          var togBtns = miSrcList.querySelectorAll(".src-toggle");
+          for (var ti = 0; ti < togBtns.length; ti++) {
+            togBtns[ti].addEventListener("click", onSrcToggleClick);
+          }
+        } catch (e) {}
       }
       var miSrcAddBtn = document.getElementById("miSrcAddBtn");
       var miSrcAddForm = document.getElementById("miSrcAddForm");
@@ -5003,6 +5100,9 @@ function updateLiveCount() {
         });
       }
       buildSrcList();
+      // Batch -71: a toggle left ON (this device or adopted
+      // from another) starts its countdown refresh at once.
+      syncSrcToggleTimer();
       // Batch -65: the categories live in the home page's chip
       // row (#chips in the heading row — buildChips above is
       // unchanged); status / ★ প্রিয় selection lives in the
@@ -5904,6 +6004,29 @@ function initFirebase() {
               if (window.__setExamplesAiSync) window.__setExamplesAiSync(aiExamplesOn);
               if (aiExamplesOn && window.__flushPendingExampleRequests) window.__flushPendingExampleRequests();
             }
+            // Batch -71 (2026-12-07, user's order): the
+            // per-source collection toggles sync through the
+            // same "settings" doc. A different srcToggles map
+            // here came from another device — adopt it
+            // silently (no toast): local store, list UI and
+            // the countdown timer all follow.
+            if (stDoc && stDoc.srcToggles && typeof stDoc.srcToggles === 'object') {
+              var incToggles = {};
+              Object.keys(stDoc.srcToggles).forEach(function (k) {
+                var v = Number(stDoc.srcToggles[k] || 0);
+                if (v > 0) incToggles[k] = v;
+              });
+              var curToggles = {};
+              Object.keys(srcToggles).forEach(function (k) {
+                var v = Number(srcToggles[k] || 0);
+                if (v > 0) curToggles[k] = v;
+              });
+              if (JSON.stringify(incToggles) !== JSON.stringify(curToggles)) {
+                srcToggles = incToggles;
+                saveSrcTogglesLocal();
+                if (window.__syncSrcTogglesUI) window.__syncSrcTogglesUI();
+              }
+            }
             if (!stateSnapSeen || changed) { stateSnapSeen = true; done(); }
           };
           // Example requests in Firestore: documents Mini has
@@ -6041,6 +6164,18 @@ function initFirebase() {
             if (!fb || !fb.isOwner || !fsMod.setDoc || !fsMod.doc) return;
             fsMod.setDoc(fsMod.doc(db, 'userState', 'settings'),
               { examplesAi: !!on, updatedAt: fsMod.serverTimestamp ? fsMod.serverTimestamp() : null },
+              { merge: true }).catch(function () { /* ignore */ });
+          };
+          // Batch -71: persist the per-source collection
+          // toggles to the same userState "settings" doc so
+          // every device signed in with the owner's account
+          // shares them (Mini's checks read the same field).
+          window.__saveSrcToggles = function () {
+            if (!fb || !fb.isOwner || !fsMod.setDoc || !fsMod.doc) return;
+            var cleanToggles = {};
+            Object.keys(srcToggles).forEach(function (k) { cleanToggles[k] = Number(srcToggles[k] || 0); });
+            fsMod.setDoc(fsMod.doc(db, 'userState', 'settings'),
+              { srcToggles: cleanToggles, updatedAt: fsMod.serverTimestamp ? fsMod.serverTimestamp() : null },
               { merge: true }).catch(function () { /* ignore */ });
           };
           window.__setExamplesAiSync = function (on) {
