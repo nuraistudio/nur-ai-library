@@ -3461,3 +3461,50 @@ body.is-public .wrap { padding-bottom: calc(150px + env(safe-area-inset-bottom))
 }
 :root[data-theme="dark"] #masterOverlay .src-card { background: rgba(255, 255, 255, 0.05); }
 :root[data-theme="dark"] #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .src-card { background: rgba(255, 255, 255, 0.05); }
+
+/* ---------- Batch -75 (2026-12-07, user's order) ----------
+   সোর্স panel tidy, bigger সোর্স dropdown arrow, and the
+   বাদ review list. Tidy: the sheet's source rows carried a
+   26px side padding (a leftover of the old pulled-out list
+   pattern) plus 10px vertical padding and a 10px card
+   margin — the text sat in a narrow column with voids at
+   both sides and dead space beside/under the avatar. The
+   rows now use 14px sides and 7px vertical padding, tighter
+   line gaps, and an even 8px rhythm around the summary,
+   amount row, rule and add-source area. Colours, fonts, the
+   batch -74 toggle and the -74b shade are untouched. */
+#masterOverlay .src-card { padding: 7px 14px; gap: 9px; }
+.mi-src-card { margin-bottom: 8px; }
+.mi-src-list .src-summary { margin-bottom: 8px; }
+.mi-sheet p.src-name { margin-bottom: 1px; }
+.mi-sheet p.src-meta { line-height: 1.45; margin-bottom: 2px; }
+#masterOverlay .src-link { line-height: 1.35; }
+.mi-sheet p.src-on-note { margin-top: 3px; }
+.src-amount-row { margin: 0; }
+.mi-sheet p.src-rule { margin-top: 8px; padding-top: 8px; }
+.mi-src-sec .mi-src-pop { padding-top: 8px; }
+.mi-src-add { margin-top: 8px; }
+.mi-src-add-btn { padding-top: 9px; padding-bottom: 9px; }
+/* The সোর্স heading row's right-side arrow (▾) was 11px —
+   far too small to see or tap. 17px now (≈1.55×), and the
+   row itself gets a 36px minimum tap height. Only the
+   সোর্স dropdown uses .mi-src-dd — other sections keep
+   their own icons. */
+.mi-src-dd { min-height: 36px; padding-top: 6px; padding-bottom: 6px; }
+.mi-src-dd-arrow { font-size: 17px; }
+/* বাদ review list (batch -75): opens under a source card
+   when its "Kটি বাদ" count is tapped. View-only. */
+.src-skip-btn {
+  background: none; border: 0; padding: 0; margin: 0;
+  font: inherit; font-weight: 700; color: var(--text);
+  text-decoration: underline; text-underline-offset: 3px;
+  cursor: pointer; -webkit-appearance: none; appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.mi-src-list .src-skip-list { margin: 0 0 10px; padding: 2px 14px 0; }
+.src-skip-title { font-family: var(--font-button); font-size: 13.5px; font-weight: 700; margin: 0 0 2px; }
+.src-skip-item { padding: 7px 0 6px; border-top: 1px solid var(--border); }
+.src-skip-d { font-family: var(--font-small); font-size: 12px; font-weight: 700; color: var(--muted); margin: 0 0 1px; }
+.src-skip-t { font-family: var(--font-small); font-size: 13.5px; line-height: 1.45; margin: 0 0 2px; }
+.src-skip-why { font-family: var(--font-small); font-size: 12.5px; color: var(--muted); line-height: 1.45; margin: 0 0 2px; }
+.src-skip-item .src-link { font-size: 12.5px; }
