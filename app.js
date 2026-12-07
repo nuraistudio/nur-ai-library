@@ -2423,6 +2423,16 @@ var BN = "০১২৩৪৫৬৭৮৯";
       // assets/, hidden until the step's example button is
       // clicked. (Cards 58 and 66 are not on the website yet;
       // their entries stay ready for when those cards arrive.)
+      // Entry shape: { match, ts, img, alt } (video examples use
+      // `video` instead of `img`). Batch -84 (2026-12-07): an
+      // entry may ALSO carry an optional `text` field — the
+      // written "বাস্তব উদাহরণ" (worked example) for কনটেন্ট-type
+      // prompts, supplied by the fulfilment run and shown under
+      // the image in the inline example view. Plain text format:
+      // one line per line; lines starting with "• " render as
+      // bullet items, other lines as paragraphs (see
+      // builtExampleTextHtml). Entries without `text` render
+      // exactly as before.
       var BUILT_STEP_EXAMPLES = {
         "6": [
           { match: "প্রোডাক্টের ছবি আপলোড", ts: Date.UTC(2026, 10, 30, 11, 39, 28), img: "assets/example-card6-step2.webp", alt: "ধাপ ২-এর উদাহরণ — দিনের আলোতে তোলা মধুর জারের পরিষ্কার প্রোডাক্ট ছবি" },
@@ -2999,6 +3009,33 @@ var BN = "০১২৩৪৫৬৭৮৯";
           wireExampleMenu(exampleLightboxEl, built, function () { closeExampleLightbox(); onDelete(); });
         }
       }
+      // Batch -84 (2026-12-07): the written "বাস্তব উদাহরণ" block
+      // of a built example (see the `text` field documented at
+      // BUILT_STEP_EXAMPLES). Lines starting with "• " become
+      // bullet items in a .step-list, other non-empty lines
+      // become paragraphs — the same look as the detail body's
+      // real-example sections (.step-sec). No `text` on the
+      // entry → empty string, and the example renders exactly
+      // as before this batch.
+      function builtExampleTextHtml(built) {
+        if (!built || !built.text) return "";
+        var lines = String(built.text).split(/\r?\n/);
+        var html = "";
+        var inList = false;
+        lines.forEach(function (raw) {
+          var line = raw.replace(/^\s+|\s+$/g, "");
+          if (line.indexOf("• ") === 0 || line === "•") {
+            if (!inList) { html += '<ul class="step-list">'; inList = true; }
+            html += "<li>" + esc(line.replace(/^•\s*/, "")) + "</li>";
+          } else {
+            if (inList) { html += "</ul>"; inList = false; }
+            if (line) html += "<p>" + esc(line) + "</p>";
+          }
+        });
+        if (inList) html += "</ul>";
+        if (!html) return "";
+        return '<div class="example-real"><h4>বাস্তব উদাহরণ</h4>' + html + "</div>";
+      }
       function showBuiltExample(slot, built, onReady, onDelete) {
         // Creation time (user's flow, 2026-12-01): caption line
         // first, then the image, then — BELOW the image, on the
@@ -3009,12 +3046,16 @@ var BN = "০১২৩৪৫৬৭৮৯";
         // done entries. Examples with no recorded time show no
         // time line.
         var timeLine = built.ts ? '<p class="example-time-line"><span class="done-word">তৈরির সময়</span> · ' + esc(bnDateTime(built.ts)) + "</p>" : "";
+        // Batch -84: the optional written "বাস্তব উদাহরণ" block
+        // sits BELOW the image/video and ABOVE the time line —
+        // the time line stays the last element of the example.
+        var textHtml = builtExampleTextHtml(built);
         if (built.video || built.type === "video") {
           // Video examples: the player exactly as before —
           // no caption-line menu, no image popup (user's
           // update, 2026-12-02).
           slot.innerHTML = '<p class="example-cap"><span>প্রম্পট দিয়ে বানানো</span></p>' +
-            '<video controls preload="metadata" src="' + built.video + '" aria-label="' + esc(built.alt || "") + '"></video>' + timeLine;
+            '<video controls preload="metadata" src="' + built.video + '" aria-label="' + esc(built.alt || "") + '"></video>' + textHtml + timeLine;
           slot.hidden = false;
           if (onReady) onReady();
           return;
@@ -3028,11 +3069,12 @@ var BN = "০১২৩৪৫৬৭৮৯";
         // এখনো লোড হতে থাকলে আগের ডাকের finishLoad-ই
         // onReady চালাবে।
         var existingImg = slot.querySelector("img");
-        if (slot._builtSrc === built.img && existingImg) {
+        if (slot._builtSrc === built.img && slot._builtText === (built.text || "") && existingImg) {
           if (existingImg.complete && existingImg.naturalWidth > 0 && onReady) onReady();
           return;
         }
         slot._builtSrc = built.img;
+        slot._builtText = built.text || "";
         if (slot._loadTimer) { clearInterval(slot._loadTimer); slot._loadTimer = null; }
         slot.innerHTML = '<p class="example-cap"><span>প্রম্পট দিয়ে বানানো</span><span class="example-load" hidden></span></p>';
         var loadEl = slot.querySelector(".example-load");
@@ -3041,6 +3083,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         img.setAttribute("loading", "lazy");
         var done = false;
         var tp = null;
+        var txp = null;
         function finishLoad() {
           if (done) return;
           done = true;
@@ -3055,11 +3098,23 @@ var BN = "০১২৩৪৫৬৭৮৯";
           // at this same arrival moment — never before it
           // (user's rule, 2026-12-01).
           if (tp) tp.hidden = false;
+          // Batch -84: the written example text is revealed at
+          // the same arrival moment, together with the image.
+          if (txp) txp.hidden = false;
           if (onReady) onReady();
         }
         img.addEventListener("load", finishLoad);
         img.addEventListener("error", finishLoad);
         slot.appendChild(img);
+        if (textHtml) {
+          // Batch -84: written "বাস্তব উদাহরণ" block — appended
+          // after the image and before the time line, hidden
+          // until the image arrives (finishLoad reveals it).
+          txp = document.createElement("div");
+          txp.innerHTML = textHtml;
+          txp.hidden = true;
+          slot.appendChild(txp);
+        }
         if (built.ts) {
           tp = document.createElement("p");
           tp.className = "example-time-line";

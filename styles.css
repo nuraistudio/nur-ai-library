@@ -2333,6 +2333,29 @@ button, button * { font-family: var(--font-button); }
   margin: 6px 0 0;
 }
 
+/* ---------- Built-example written "বাস্তব উদাহরণ" (batch -84,
+   2026-12-07) ---------- A কনটেন্ট-type example's worked-example
+   TEXT, rendered under its image in the inline example view and
+   styled like the detail body's real-example sections (.step-sec):
+   Hind Siliguri heading, Noto Sans Bengali body at 14.5px. The
+   "তৈরির সময়" line stays last, below this block. */
+.example-real { margin-top: 12px; text-align: left; }
+.example-real h4 {
+  font-family: var(--font-button);
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  margin: 0 0 8px;
+}
+.example-real p {
+  font-family: var(--font-small);
+  font-size: 14.5px;
+  line-height: 1.6;
+  margin: 0 0 8px;
+}
+.example-real .step-list { font-family: var(--font-small); font-size: 14.5px; }
+.example-real p:last-child { margin-bottom: 0; }
+
 /* ---------- Prompt row fit (user, 2026-12-01): the three buttons stay
    on ONE line; the copy button takes only the room its short label
    needs, the view/example buttons share the rest, and no label ever
