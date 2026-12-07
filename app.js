@@ -89,8 +89,12 @@ function saveSrcTogglesLocal() {
 // cards, above the add-a-source form, a row of amount
 // buttons (৫ / ১০ / ১৫ / ২০টি কার্ড) picks how many cards
 // one toggle press grants. Batch -80 (2026-12-07, user's
-// voice feedback): the choices are now ৩ / ৫ / ১০ / ১৫টি
-// কার্ড — 20 is gone, 3 is new; the default stays 5. The
+// voice feedback): the choices became ৩ / ৫ / ১০ / ১৫টি
+// কার্ড — 20 gone, 3 new; the default stayed 5.
+// Batch -82 (2026-12-07, user's voice CORRECTION): he did
+// NOT ask for a ৩টি option — batch -80 misheard him. The
+// choices are exactly THREE buttons: ৫ / ১০ / ১৫টি কার্ড.
+// The default stays 5. The
 // choice (srcAmount) is one
 // number shared by all sources; it persists in
 // localStorage and in the same settings doc (field
@@ -100,7 +104,7 @@ function saveSrcTogglesLocal() {
 // lands (cards now arrive one by one), and the source
 // card's status line counts live from srcQuota.
 var SRC_AMOUNT_KEY = "ai-lib-src-amount-v1";
-var SRC_AMOUNTS = [3, 5, 10, 15];
+var SRC_AMOUNTS = [5, 10, 15];
 var srcAmount = 5;
 try {
   var srcAmountSaved = Number(window.localStorage.getItem(SRC_AMOUNT_KEY) || 0);
@@ -5070,7 +5074,10 @@ function updateLiveCount() {
         var src = SOURCES[key];
         var st = srcStatsFor(key, 0);
         var titleEl = srcReviewEl.querySelector(".src-review-title");
-        if (titleEl) titleEl.textContent = "বাদ যাওয়া পোস্ট — " + (src ? src.name : "");
+        // Batch -82 (2026-12-07, user's voice feedback):
+        // the popup heading shows ONLY the profile name —
+        // the "বাদ যাওয়া পোস্ট — " prefix is gone.
+        if (titleEl) titleEl.textContent = src ? src.name : "";
         var listEl = srcReviewEl.querySelector(".src-review-list");
         if (!listEl) return;
         var items = (st && st.skipped) ? st.skipped.slice(0, 30) : [];
@@ -5311,15 +5318,20 @@ function updateLiveCount() {
           // at the left, রিভিউ at that line's far right
           // end — and the skipped list itself now opens
           // in the review popup (renderSrcReviewList),
-          // no longer inline under the card. The toggle
-          // stays pinned to the far right end of the
-          // name line (styles.css .src-head .src-toggle).
+          // no longer inline under the card.
+          // Batch -82 (2026-12-07, user's voice
+          // CORRECTION): the toggle must NOT sit on the
+          // profile-name line at all — it leaves .src-head
+          // and becomes a direct child of the card, pinned
+          // by CSS to the card's own top-right end
+          // (styles.css batch -82 block). The batch -80
+          // knob-in-track fix is untouched.
           html += '<div class="src-card mi-src-card">' +
             '<div class="src-head">' +
               '<span class="src-avatar src-av-' + ((idx % 3) + 1) + '" aria-hidden="true">' + esc(src.name.charAt(0)) + '</span>' +
               '<p class="src-name">' + esc(src.name) + '</p>' +
-              '<button type="button" class="src-toggle" role="switch" data-key="' + esc(k) + '" aria-checked="' + (togOn ? 'true' : 'false') + '" aria-label="' + esc(src.name) + ' সংগ্রহ টগল"><span class="src-toggle-knob"></span></button>' +
             '</div>' +
+            '<button type="button" class="src-toggle" role="switch" data-key="' + esc(k) + '" aria-checked="' + (togOn ? 'true' : 'false') + '" aria-label="' + esc(src.name) + ' সংগ্রহ টগল"><span class="src-toggle-knob"></span></button>' +
             '<p class="src-meta"><span class="src-counts">' + bnNum(st.reviewed) + 'টি পোস্ট দেখা হয়েছে · ' + bnNum(st.taken) + 'টি যুক্ত হয়েছে · ' + bnNum(kSkip) + 'টি পোস্ট বাদ</span></p>' +
             '<div class="src-link-row"><a class="src-link" href="' + esc(src.url) + '" target="_blank" rel="noopener">' + esc(src.label) + '</a>' +
               (st.skipped.length

@@ -3816,3 +3816,35 @@ body.is-public .wrap { padding-bottom: calc(150px + env(safe-area-inset-bottom))
   flex: 1 1 auto; min-height: 0;
   overflow-y: auto; overscroll-behavior: contain;
 }
+
+/* ---------- Batch -82 (2026-12-07, user's voice CORRECTIONS) ----------
+   (1) Toggle placement: batch -80 left the toggle in
+   flow inside .src-head, so it still read as part of
+   the profile-name line. The user corrected this: the
+   toggle is NOT on the name line — app.js now renders
+   it as a direct child of the card, and here it pins
+   to the CARD's own top-right end (the card is
+   position:relative). Being positioned itself, it
+   still anchors its knob inside the track (the
+   batch -80 fix): off left 3px, on left 21px, via the
+   .src-toggle-knob rules above. The head gets right
+   padding so a long name never slides under it.
+   (2) The selected amount button turns WHITE: the
+   generic .chip[aria-pressed="true"] paints it with
+   --chip-active-bg (dark in light theme, off-white
+   in dark); for the amount row the user wants a
+   plain white selected state with dark text.
+   Unselected buttons keep the plain .chip look.
+   (3) The "রিভিউ" label on the link line shrinks to
+   the card's smallest caption size (~11px); its far-
+   right position (margin-left:auto above) and click
+   behaviour are unchanged. */
+#masterOverlay .src-card > .src-toggle {
+  position: absolute; top: 12px; right: 14px;
+  margin: 0; flex: none;
+}
+#masterOverlay .src-head { padding-right: 52px; }
+#masterOverlay .src-amount-btn[aria-pressed="true"] {
+  background: #ffffff; color: #1d1d1b; border-color: #ffffff;
+}
+.src-link-row .src-review-btn { font-size: 11px; line-height: 1.3; }
