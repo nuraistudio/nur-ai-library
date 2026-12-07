@@ -2272,4 +2272,4 @@ export const CARDS = [
   "hideExample": true,
   "defaultStatus": "নতুন"
  }
-  ];
+ ];
