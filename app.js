@@ -4989,12 +4989,82 @@ function updateLiveCount() {
       }
       // Batch -75: the বাদ count button opens/closes that
       // source's skipped-post review list (view-only).
-      function onSrcSkipClick(ev) {
+      // Batch -76 (2026-12-07, user's feedback): the count
+      // itself is plain text now ("Kটি পোস্ট বাদ") and a
+      // separate "রিভিউ" button beside it opens the list.
+      function onSrcReviewClick(ev) {
         var btn = ev && ev.currentTarget;
         if (!btn) return;
         var key = btn.getAttribute("data-key") || "";
         openSkipKey = (openSkipKey === key) ? "" : key;
         buildSrcList();
+      }
+      // Batch -76: the review list's "যুক্ত করো" button —
+      // the owner, after reading the original post, asks
+      // for that skipped post to be carded after all. The
+      // request lands in the Firestore "reviewAdds"
+      // collection ({sourceKey, url, title, createdAt});
+      // Mini's checks pick it up from there. The sent
+      // state is remembered in localStorage so the button
+      // cannot be pressed twice for the same post.
+      var REVIEW_ADDS_KEY = "ai-lib-review-adds-v1";
+      function reviewAddsSent() {
+        try {
+          var a = JSON.parse(window.localStorage.getItem(REVIEW_ADDS_KEY) || "[]");
+          return Array.isArray(a) ? a : [];
+        } catch (e) { return []; }
+      }
+      function reviewAddId(key, e) {
+        return key + "|" + ((e && (e.url || e.t)) || "");
+      }
+      function markReviewAddSent(id) {
+        var a = reviewAddsSent();
+        if (a.indexOf(id) !== -1) return;
+        a.push(id);
+        try { window.localStorage.setItem(REVIEW_ADDS_KEY, JSON.stringify(a)); } catch (e) {}
+      }
+      function sendReviewAdd(key, e) {
+        var f = fb && fb.fns;
+        if (!f || !fb.db) return Promise.reject(new Error("firebase-not-ready"));
+        return f.addDoc(f.collection(fb.db, "reviewAdds"), {
+          sourceKey: key,
+          url: (e && e.url) || "",
+          title: (e && e.t) || "",
+          createdAt: f.serverTimestamp ? f.serverTimestamp() : null
+        });
+      }
+      function onSrcReviewAddClick(ev) {
+        var btn = ev && ev.currentTarget;
+        if (!btn || btn.disabled) return;
+        var key = btn.getAttribute("data-key") || "";
+        var idx = Number(btn.getAttribute("data-idx"));
+        if (!key || !(idx >= 0)) return;
+        var st = srcStatsFor(key, 0);
+        var e = st && st.skipped ? st.skipped[idx] : null;
+        if (!e) return;
+        if (!(fb && fb.isOwner)) {
+          showToast("শুধু সাইন-ইন করা মালিক যোগ করার অনুরোধ পাঠাতে পারবেন");
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = "পাঠানো হচ্ছে…";
+        sendReviewAdd(key, e).then(function () {
+          markReviewAddSent(reviewAddId(key, e));
+          buildSrcList();
+          showToast("অনুরোধ পাঠানো হয়েছে");
+        }).catch(function () {
+          btn.disabled = false;
+          btn.textContent = "যুক্ত করো";
+          showToast("এখন পাঠানো যায়নি — পরে আবার চেষ্টা করুন");
+        });
+      }
+      // Batch -76: a review item's simple heading — the
+      // skipped entry's own words, trimmed to at most
+      // five words (the user's ৩–৫ শব্দের হেডিং rule).
+      function skipHead(t) {
+        var w = String(t || "").trim().split(/\s+/).filter(function (x) { return !!x; });
+        if (!w.length) return "বাদ যাওয়া পোস্ট";
+        return w.slice(0, 5).join(" ");
       }
       // Batch -71: the Firebase userState listener calls this
       // when the toggle map arrives from another device —
@@ -5037,33 +5107,46 @@ function updateLiveCount() {
             }
           }
           // Batch -75: honest counts from srcStats (cloud or
-          // seed) — reviewed / taken / skipped; the বাদ count
-          // is a button that opens the review list below.
+          // seed) — reviewed / taken / skipped. Batch -76:
+          // the বাদ count is plain text; the রিভিউ button
+          // beside it opens the review list below.
           var st = srcStatsFor(k, n);
           var kSkip = st.reviewed - st.taken;
           if (kSkip < 0) kSkip = 0;
+          // Batch -76 (2026-12-07, user's feedback): the
+          // card is laid out in the লাইভ উদাহরণ (upd-item)
+          // rhythm — first line: avatar + name with the
+          // toggle at the line's right end (in flow, no
+          // longer absolute); below it ONE counts line
+          // (দেখা হয়েছে · যুক্ত হয়েছে · পোস্ট বাদ) with
+          // the রিভিউ button right beside the বাদ count;
+          // below that only the profile link, then the
+          // live on-note when a session runs.
           html += '<div class="src-card mi-src-card">' +
-            '<span class="src-avatar src-av-' + ((idx % 3) + 1) + '" aria-hidden="true">' + esc(src.name.charAt(0)) + '</span>' +
-            '<div class="src-main">' +
+            '<div class="src-head">' +
+              '<span class="src-avatar src-av-' + ((idx % 3) + 1) + '" aria-hidden="true">' + esc(src.name.charAt(0)) + '</span>' +
               '<p class="src-name">' + esc(src.name) + '</p>' +
-              '<p class="src-meta">' + bnNum(st.reviewed) + 'টি পোস্ট দেখা হয়েছে · ' + bnNum(st.taken) + 'টি যোগ হয়েছে · ' +
-                (kSkip > 0
-                  ? '<button type="button" class="src-skip-btn" data-key="' + esc(k) + '" aria-expanded="' + (openSkipKey === k ? 'true' : 'false') + '">' + bnNum(kSkip) + 'টি বাদ</button>'
-                  : bnNum(0) + 'টি বাদ') + '</p>' +
-              '<a class="src-link" href="' + esc(src.url) + '" target="_blank" rel="noopener">' + esc(src.label) + '</a>' +
-              (onNote ? '<p class="src-on-note">' + onNote + '</p>' : '') +
+              '<button type="button" class="src-toggle" role="switch" data-key="' + esc(k) + '" aria-checked="' + (togOn ? 'true' : 'false') + '" aria-label="' + esc(src.name) + ' সংগ্রহ টগল"><span class="src-toggle-knob"></span></button>' +
             '</div>' +
-            '<button type="button" class="src-toggle" role="switch" data-key="' + esc(k) + '" aria-checked="' + (togOn ? 'true' : 'false') + '" aria-label="' + esc(src.name) + ' সংগ্রহ টগল"><span class="src-toggle-knob"></span></button>' +
+            '<p class="src-meta"><span class="src-counts">' + bnNum(st.reviewed) + 'টি পোস্ট দেখা হয়েছে · ' + bnNum(st.taken) + 'টি যুক্ত হয়েছে · ' + bnNum(kSkip) + 'টি পোস্ট বাদ</span>' +
+              (st.skipped.length
+                ? '<button type="button" class="src-review-btn" data-key="' + esc(k) + '" aria-expanded="' + (openSkipKey === k ? 'true' : 'false') + '">রিভিউ</button>'
+                : '') + '</p>' +
+            '<a class="src-link" href="' + esc(src.url) + '" target="_blank" rel="noopener">' + esc(src.label) + '</a>' +
+            (onNote ? '<p class="src-on-note">' + onNote + '</p>' : '') +
             '</div>';
           if (openSkipKey === k && st.skipped.length) {
+            var sentAdds = reviewAddsSent();
             html += '<div class="src-skip-list"><p class="src-skip-title">বাদ যাওয়া পোস্ট — ' + esc(src.name) + '</p>';
-            st.skipped.slice(0, 30).forEach(function (e) {
+            st.skipped.slice(0, 30).forEach(function (e, ei) {
               if (!e) return;
+              var addSent = sentAdds.indexOf(reviewAddId(k, e)) !== -1;
               html += '<div class="src-skip-item">' +
-                '<p class="src-skip-d">' + esc(e.d || '') + '</p>' +
-                '<p class="src-skip-t">' + esc(e.t || '') + '</p>' +
-                (e.why ? '<p class="src-skip-why">কারণ: ' + esc(e.why) + '</p>' : '') +
-                (e.url ? '<a class="src-link" href="' + esc(e.url) + '" target="_blank" rel="noopener">আসল পোস্ট</a>' : '') +
+                '<p class="src-skip-head">' + esc(skipHead(e.t)) + '</p>' +
+                '<div class="src-skip-row">' +
+                  (e.url ? '<a class="src-link" href="' + esc(e.url) + '" target="_blank" rel="noopener">আসল পোস্ট</a>' : '') +
+                  '<button type="button" class="chip src-add-btn" data-key="' + esc(k) + '" data-idx="' + ei + '"' + (addSent ? ' disabled' : '') + '>' + (addSent ? 'অনুরোধ পাঠানো হয়েছে' : 'যুক্ত করো') + '</button>' +
+                '</div>' +
                 '</div>';
             });
             html += '</div>';
@@ -5088,9 +5171,13 @@ function updateLiveCount() {
           for (var abi = 0; abi < amtBtns.length; abi++) {
             amtBtns[abi].addEventListener("click", onSrcAmountClick);
           }
-          var skipBtns = miSrcList.querySelectorAll(".src-skip-btn");
+          var skipBtns = miSrcList.querySelectorAll(".src-review-btn");
           for (var sbi = 0; sbi < skipBtns.length; sbi++) {
-            skipBtns[sbi].addEventListener("click", onSrcSkipClick);
+            skipBtns[sbi].addEventListener("click", onSrcReviewClick);
+          }
+          var addBtns = miSrcList.querySelectorAll(".src-add-btn");
+          for (var adi = 0; adi < addBtns.length; adi++) {
+            addBtns[adi].addEventListener("click", onSrcReviewAddClick);
           }
         } catch (e) {}
       }

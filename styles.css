@@ -3508,3 +3508,58 @@ body.is-public .wrap { padding-bottom: calc(150px + env(safe-area-inset-bottom))
 .src-skip-t { font-family: var(--font-small); font-size: 13.5px; line-height: 1.45; margin: 0 0 2px; }
 .src-skip-why { font-family: var(--font-small); font-size: 12.5px; color: var(--muted); line-height: 1.45; margin: 0 0 2px; }
 .src-skip-item .src-link { font-size: 12.5px; }
+
+/* ---------- Batch -76 (2026-12-07, user's feedback) ----------
+   Three fixes to the সোর্স panel. (1) The menu's সোর্স
+   button goes back to its pre--75 size: batch -75's
+   min-height/padding growth is undone, and the arrow now
+   sits in a fixed 20px box at 13px — clearly visible, but
+   it can no longer stretch the button. (2) The source
+   cards take the লাইভ উদাহরণ (upd-item) rhythm: the card
+   is a column — a head line (avatar + name, the toggle in
+   flow at the line's right end instead of absolute), one
+   counts line under it, then the profile link alone; the
+   roomier 12–13px padding and 1.5 line rhythm replace
+   batch -75's squeezed 7px rows whose lines touched.
+   The batch -74b separator shade and the toggle's own
+   look are untouched. (3) The review list: plain-text
+   "Kটি পোস্ট বাদ" with a রিভিউ button beside it; each
+   item is a short heading, the original-post link on the
+   left and a "যুক্ত করো" chip on the right. The batch
+   -75 .src-skip-d/.src-skip-t/.src-skip-why rules above
+   are unused now and stay only as history. */
+.mi-src-dd { min-height: 0; padding-top: 2px; padding-bottom: 2px; }
+.mi-src-dd-arrow {
+  font-size: 13px; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; flex: 0 0 auto;
+}
+#masterOverlay .src-card { flex-direction: column; gap: 0; padding: 12px 14px 13px; }
+.src-head { display: flex; align-items: center; gap: 10px; }
+.mi-sheet .src-head p.src-name { flex: 1 1 auto; min-width: 0; margin: 0; padding-right: 0; }
+#masterOverlay .src-toggle { position: static; }
+.mi-sheet p.src-meta { display: flex; align-items: baseline; gap: 8px; margin: 7px 0 3px; line-height: 1.5; }
+.src-counts { flex: 1 1 auto; min-width: 0; }
+.src-review-btn {
+  background: none; border: 0; padding: 0; margin: 0;
+  font: inherit; font-weight: 700; color: var(--link);
+  text-decoration: underline; text-underline-offset: 3px;
+  cursor: pointer; -webkit-appearance: none; appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  flex: 0 0 auto; white-space: nowrap;
+}
+#masterOverlay .src-card .src-link { line-height: 1.45; }
+.mi-sheet p.src-on-note { margin-top: 5px; }
+.mi-src-list .src-skip-list { margin: 0 0 10px; padding: 10px 14px 2px; }
+.src-skip-title { font-size: 14px; margin-bottom: 2px; }
+.src-skip-item { padding: 9px 0; }
+.src-skip-head { font-family: var(--font-small); font-size: 13.5px; font-weight: 600; line-height: 1.45; margin: 0 0 6px; }
+.src-skip-row { display: flex; align-items: center; gap: 10px; min-height: 32px; }
+.src-skip-row .src-link { font-size: 12.5px; }
+.src-add-btn {
+  margin-left: auto; flex: 0 0 auto;
+  min-height: 32px; padding: 2px 12px;
+  font-family: var(--font-button); font-size: 13.5px; font-weight: 600;
+  cursor: pointer;
+}
+.src-add-btn[disabled] { opacity: .6; cursor: default; font-weight: 500; }
