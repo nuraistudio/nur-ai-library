@@ -13,7 +13,8 @@ var OWNER_EMAIL = 'nurmohammod346@gmail.com';
 // ---------- Sources ----------
 var SOURCES = {
   nasir: { name: "Nasir Uddin Shamim", url: "https://www.facebook.com/NasirUShamim", label: "facebook.com/NasirUShamim", seen: 57, since: "১৯ নভেম্বর ২০২৬" },
-  ashib: { name: "Ashib AI & Web Academy", url: "https://www.facebook.com/ashib.ai.academy", label: "facebook.com/ashib.ai.academy", seen: 34, since: "২৪ নভেম্বর ২০২৬" }
+  ashib: { name: "Ashib AI & Web Academy", url: "https://www.facebook.com/ashib.ai.academy", label: "facebook.com/ashib.ai.academy", seen: 34, since: "২৪ নভেম্বর ২০২৬" },
+  aitends: { name: "AI Trends", url: "https://www.facebook.com/aitrendstools", label: "facebook.com/aitrendstools", seen: 2, since: "৭ ডিসেম্বর ২০২৬" }
 };
 
 // ---------- Items: website cards in the artifact's item shape ----------
@@ -5020,6 +5021,7 @@ function updateLiveCount() {
         }).catch(function () { /* stays queued for the next try */ });
         });
       }
+      window.__flushSrcReqQueue = flushSrcReqQueue;
       if (miSrcAddBtn && miSrcAddForm) {
         miSrcAddBtn.addEventListener("click", function () {
           miSrcAddForm.hidden = !miSrcAddForm.hidden;
@@ -5947,6 +5949,13 @@ function initFirebase() {
         fb.user = user;
         fb.isOwner = !!(user && user.email === OWNER_EMAIL);
         syncAuthUI(user);
+        // Batch -72 (2026-12-07, user's order): flush queued
+        // source-request links as soon as the owner is signed
+        // in — not only when the সোর্স popover opens — so a
+        // link pasted while quota/offline blocked the send
+        // goes out by itself once sign-in is ready. The flush
+        // itself no-ops for non-owners.
+        if (window.__flushSrcReqQueue) window.__flushSrcReqQueue();
         userState = {};
         if (unsubUserState) { try { unsubUserState(); } catch (e) {} unsubUserState = null; }
         if (unsubExampleReqs) { try { unsubExampleReqs(); } catch (e) {} unsubExampleReqs = null; }
