@@ -85,6 +85,28 @@ function srcToggleOn(key) {
 function saveSrcTogglesLocal() {
   try { window.localStorage.setItem(SRC_TOGGLES_KEY, JSON.stringify(srcToggles)); } catch (e) {}
 }
+// Batch -74 (2026-12-07, user's order): under the source
+// cards, above the add-a-source form, a row of amount
+// buttons (৫ / ১০ / ১৫ / ২০টি কার্ড) picks how many cards
+// one toggle press grants. The choice (srcAmount) is one
+// number shared by all sources; it persists in
+// localStorage and in the same settings doc (field
+// srcAmount). Turning a toggle ON also writes
+// srcQuota[key] = { target: srcAmount, done: 0 } into the
+// settings doc; Mini's checks raise "done" as each card
+// lands (cards now arrive one by one), and the source
+// card's status line counts live from srcQuota.
+var SRC_AMOUNT_KEY = "ai-lib-src-amount-v1";
+var SRC_AMOUNTS = [5, 10, 15, 20];
+var srcAmount = 5;
+try {
+  var srcAmountSaved = Number(window.localStorage.getItem(SRC_AMOUNT_KEY) || 0);
+  if (SRC_AMOUNTS.indexOf(srcAmountSaved) !== -1) srcAmount = srcAmountSaved;
+} catch (e) {}
+var srcQuota = {};
+function saveSrcAmountLocal() {
+  try { window.localStorage.setItem(SRC_AMOUNT_KEY, String(srcAmount)); } catch (e) {}
+}
 
 function stateOf(it) {
   var s = userState[String(it.id)] || {};
@@ -4909,9 +4931,32 @@ function updateLiveCount() {
           showToast("শুধু সাইন-ইন করা মালিক টগল বদলাতে পারবেন");
           return;
         }
-        if (srcToggleOn(key)) { srcToggles[key] = 0; }
-        else { srcToggles[key] = Date.now(); }
+        if (srcToggleOn(key)) { srcToggles[key] = 0; delete srcQuota[key]; }
+        else {
+          srcToggles[key] = Date.now();
+          srcQuota[key] = { target: srcAmount, done: 0 };
+        }
         saveSrcTogglesLocal();
+        buildSrcList();
+        if (window.__saveSrcToggles) window.__saveSrcToggles();
+      }
+      // Batch -74: the amount buttons — the owner picks how
+      // many cards the next toggle press grants (one choice
+      // shared by all sources). Persists locally at once and
+      // to the settings doc through window.__saveSrcToggles,
+      // the same save path as the toggles.
+      function onSrcAmountClick(ev) {
+        var btn = ev && ev.currentTarget;
+        if (!btn) return;
+        var n = Number(btn.getAttribute("data-amount") || 0);
+        if (SRC_AMOUNTS.indexOf(n) === -1) return;
+        if (!(fb && fb.isOwner)) {
+          showToast("শুধু সাইন-ইন করা মালিক কার্ডের সংখ্যা বদলাতে পারবেন");
+          return;
+        }
+        if (n === srcAmount) return;
+        srcAmount = n;
+        saveSrcAmountLocal();
         buildSrcList();
         if (window.__saveSrcToggles) window.__saveSrcToggles();
       }
@@ -4937,23 +4982,53 @@ function updateLiveCount() {
           var src = SOURCES[k];
           var n = counts[k] || 0;
           var togOn = srcToggleOn(k);
+          // Batch -74: while a session runs, the note counts
+          // live from srcQuota — arrived up, remaining down.
+          // Sessions started before srcQuota existed keep
+          // the batch -73 line.
+          var onNote = '';
+          if (togOn) {
+            var q = srcQuota[k];
+            if (q && Number(q.target) > 0) {
+              var qDone = Number(q.done) || 0;
+              var qLeft = Number(q.target) - qDone;
+              if (qLeft < 0) qLeft = 0;
+              onNote = qDone > 0
+                ? 'চালু আছে · ' + bnNum(qDone) + 'টি এসেছে · আর ' + bnNum(qLeft) + 'টি আনা হচ্ছে'
+                : 'চালু আছে · ' + bnNum(q.target) + 'টি কার্ড আনা হচ্ছে';
+            } else {
+              onNote = 'চালু আছে · ৫টি কার্ড আনা হচ্ছে';
+            }
+          }
           html += '<div class="src-card mi-src-card">' +
             '<span class="src-avatar src-av-' + ((idx % 3) + 1) + '" aria-hidden="true">' + esc(src.name.charAt(0)) + '</span>' +
             '<div class="src-main">' +
               '<p class="src-name">' + esc(src.name) + '</p>' +
               '<p class="src-meta">' + bnNum(src.seen) + 'টা পোস্ট থেকে <strong>' + bnNum(n) + 'টি এন্ট্রি</strong> যোগ হয়েছে · সংগ্রহ শুরু ' + esc(src.since) + ' থেকে এখনো চলছে</p>' +
               '<a class="src-link" href="' + esc(src.url) + '" target="_blank" rel="noopener">' + esc(src.label) + '</a>' +
-              (togOn ? '<p class="src-on-note">চালু আছে · ৫টি কার্ড আনা হচ্ছে</p>' : '') +
+              (onNote ? '<p class="src-on-note">' + onNote + '</p>' : '') +
             '</div>' +
             '<button type="button" class="src-toggle" role="switch" data-key="' + esc(k) + '" aria-checked="' + (togOn ? 'true' : 'false') + '" aria-label="' + esc(src.name) + ' সংগ্রহ টগল"><span class="src-toggle-knob"></span></button>' +
             '</div>';
         });
+        // Batch -74: the amount row — under the source
+        // cards, above the add-a-source form. The selected
+        // amount is what the next toggle press grants.
+        html += '<div class="chips src-amount-row" role="group" aria-label="একবারে কয়টি কার্ড আনতে চান">';
+        SRC_AMOUNTS.forEach(function (n) {
+          html += '<button type="button" class="chip src-amount-btn" data-amount="' + n + '" aria-pressed="' + (n === srcAmount ? 'true' : 'false') + '">' + bnNum(n) + 'টি কার্ড</button>';
+        });
+        html += '</div>';
         html += '<p class="src-rule"><span class="k">নিয়ম:</span> যে পোস্ট একবার নেওয়া হয়েছে তা আর নেওয়া হবে না।</p>';
         miSrcList.innerHTML = html;
         try {
           var togBtns = miSrcList.querySelectorAll(".src-toggle");
           for (var ti = 0; ti < togBtns.length; ti++) {
             togBtns[ti].addEventListener("click", onSrcToggleClick);
+          }
+          var amtBtns = miSrcList.querySelectorAll(".src-amount-btn");
+          for (var abi = 0; abi < amtBtns.length; abi++) {
+            amtBtns[abi].addEventListener("click", onSrcAmountClick);
           }
         } catch (e) {}
       }
@@ -6013,6 +6088,30 @@ function initFirebase() {
                 if (window.__syncSrcTogglesUI) window.__syncSrcTogglesUI();
               }
             }
+            // Batch -74 (2026-12-07, user's order): the grant
+            // amount (srcAmount) and the per-source live
+            // progress (srcQuota) sync through the same
+            // settings doc — adopt silently like the toggles,
+            // so the status line counts up/down on the
+            // owner's open page as cards land.
+            if (stDoc && typeof stDoc.srcAmount === 'number' && SRC_AMOUNTS.indexOf(stDoc.srcAmount) !== -1 && stDoc.srcAmount !== srcAmount) {
+              srcAmount = stDoc.srcAmount;
+              saveSrcAmountLocal();
+              if (window.__syncSrcTogglesUI) window.__syncSrcTogglesUI();
+            }
+            if (stDoc && stDoc.srcQuota && typeof stDoc.srcQuota === 'object') {
+              var incQuota = {};
+              Object.keys(stDoc.srcQuota).forEach(function (k) {
+                var qv = stDoc.srcQuota[k];
+                if (qv && typeof qv === 'object' && Number(qv.target) > 0) {
+                  incQuota[k] = { target: Number(qv.target), done: Number(qv.done) || 0 };
+                }
+              });
+              if (JSON.stringify(incQuota) !== JSON.stringify(srcQuota)) {
+                srcQuota = incQuota;
+                if (window.__syncSrcTogglesUI) window.__syncSrcTogglesUI();
+              }
+            }
             if (!stateSnapSeen || changed) { stateSnapSeen = true; done(); }
           };
           // Example requests in Firestore: documents Mini has
@@ -6156,12 +6255,21 @@ function initFirebase() {
           // toggles to the same userState "settings" doc so
           // every device signed in with the owner's account
           // shares them (Mini's checks read the same field).
+          // Batch -74: the same save also carries the grant
+          // amount (srcAmount) and the per-source session
+          // quota (srcQuota) so every owner device — and
+          // Mini's checks — share them.
           window.__saveSrcToggles = function () {
             if (!fb || !fb.isOwner || !fsMod.setDoc || !fsMod.doc) return;
             var cleanToggles = {};
             Object.keys(srcToggles).forEach(function (k) { cleanToggles[k] = Number(srcToggles[k] || 0); });
+            var cleanQuota = {};
+            Object.keys(srcQuota).forEach(function (k) {
+              var qv = srcQuota[k];
+              if (qv && Number(qv.target) > 0) cleanQuota[k] = { target: Number(qv.target), done: Number(qv.done) || 0 };
+            });
             fsMod.setDoc(fsMod.doc(db, 'userState', 'settings'),
-              { srcToggles: cleanToggles, updatedAt: fsMod.serverTimestamp ? fsMod.serverTimestamp() : null },
+              { srcToggles: cleanToggles, srcAmount: srcAmount, srcQuota: cleanQuota, updatedAt: fsMod.serverTimestamp ? fsMod.serverTimestamp() : null },
               { merge: true }).catch(function () { /* ignore */ });
           };
           window.__setExamplesAiSync = function (on) {

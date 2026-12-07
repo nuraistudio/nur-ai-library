@@ -302,6 +302,7 @@
       .src-list { display: flex; flex-direction: column; gap: 10px; }
       .src-card {
         display: flex; gap: 12px; align-items: flex-start;
+        position: relative;
         background: var(--panel);
         border: 1px solid var(--border);
         border-radius: 10px;
@@ -330,7 +331,7 @@
       :root[data-theme="light"] .src-av-2 { background: #d7f0ee; color: #14665f; }
       :root[data-theme="light"] .src-av-3 { background: #fdf0cd; color: #7a5410; }
       .src-main { flex: 1 1 auto; min-width: 0; }
-      .mi-sheet p.src-name { font-size: 16px; font-weight: 700; line-height: 1.35; margin: 1px 0 3px; }
+      .mi-sheet p.src-name { font-size: 16px; font-weight: 700; line-height: 1.35; margin: 1px 0 3px; padding-right: 54px; }
       .mi-sheet p.src-meta { font-size: 14px; color: var(--muted); line-height: 1.5; margin: 0 0 5px; }
       .src-meta strong { color: var(--text); font-weight: 700; }
       .src-link { font-size: 14px; font-weight: 500; text-decoration: none; word-break: break-all; }
@@ -2540,6 +2541,9 @@ button, button * { font-family: var(--font-button); }
 #masterOverlay .src-list { gap: 0; margin-left: -14px; margin-right: -14px; }
 #masterOverlay .src-card { padding-left: 26px; padding-right: 26px; }
 #masterOverlay .src-list > .src-card + .src-card { border-top: 1px solid var(--border); }
+/* Batch -74: in the sheet's flat rows the switch follows
+   the row's own padding/name size (see .src-toggle). */
+#masterOverlay .src-toggle { top: 8px; right: 26px; }
 
 /* Collapsible সোর্স section at the very bottom of the panel
    (user's update, 2026-12-01): by default only the heading
@@ -3071,7 +3075,18 @@ button, button * { font-family: var(--font-button); }
    vertically centred inside the flex-start .src-card, and
    flex:none keeps it from shrinking on narrow screens. */
 .src-toggle {
-  align-self: center;
+  /* Batch -74 (2026-12-07, user's order): the switch sits
+     on the profile's own line — the name row, at the
+     card's right end. It is taken OUT of the flex row
+     (absolute): as a flex item it stole 42px + gap of
+     width from the text block for the card's FULL height,
+     squeezing the label, meta and status lines below the
+     name into a narrowed column. Out of the flow, those
+     lines get the card's full width and natural spacing
+     back, and the card height follows the text alone. */
+  position: absolute;
+  top: 12px;
+  right: 14px;
   flex: 0 0 auto;
   width: 42px;
   height: 24px;
@@ -3079,7 +3094,6 @@ button, button * { font-family: var(--font-button); }
   border: 0;
   border-radius: 999px;
   background: var(--border-strong);
-  position: relative;
   cursor: pointer;
   -webkit-appearance: none;
   appearance: none;
@@ -3429,3 +3443,21 @@ body.is-public .wrap { padding-bottom: calc(150px + env(safe-area-inset-bottom))
   margin: 0 0 16px;
 }
 .pub-acct-name + .pub-panel-btn { margin-top: 14px; }
+
+/* Batch -74b (2026-12-07, user's order): a very light, flat,
+   neutral separator shade behind EACH source card in the
+   sheet — no colour, just enough to tell the cards apart.
+   Black-based in light theme, white-based in dark theme
+   (whichever contrasts with the surface). It is far lighter
+   than the toggle's OFF track (var(--border-strong)), so the
+   two never blend. The dark expanded-box contexts that used
+   to force transparent get the same shade with matching
+   specificity. */
+#masterOverlay .src-card { background: rgba(0, 0, 0, 0.04); }
+:root[data-theme="light"] #masterOverlay .src-card { background: rgba(0, 0, 0, 0.04); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) #masterOverlay .src-card { background: rgba(255, 255, 255, 0.05); }
+  :root:not([data-theme="light"]) #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .src-card { background: rgba(255, 255, 255, 0.05); }
+}
+:root[data-theme="dark"] #masterOverlay .src-card { background: rgba(255, 255, 255, 0.05); }
+:root[data-theme="dark"] #masterOverlay .mi-box:has(> .mi-sec-toggle[aria-expanded="true"]) .src-card { background: rgba(255, 255, 255, 0.05); }
