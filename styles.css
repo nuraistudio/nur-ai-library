@@ -3090,6 +3090,12 @@ button, button * { font-family: var(--font-button); }
 }
 .mi-ai-switch[aria-checked="true"] { background: #30a46c; }
 .mi-ai-switch[aria-checked="true"] .mi-ai-knob { left: 21px; }
+/* Batch -86 (user's order, 2026-12-08): the automatic
+   example-work status beside the switch — reads "চলমান"
+   in amber while a উদাহরণ press has work running
+   (exActive > 0); empty (and hidden) otherwise. */
+.mi-ai-status { font-family: var(--font-small); font-size: 12.5px; font-weight: 700; color: #e8930c; white-space: nowrap; }
+.mi-ai-status:empty { display: none; }
 /* Batch -71 (user's order, 2026-12-07): the per-source
    collection toggle at the right end of each সোর্স card —
    same pill/knob shape as .mi-ai-switch above; the track

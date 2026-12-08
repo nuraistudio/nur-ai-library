@@ -59,6 +59,41 @@ var EXAMPLES_AI_KEY = "ai-lib-examples-ai-v1";
 var aiExamplesOn = false;
 try { aiExamplesOn = window.localStorage.getItem(EXAMPLES_AI_KEY) === "1"; } catch (e) {}
 
+// ---------- উদাহরণ-কাজের স্বয়ংক্রিয় টগল (Batch -86, user's
+// order, 2026-12-08): pressing a card's উদাহরণ button IS the
+// start signal — the owner no longer has to remember the
+// manual switch. A new example request turns the example
+// work ON by itself: exActive (epoch ms of the moment it
+// turned on; 0 = off) is kept in localStorage and in the
+// userState "settings" doc beside examplesAi, the menu
+// switch follows, and the section status shows "চলমান"
+// while exActive > 0. Mini's per-minute check turns it
+// back OFF (exActive = 0 and examplesAi = false, same
+// settings doc) once no pending example/chat/review work
+// remains, and while it is OFF that check only makes one
+// light settings read per run. The per-source collection
+// toggles (srcToggles/srcQuota) are a separate system and
+// are NOT touched by any of this. --
+var EX_ACTIVE_KEY = "ai-lib-ex-active-v1";
+var exActive = 0;
+try { exActive = Number(window.localStorage.getItem(EX_ACTIVE_KEY) || 0) || 0; } catch (e) {}
+function saveExActiveLocal() {
+  try { window.localStorage.setItem(EX_ACTIVE_KEY, String(exActive || 0)); } catch (e) {}
+}
+function activateExamplesWork() {
+  exActive = Date.now();
+  saveExActiveLocal();
+  if (!aiExamplesOn) {
+    aiExamplesOn = true;
+    try { window.localStorage.setItem(EXAMPLES_AI_KEY, "1"); } catch (e) {}
+    if (window.__syncAiSwitchUI) window.__syncAiSwitchUI();
+    if (window.__setExamplesAiSync) window.__setExamplesAiSync(true);
+  }
+  if (window.__saveExActivePref) window.__saveExActivePref(exActive);
+  else if (window.__saveExamplesAiPref) window.__saveExamplesAiPref(true);
+  if (window.__syncExActiveUI) window.__syncExActiveUI();
+}
+
 // ---------- সোর্স সংগ্রহ টগল (Batch -71, user's order,
 // 2026-12-07; grant semantics Batch -73, same day): a
 // toggle beside each source in the menu's সোর্স panel. The
@@ -4500,6 +4535,11 @@ function updateLiveCount() {
             var nowTs = Date.now();
             exampleRequests[key] = { heading: headingText || (meta && meta.match) || "", ts: nowTs };
             saveStore("library-example-requests-v1", exampleRequests);
+            // Batch -86: the press itself turns the example
+            // work ON (exActive + the AI switch) BEFORE the
+            // state mirror and the Firestore request write
+            // below, both of which are gated on aiExamplesOn.
+            activateExamplesWork();
             syncExampleRequestToState(key);
             markRequested(btn);
             // The request's Updates-tab entry is born in this
@@ -5556,10 +5596,16 @@ function updateLiveCount() {
       var miAiSwitch = document.getElementById("miAiSwitch");
       function syncAiSwitch() {
         if (miAiSwitch) miAiSwitch.setAttribute("aria-checked", aiExamplesOn ? "true" : "false");
+        // Batch -86: the section status reads "চলমান" while
+        // the automatic example work is active (exActive > 0).
+        var aiStatus = document.getElementById("miAiStatus");
+        if (aiStatus) aiStatus.textContent = exActive > 0 ? "চলমান" : "";
       }
       // Batch -66: the Firebase userState listener calls this
       // when the switch state arrives from another device.
       window.__syncAiSwitchUI = syncAiSwitch;
+      // Batch -86: the same refresh drives the "চলমান" status.
+      window.__syncExActiveUI = syncAiSwitch;
       function flushPendingExampleRequests() {
         updEntries.forEach(function (e) {
           if (!e.builtTs) sendExampleRequest(e.key, e.match || "");
@@ -5571,8 +5617,15 @@ function updateLiveCount() {
         miAiSwitch.addEventListener("click", function () {
           aiExamplesOn = !aiExamplesOn;
           try { window.localStorage.setItem(EXAMPLES_AI_KEY, aiExamplesOn ? "1" : "0"); } catch (e) {}
+          // Batch -86: a manual flip drives the same exActive
+          // flag the উদাহরণ button sets — on stamps the
+          // moment, off clears it — so the status line and
+          // Mini's gate always agree with the switch.
+          exActive = aiExamplesOn ? Date.now() : 0;
+          saveExActiveLocal();
           syncAiSwitch();
-          if (window.__saveExamplesAiPref) window.__saveExamplesAiPref(aiExamplesOn);
+          if (window.__saveExActivePref) window.__saveExActivePref(exActive);
+          else if (window.__saveExamplesAiPref) window.__saveExamplesAiPref(aiExamplesOn);
           if (window.__setExamplesAiSync) window.__setExamplesAiSync(aiExamplesOn);
           if (aiExamplesOn) flushPendingExampleRequests();
           showToast(aiExamplesOn ? "লাইভ উদাহরণ AI সিঙ্ক চালু হয়েছে" : "লাইভ উদাহরণ AI সিঙ্ক বন্ধ — অনুরোধ এই ডিভাইসেই থাকবে");
@@ -6487,6 +6540,17 @@ function initFirebase() {
               if (window.__setExamplesAiSync) window.__setExamplesAiSync(aiExamplesOn);
               if (aiExamplesOn && window.__flushPendingExampleRequests) window.__flushPendingExampleRequests();
             }
+            // Batch -86 (2026-12-08, user's order): the
+            // automatic example-work flag (exActive) syncs
+            // through the same "settings" doc — a press on
+            // another device, or Mini's auto-off once no work
+            // is pending, arrives here and is adopted silently
+            // (local store + status line follow).
+            if (stDoc && typeof stDoc.exActive === 'number' && stDoc.exActive !== exActive) {
+              exActive = stDoc.exActive;
+              saveExActiveLocal();
+              if (window.__syncExActiveUI) window.__syncExActiveUI();
+            }
             // Batch -71 (2026-12-07, user's order): the
             // per-source collection toggles sync through the
             // same "settings" doc. A different srcToggles map
@@ -6709,6 +6773,18 @@ function initFirebase() {
             if (!fb || !fb.isOwner || !fsMod.setDoc || !fsMod.doc) return;
             fsMod.setDoc(fsMod.doc(db, 'userState', 'settings'),
               { examplesAi: !!on, updatedAt: fsMod.serverTimestamp ? fsMod.serverTimestamp() : null },
+              { merge: true }).catch(function () { /* ignore */ });
+          };
+          // Batch -86: persist the automatic example-work
+          // flag (exActive, epoch ms; 0 = off) to the same
+          // "settings" doc, together with the examplesAi
+          // boolean it drives, so Mini's per-minute gate and
+          // every owner device read one consistent state.
+          window.__saveExActivePref = function (ts) {
+            if (!fb || !fb.isOwner || !fsMod.setDoc || !fsMod.doc) return;
+            var v = Number(ts || 0) || 0;
+            fsMod.setDoc(fsMod.doc(db, 'userState', 'settings'),
+              { exActive: v, examplesAi: v > 0, updatedAt: fsMod.serverTimestamp ? fsMod.serverTimestamp() : null },
               { merge: true }).catch(function () { /* ignore */ });
           };
           // Batch -71: persist the per-source collection
