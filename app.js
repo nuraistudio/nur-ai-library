@@ -2625,6 +2625,9 @@ var BN = "০১২৩৪৫৬৭৮৯";
           { match: "রেট্রো ভ্রমণ", ts: Date.UTC(2026, 11, 9, 16, 50, 0), img: "assets/example-card163-step4.webp", alt: "ধাপ ৪-এর উদাহরণ — হলুদ রেট্রো পোস্টারে সানগ্লাস ঠিক করছেন তিনি, পেছনে ফিরোজা ভিনটেজ গাড়ি আর ভ্রমণের ব্যাগ" },
           { match: "হাতে আঁকা শুভেচ্ছা", ts: Date.UTC(2026, 11, 9, 16, 50, 0), img: "assets/example-card163-step5.webp", alt: "ধাপ ৫-এর উদাহরণ — হাতে আঁকা জলরঙের পোর্ট্রেটে হাসছেন তিনি, পেছনে '2027', নিচে 'AI Library' ক্যালিগ্রাফি" },
           { match: "Design That Works", ts: Date.UTC(2026, 11, 9, 16, 50, 0), img: "assets/example-card163-step6.webp", alt: "ধাপ ৬-এর উদাহরণ — অন্ধকার স্টুডিওতে নীল হুডিতে কাঠের চেয়ারে বসে তিনি, পাশে 'Design That Works' আর সার্ভিসের প্যানেল" }
+        ],
+        "174": [
+          { match: "ভিড়ের মধ্যে একা", ts: Date.UTC(2026, 11, 9, 23, 1, 0), img: "assets/example-card174-step1.webp", alt: "ধাপ ১-এর উদাহরণ — মুখ-লুকানো কালো হুড-পরা মানুষের ভিড়ের মাঝে কেন্দ্রে ব্যবহারকারী নিজে, ওপরে রূপালি '2027' আর নিচে 'AI Library'" }
         ]
       };
       // Built examples the reader has undone by deleting their
