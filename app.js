@@ -2608,7 +2608,8 @@ var BN = "০১২৩৪৫৬৭৮৯";
         ],
         "169": [
           { match: "মিনিমালিস্ট মোটিভেশনাল পোস্টার", ts: Date.UTC(2026, 11, 9, 8, 10, 0), img: "assets/example-card169-step1.webp", alt: "ধাপ ১-এর উদাহরণ — কালো পোশাকে সাদা চেয়ারে বসে তিনি, চারপাশে হাতে আঁকা ডুডল আর 'HAPPY NEW YEAR 2027'" },
-          { match: "TRENDS লাইফস্টাইল ক্যাম্পেইন", ts: Date.UTC(2026, 11, 9, 8, 10, 0), img: "assets/example-card169-step2.webp", alt: "ধাপ ২-এর উদাহরণ — সাদা টেডি জ্যাকেটে ফিরোজা পেছনে বসে তিনি, পেছনে বিশাল 'TRENDS' আর নিচে '2027'" }
+          { match: "TRENDS লাইফস্টাইল ক্যাম্পেইন", ts: Date.UTC(2026, 11, 9, 8, 10, 0), img: "assets/example-card169-step2.webp", alt: "ধাপ ২-এর উদাহরণ — সাদা টেডি জ্যাকেটে ফিরোজা পেছনে বসে তিনি, পেছনে বিশাল 'TRENDS' আর নিচে '2027'" },
+          { match: "জ্যামিতিক ফটো-কোলাজ", ts: Date.UTC(2026, 11, 9, 12, 31, 0), img: "assets/example-card169-step3.webp", alt: "ধাপ ৩-এর উদাহরণ — ধাতব চেয়ারে বসে তিনি, চারপাশে সাতটি ত্রিভুজাকার ছবির জ্যামিতিক কোলাজ, 'HAPPY NEW YEAR 2027'" }
         ]
       };
       // Built examples the reader has undone by deleting their
