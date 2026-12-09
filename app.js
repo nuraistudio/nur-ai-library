@@ -2617,6 +2617,14 @@ var BN = "০১২৩৪৫৬৭৮৯";
           { match: "কামব্যাক ক্যাম্পেইন", ts: Date.UTC(2026, 11, 9, 14, 5, 0), img: "assets/example-card169-step8.webp", alt: "ধাপ ৮-এর উদাহরণ — পাহাড়ি দৃশ্যে লাল সিঁড়িতে বসে তিনি, চারপাশে বড় হলুদ হাতে লেখা 'I'M BACK'" },
           { match: "স্নিকার্স বিজ্ঞাপন", ts: Date.UTC(2026, 11, 9, 14, 5, 0), img: "assets/example-card169-step9.webp", alt: "ধাপ ৯-এর উদাহরণ — ক্যামেরার দিকে হেঁটে আসছেন তিনি, সামনে বিশাল লাল-সাদা হাই-টপ স্নিকার্স, পাশে '2027'" },
           { match: "আন্ডারগ্রাউন্ড স্ট্রিটওয়্যার", ts: Date.UTC(2026, 11, 9, 14, 5, 0), img: "assets/example-card169-step10.webp", alt: "ধাপ ১০-এর উদাহরণ — নীল-কালো টেক্সচার পটভূমিতে কালো গ্রাফিক টি-শার্টে বসে তিনি, বিশাল লাল 'NO' আর সাদা 'SIGNAL'" }
+        ],
+        "163": [
+          { match: "BE YOU", ts: Date.UTC(2026, 11, 9, 16, 50, 0), img: "assets/example-card163-step1.webp", alt: "ধাপ ১-এর উদাহরণ — পাউডার-ব্লু স্টুডিওতে সাদা চেয়ারে বসে তিনি, পেছনে বিশাল 'BE YOU', উপরে 'AI Library' আর 'NEW YEAR EDITION'" },
+          { match: "LET'S MAKE IT SIMPLE", ts: Date.UTC(2026, 11, 9, 16, 50, 0), img: "assets/example-card163-step2.webp", alt: "ধাপ ২-এর উদাহরণ — গাঢ় সবুজ স্টুডিওতে কালো স্টুলে বসে তিনি, উপরে 'LET'S MAKE IT SIMPLE', নিচে 'HAPPY NEW YEAR 2027'" },
+          { match: "NEW YEAR / HELLO 2027", ts: Date.UTC(2026, 11, 9, 16, 50, 0), img: "assets/example-card163-step3.webp", alt: "ধাপ ৩-এর উদাহরণ — কমলা এডিটোরিয়াল স্টুডিওতে কমলা ব্লকে বসে তিনি, বামে বিশাল 'NEW YEAR', নিচে 'HELLO 2027'" },
+          { match: "রেট্রো ভ্রমণ", ts: Date.UTC(2026, 11, 9, 16, 50, 0), img: "assets/example-card163-step4.webp", alt: "ধাপ ৪-এর উদাহরণ — হলুদ রেট্রো পোস্টারে সানগ্লাস ঠিক করছেন তিনি, পেছনে ফিরোজা ভিনটেজ গাড়ি আর ভ্রমণের ব্যাগ" },
+          { match: "হাতে আঁকা শুভেচ্ছা", ts: Date.UTC(2026, 11, 9, 16, 50, 0), img: "assets/example-card163-step5.webp", alt: "ধাপ ৫-এর উদাহরণ — হাতে আঁকা জলরঙের পোর্ট্রেটে হাসছেন তিনি, পেছনে '2027', নিচে 'AI Library' ক্যালিগ্রাফি" },
+          { match: "Design That Works", ts: Date.UTC(2026, 11, 9, 16, 50, 0), img: "assets/example-card163-step6.webp", alt: "ধাপ ৬-এর উদাহরণ — অন্ধকার স্টুডিওতে নীল হুডিতে কাঠের চেয়ারে বসে তিনি, পাশে 'Design That Works' আর সার্ভিসের প্যানেল" }
         ]
       };
       // Built examples the reader has undone by deleting their
