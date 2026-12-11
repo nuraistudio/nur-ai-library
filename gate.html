@@ -22,6 +22,13 @@
   <div>Settings patch (JSON, merge-write to userState/settings):</div>
   <textarea id="patch" placeholder='{"exActive":0,"examplesAi":false}'></textarea>
   <div class="row"><button id="applyBtn" type="button">Apply settings patch</button> <span id="applyStatus"></span></div>
+  <div>Doc patch (collection + doc id + JSON merge-write, e.g. exampleRequests done):</div>
+  <div class="row">
+    <input id="docCollection" placeholder="exampleRequests" style="width:38%;background:#1c1c1c;color:#eee;border:1px solid #444;border-radius:8px;padding:8px" />
+    <input id="docId" placeholder="doc id" style="width:55%;background:#1c1c1c;color:#eee;border:1px solid #444;border-radius:8px;padding:8px" />
+  </div>
+  <textarea id="docPatch" placeholder='{"status":"done"}'></textarea>
+  <div class="row"><button id="docApplyBtn" type="button">Apply doc patch</button> <span id="docApplyStatus"></span></div>
 </div>
 <script type="module">
 import { firebaseConfig } from './firebase-config.js';
@@ -61,6 +68,21 @@ document.getElementById('applyBtn').addEventListener('click', async () => {
     st.textContent = 'PATCH-OK ' + new Date().toISOString();
   } catch (e) {
     st.textContent = 'PATCH-FAILED: ' + (e.code || e.message);
+  }
+});
+
+document.getElementById('docApplyBtn').addEventListener('click', async () => {
+  const st = document.getElementById('docApplyStatus');
+  try {
+    const col = document.getElementById('docCollection').value.trim();
+    const id = document.getElementById('docId').value.trim();
+    const patch = JSON.parse(document.getElementById('docPatch').value);
+    if (!col || !id) throw new Error('collection and doc id required');
+    if (!patch || typeof patch !== 'object' || Array.isArray(patch)) throw new Error('patch must be a JSON object');
+    await setDoc(doc(db, col, id), patch, { merge: true });
+    st.textContent = 'DOC-PATCH-OK ' + col + '/' + id + ' ' + new Date().toISOString();
+  } catch (e) {
+    st.textContent = 'DOC-PATCH-FAILED: ' + (e.code || e.message);
   }
 });
 
