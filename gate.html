@@ -98,15 +98,25 @@ onAuthStateChanged(auth, async (user) => {
       srcStats: stats
     };
     if (probe) {
-      const ex = await getDocs(query(collection(db, 'exampleRequests'), where('status', '==', 'pending')));
-      result.pendingExampleRequests = ex.docs.map(d => { const v = d.data(); return { id: d.id, cardId: v.cardId, promptKey: v.promptKey, heading: v.heading || '', requestedAt: ts(v.requestedAt) }; });
-      const ch = await getDocs(query(collection(db, 'chatRequests'), where('status', '==', 'pending')));
-      result.pendingChatRequests = ch.docs.map(d => { const v = d.data(); return { id: d.id, cardId: v.cardId, text: trunc(v.text || '', 500), hasImage: !!(v.image), requestedAt: ts(v.requestedAt) || ts(v.createdAt) }; });
-      const rv = await getDocs(collection(db, 'reviewAdds'));
-      result.pendingReviewAdds = rv.docs.filter(d => { const v = d.data(); return !v.status || v.status === 'pending'; })
-        .map(d => { const v = d.data(); return { id: d.id, sourceKey: v.sourceKey, url: v.url || '', title: v.title || '' }; });
-      const sr = await getDocs(query(collection(db, 'sourceRequests'), where('status', '==', 'pending')));
-      result.pendingSourceRequests = sr.docs.map(d => { const v = d.data(); const o = { id: d.id }; for (const k of Object.keys(v)) o[k] = trunc(v[k], 300); return o; });
+      const probeErrors = {};
+      try {
+        const ex = await getDocs(query(collection(db, 'exampleRequests'), where('status', '==', 'pending')));
+        result.pendingExampleRequests = ex.docs.map(d => { const v = d.data(); return { id: d.id, cardId: v.cardId, promptKey: v.promptKey, heading: v.heading || '', requestedAt: ts(v.requestedAt) }; });
+      } catch (e) { probeErrors.exampleRequests = e.code || e.message; }
+      try {
+        const ch = await getDocs(query(collection(db, 'chatRequests'), where('status', '==', 'pending')));
+        result.pendingChatRequests = ch.docs.map(d => { const v = d.data(); return { id: d.id, cardId: v.cardId, text: trunc(v.text || '', 500), hasImage: !!(v.image), requestedAt: ts(v.requestedAt) || ts(v.createdAt) }; });
+      } catch (e) { probeErrors.chatRequests = e.code || e.message; }
+      try {
+        const rv = await getDocs(collection(db, 'reviewAdds'));
+        result.pendingReviewAdds = rv.docs.filter(d => { const v = d.data(); return !v.status || v.status === 'pending'; })
+          .map(d => { const v = d.data(); return { id: d.id, sourceKey: v.sourceKey, url: v.url || '', title: v.title || '' }; });
+      } catch (e) { probeErrors.reviewAdds = e.code || e.message; }
+      try {
+        const sr = await getDocs(query(collection(db, 'sourceRequests'), where('status', '==', 'pending')));
+        result.pendingSourceRequests = sr.docs.map(d => { const v = d.data(); const o = { id: d.id }; for (const k of Object.keys(v)) o[k] = trunc(v[k], 300); return o; });
+      } catch (e) { probeErrors.sourceRequests = e.code || e.message; }
+      if (Object.keys(probeErrors).length) result.probeErrors = probeErrors;
     }
     statusEl.textContent = 'GATE-OK';
     outEl.textContent = JSON.stringify(result, null, 2);
