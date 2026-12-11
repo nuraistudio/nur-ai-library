@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta http-equiv="Cache-Control" content="no-store" />
+<title>AI Library Gate</title>
+<style>
+  body { font-family: monospace; margin: 16px; background: #111; color: #eee; }
+  pre { white-space: pre-wrap; word-break: break-word; background: #1c1c1c; padding: 12px; border-radius: 8px; }
+  textarea { width: 100%; min-height: 90px; background: #1c1c1c; color: #eee; border: 1px solid #444; border-radius: 8px; }
+  button { padding: 10px 18px; border-radius: 8px; border: 0; background: #f5b301; font-weight: bold; cursor: pointer; }
+  .row { margin: 14px 0; }
+</style>
+</head>
+<body>
+<h3>AI Library Gate (owner only, 1-doc settings read)</h3>
+<div id="status">LOADING</div>
+<pre id="out">{}</pre>
+<div class="row" id="signinRow" hidden><button id="signinBtn" type="button">Google sign-in</button></div>
+<div class="row" id="patchRow" hidden>
+  <div>Settings patch (JSON, merge-write to userState/settings):</div>
+  <textarea id="patch" placeholder='{"exActive":0,"examplesAi":false}'></textarea>
+  <div class="row"><button id="applyBtn" type="button">Apply settings patch</button> <span id="applyStatus"></span></div>
+</div>
+<script type="module">
+import { firebaseConfig } from './firebase-config.js';
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getFirestore, doc, getDoc, setDoc, collection, query, where, getDocs, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const OWNER = 'nurmohammod346@gmail.com';
+const statusEl = document.getElementById('status');
+const outEl = document.getElementById('out');
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const probe = new URLSearchParams(location.search).get('probe') === '1';
+
+function ts(v) {
+  try { return v && v.toMillis ? v.toMillis() : (v || null); } catch (e) { return null; }
+}
+function trunc(v, n) {
+  const s = typeof v === 'string' ? v : JSON.stringify(v);
+  return s && s.length > n ? s.slice(0, n) + '…' : s;
+}
+
+document.getElementById('signinBtn').addEventListener('click', () => {
+  signInWithPopup(auth, new GoogleAuthProvider()).catch(e => {
+    statusEl.textContent = 'SIGN-IN-FAILED: ' + (e.code || e.message);
+  });
+});
+
+document.getElementById('applyBtn').addEventListener('click', async () => {
+  const st = document.getElementById('applyStatus');
+  try {
+    const patch = JSON.parse(document.getElementById('patch').value);
+    if (!patch || typeof patch !== 'object' || Array.isArray(patch)) throw new Error('patch must be a JSON object');
+    patch.updatedAt = serverTimestamp();
+    await setDoc(doc(db, 'userState', 'settings'), patch, { merge: true });
+    st.textContent = 'PATCH-OK ' + new Date().toISOString();
+  } catch (e) {
+    st.textContent = 'PATCH-FAILED: ' + (e.code || e.message);
+  }
+});
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    statusEl.textContent = 'SIGN-IN-NEEDED';
+    document.getElementById('signinRow').hidden = false;
+    return;
+  }
+  if (user.email !== OWNER) {
+    statusEl.textContent = 'NOT-OWNER: ' + user.email;
+    return;
+  }
+  document.getElementById('patchRow').hidden = false;
+  try {
+    const snap = await getDoc(doc(db, 'userState', 'settings'));
+    const s = snap.exists() ? snap.data() : {};
+    const stats = {};
+    if (s.srcStats && typeof s.srcStats === 'object') {
+      for (const k of Object.keys(s.srcStats)) {
+        const v = s.srcStats[k] || {};
+        stats[k] = { reviewed: v.reviewed || 0, taken: v.taken || 0, skippedCount: Array.isArray(v.skipped) ? v.skipped.length : 0 };
+      }
+    }
+    const result = {
+      gate: 'ok',
+      at: new Date().toISOString(),
+      exActive: typeof s.exActive === 'number' ? s.exActive : null,
+      examplesAi: typeof s.examplesAi === 'boolean' ? s.examplesAi : null,
+      srcToggles: s.srcToggles || {},
+      srcQuota: s.srcQuota || {},
+      srcAmount: typeof s.srcAmount === 'number' ? s.srcAmount : null,
+      quotaReads: s.quotaReads || null,
+      srcDiscardedCount: Array.isArray(s.srcDiscarded) ? s.srcDiscarded.length : 0,
+      srcStats: stats
+    };
+    if (probe) {
+      const ex = await getDocs(query(collection(db, 'exampleRequests'), where('status', '==', 'pending')));
+      result.pendingExampleRequests = ex.docs.map(d => { const v = d.data(); return { id: d.id, cardId: v.cardId, promptKey: v.promptKey, heading: v.heading || '', requestedAt: ts(v.requestedAt) }; });
+      const ch = await getDocs(query(collection(db, 'chatRequests'), where('status', '==', 'pending')));
+      result.pendingChatRequests = ch.docs.map(d => { const v = d.data(); return { id: d.id, cardId: v.cardId, text: trunc(v.text || '', 500), hasImage: !!(v.image), requestedAt: ts(v.requestedAt) || ts(v.createdAt) }; });
+      const rv = await getDocs(collection(db, 'reviewAdds'));
+      result.pendingReviewAdds = rv.docs.filter(d => { const v = d.data(); return !v.status || v.status === 'pending'; })
+        .map(d => { const v = d.data(); return { id: d.id, sourceKey: v.sourceKey, url: v.url || '', title: v.title || '' }; });
+      const sr = await getDocs(query(collection(db, 'sourceRequests'), where('status', '==', 'pending')));
+      result.pendingSourceRequests = sr.docs.map(d => { const v = d.data(); const o = { id: d.id }; for (const k of Object.keys(v)) o[k] = trunc(v[k], 300); return o; });
+    }
+    statusEl.textContent = 'GATE-OK';
+    outEl.textContent = JSON.stringify(result, null, 2);
+  } catch (e) {
+    statusEl.textContent = 'GATE-ERROR: ' + (e.code || '') + ' ' + e.message;
+    outEl.textContent = JSON.stringify({ gate: 'error', code: e.code || null, message: e.message }, null, 2);
+  }
+});
+</script>
+</body>
+</html>
