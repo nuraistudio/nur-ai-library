@@ -2030,6 +2030,7 @@ button, button * { font-family: var(--font-button); }
   padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
 }
 #overlay .status-bar .status-picker { flex: 1 1 auto; width: auto; max-width: 320px; }
