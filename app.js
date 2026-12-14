@@ -4551,7 +4551,7 @@ function updateLiveCount() {
         // are not rendered at all; this is the second lock, and
         // it also keeps them out of every exampleRequests read
         // and write.)
-        if (!built && !canEdit()) return;
+        if (!built && !canEdit()) { toastEditBlocked(); return; }
         if (built) {
           var bs = btn.querySelector("span");
           if (exampleShown[key]) {
@@ -4781,7 +4781,7 @@ function updateLiveCount() {
             // built there is NO request button for them at all.
             var ptype = pel.getAttribute("data-ptype") || (PROMPT_TYPES[it.id] && PROMPT_TYPES[it.id][i]) || "content";
             var eb = null;
-            if ((ptype === "image" || ptype === "video" || ptype === "content") && (built || canEdit())) {
+            if (ptype === "image" || ptype === "video" || ptype === "content") {
               eb = makeToolBtn(exampleIconFor(built, headingText, ptext, ptype), "উদাহরণ", "এই ধাপের উদাহরণ");
             }
             // Updates-tab identity for this step (card, title,
