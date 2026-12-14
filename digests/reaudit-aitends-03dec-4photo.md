@@ -3,164 +3,132 @@
 - Source post: https://www.facebook.com/aitrendstools/posts/pfbid02693Twb5kM7PnQj8ZfjR4ubmyhKatT2APdMYmDLBFryrDM4rTQyPc3rYbQpgQZps7l
 - Post date/time: December 3, 2026 at 10:30 PM (Asia/Dhaka)
 - Photos: 4 photos, 4 distinct (no repeated fbid)
+- Photo positions: Photo 1 top-left, Photo 2 top-right, Photo 3 bottom-left, Photo 4 bottom-right
 - Pinned comment: Yes — "Prompts in comments" by AI Trends, December 5, 2026 at 9:24 PM (Asia/Dhaka)
 - Post text (distinct from the prompts): a single fire emoji only; no instructions and no prompt text in the main post
 - Prompt source: each photo's caption, duplicated in an author comment on the same photo (Photos 1–3 on December 5, 2026 at 8:42 PM and Photo 4 at 8:43 PM, Asia/Dhaka); no prompt text in the pinned comment
 - Image text: no legible text or watermark in any of the 4 images (Photo 3 shows only indistinct clock/artwork marks)
-- Note: prompt entries below are paraphrased digests of the verified captions, in the previous digest structure.
+- Note: prompt entries below are the verbatim raw captions, in the previous digest structure.
 
 ## Photo 1 (fbid: 122235713690793125)
 
-Dark cinematic studio editorial portrait of a man, using the uploaded face as reference.
+Create an ultra-realistic dark cinematic editorial portrait featuring a man, using the uploaded face as reference.
 
-**MAIN CONCEPT:**
+MAIN CONCEPT:
+A mysterious cinematic studio portrait of a man sitting on a simple dark wooden chair, surrounded by thick atmospheric blue smoke.
 
-A moody studio portrait with the subject seated on a plain dark wooden chair amid thick blue smoke.
+SUBJECT & BODY POSITION:
+The man sits in the center of the frame, leaning slightly backward against the chair. His legs are crossed, with one ankle resting over the opposite knee. His hands rest naturally around his crossed leg. His head is slightly tilted backward, with his chin subtly raised. His posture is relaxed, confident, and contemplative.
 
-**SUBJECT & BODY POSITION:**
+OUTFIT:
+A sophisticated dark navy or black tailored outfit consisting of a fitted high-neck sweater, dark trousers, white crew socks, and polished black leather dress shoes. A dark wristwatch is visible on one wrist.
 
-Seated centrally, leaning slightly back, legs crossed with one ankle over the opposite knee, hands resting naturally, gaze toward camera.
+ENVIRONMENT:
+A completely dark minimalist photography studio with a seamless deep navy-black background. Dense clouds of artificial smoke surround the subject, especially behind his shoulders and across the lower half of the composition.
 
-**OUTFIT:**
+LIGHTING:
+Strong cool blue backlighting from the upper right illuminates the smoke, creating luminous icy-blue edges and dramatic volumetric light. A subtle frontal fill light reveals only selected details of the clothing and face while preserving deep shadows. The floor receives a faint blue glow.
 
-Black turtleneck sweater and black trousers, white socks, glossy black loafers, and a wristwatch.
+CAMERA & COMPOSITION:
+Vertical full-body portrait, slightly low camera angle, centered composition, with generous negative space above the subject. The chair legs remain visible. Cinematic 50mm lens perspective, shallow atmospheric depth, realistic smoke diffusion, crisp subject details.
 
-**ENVIRONMENT:**
+COLOR GRADING & MOOD:
+Deep midnight blue, navy, icy cyan highlights, and rich black shadows. High contrast, cool monochromatic grading, mysterious luxury-editorial atmosphere, sophisticated and dramatic.
 
-Dark seamless studio backdrop and floor, filled with layered atmospheric blue smoke.
-
-**LIGHTING:**
-
-Dramatic blue side/back lighting through the smoke, with soft frontal fill keeping the face clear.
-
-**CAMERA & COMPOSITION:**
-
-Full-body vertical framing at about eye level, subject centered, chair fully visible.
-
-**COLOR GRADING & MOOD:**
-
-Deep blacks and electric/cyan blues; mysterious, premium editorial mood.
-
-**QUALITY:**
-
-Ultra-realistic, highly detailed skin, fabric and smoke texture.
+QUALITY:
+Photorealistic professional fashion photography, realistic fabric textures, natural anatomy, detailed smoke simulation, cinematic studio production.
 
 Aspect ratio 2:3, vertical portrait.
 
 ## Photo 2 (fbid: 122235713888793125)
 
-Black-and-white luxury editorial portrait of a man beside a premium SUV, using the uploaded face as reference.
+Create an exceptionally powerful black-and-white cinematic luxury gangster portrait featuring a man, using the uploaded face as reference.
 
-**MAIN CONCEPT:**
+MAIN CONCEPT:
+A confident gentleman standing beside the open door of a luxury SUV, captured in a timeless monochromatic editorial photograph.
 
-A powerful monochrome portrait in front of a large luxury SUV, with cigar smoke adding atmosphere.
+SUBJECT & BODY POSITION:
+The man stands beside the open vehicle door with his torso facing slightly toward the camera. His shoulders are relaxed, and his head turns toward the right side of the frame. He holds a cigar between his lips, with subtle smoke drifting toward the right. One hand rests casually near the vehicle interior while the other hangs naturally beside his thigh.
 
-**SUBJECT & BODY POSITION:**
+OUTFIT:
+A perfectly tailored black double-breasted suit jacket worn over a dark open-collar shirt, revealing a subtle section of the chest. A refined silver chain necklace and a large luxury wristwatch complete the outfit. Dark aviator sunglasses add a strong editorial attitude.
 
-Standing/leaning confidently by the vehicle, wearing sunglasses, one hand raised with a cigar and smoke curling upward.
+ENVIRONMENT:
+An upscale black luxury SUV with its front door open. The interior leather seats and door frame are visible. The outdoor background features softly blurred trees and foliage, creating natural depth without distracting from the subject.
 
-**OUTFIT:**
+LIGHTING:
+Soft natural daylight filtered through trees creates delicate highlights across the suit, sunglasses, cigar smoke, and vehicle surfaces. The lighting remains directional and controlled, preserving strong black shadows and rich tonal separation.
 
-Tailored dark suit with white dress shirt, tie and pocket square; polished formal styling.
+CAMERA & COMPOSITION:
+Vertical medium-full portrait, slightly low camera angle. The open car door creates a strong architectural frame on the left, while the subject stands prominently in the center-right. Shallow depth of field, sharp subject focus, softly blurred background.
 
-**ENVIRONMENT:**
+COLOR GRADING:
+Pure monochrome black-and-white treatment with deep charcoal blacks, silver-gray highlights, detailed midtones, subtle film grain, and rich cinematic contrast.
 
-Outdoor driveway/street setting with the SUV's front grille and headlights prominent, trees and building softly behind.
+MOOD:
+Powerful, mysterious, wealthy, composed, understated gangster sophistication.
 
-**LIGHTING:**
-
-Bright daylight with strong contrast, crisp highlights on the suit and vehicle chrome.
-
-**CAMERA & COMPOSITION:**
-
-Vertical three-quarter/full-body framing, subject offset against the SUV front.
-
-**COLOR GRADING:**
-
-High-contrast black and white with deep blacks and clean whites.
-
-**MOOD:**
-
-Confident, wealthy, cinematic.
-
-**QUALITY:**
-
-Ultra-realistic, sharp facial, fabric, smoke and automotive detail.
+QUALITY:
+Ultra-realistic professional fashion photography, authentic cigar smoke, detailed tailoring, premium luxury campaign aesthetic.
 
 Aspect ratio 2:3, vertical portrait.
 
 ## Photo 3 (fbid: 122235713756793125)
 
-Vintage cinematic bedroom editorial portrait of a man, using the uploaded face as reference.
+Create an ultra-realistic cinematic vintage lifestyle photograph featuring a man, using the uploaded face as reference.
 
-**MAIN CONCEPT:**
+MAIN CONCEPT:
+A quiet, emotionally atmospheric bedroom scene showing a man sitting on the floor beside an old wooden bed in a dimly lit vintage bedroom.
 
-A nostalgic, painterly portrait of a man seated on a bed in an old-fashioned bedroom.
+SUBJECT & BODY POSITION:
+The man is seated on the floor, leaning his upper back and shoulder against the side of the bed. His knees are bent, with both legs extending diagonally toward the lower left of the frame. One arm stretches casually forward with the wrist relaxed, while the other rests near his body. His head is tilted slightly upward toward the warm light, creating a thoughtful, distant mood.
 
-**SUBJECT & BODY POSITION:**
+OUTFIT:
+A relaxed faded rust-brown short-sleeve T-shirt, loose beige-gray trousers, a light-colored baseball cap, and chunky beige sneakers. Casual everyday styling with natural fabric folds.
 
-Seated on the edge of the bed, turned slightly, relaxed posture with hands resting together, calm expression toward camera.
+ENVIRONMENT:
+An intimate old-fashioned bedroom with a dark wooden bed, cream-colored pillows, patterned carpet, vintage framed pictures on the wall, an old desk, books, and subtle household objects in the background. The room feels lived-in rather than staged.
 
-**OUTFIT:**
+LIGHTING:
+A single warm tungsten light source enters from the upper left corner, creating a concentrated amber glow and long dramatic shadows. The subject's arms and shoes receive warm highlights, while most of the room fades into deep brown darkness. Soft ambient shadows preserve environmental detail.
 
-Light-colored open-collar shirt with dark trousers and dark shoes; understated vintage styling.
+CAMERA & COMPOSITION:
+Vertical cinematic environmental portrait, medium-wide framing, camera positioned slightly above floor level. The subject occupies the lower center of the frame, while the bed and wall decorations establish depth. Natural perspective, subtle film grain.
 
-**ENVIRONMENT:**
+COLOR GRADING & MOOD:
+Rich amber, burnt orange, warm brown, muted olive, and deep shadows. Nostalgic 35mm film aesthetic, intimate, melancholic, quiet, and cinematic.
 
-Wooden bed with patterned bedding, bedside furniture, wall clock and framed artwork, warm aged interior details.
-
-**LIGHTING:**
-
-Soft warm window-style light with gentle shadows and a nostalgic glow.
-
-**CAMERA & COMPOSITION:**
-
-Vertical full-body framing showing subject, bed and room context.
-
-**COLOR GRADING & MOOD:**
-
-Warm sepia/amber vintage tones; quiet, reflective, cinematic mood.
-
-**QUALITY:**
-
-Ultra-realistic with detailed fabric, wood and interior textures.
+QUALITY:
+Photorealistic editorial lifestyle photography, authentic interior textures, realistic low-light exposure, natural body proportions.
 
 Aspect ratio 2:3, vertical portrait.
 
 ## Photo 4 (fbid: 122235713792793125)
 
-Vintage cinematic editorial artwork of a man with a classic luxury car at night, using the uploaded face as reference.
+Create a sophisticated cinematic vintage editorial artwork featuring a man, using the uploaded face as reference.
 
-**MAIN CONCEPT:**
+MAIN CONCEPT:
+A mysterious wealthy gentleman casually leaning against a classic vintage luxury automobile overlooking a sprawling illuminated city at night.
 
-A wealthy, mysterious gentleman perched on a vintage cream automobile overlooking a glowing city at night, lighting a cigarette.
+SUBJECT & BODY POSITION:
+The man is seated sideways on the upper edge of the car's driver-side door, with his torso slightly turned toward the city. One hand holds a cigarette close to his mouth while the other rests naturally near his lap. His head is slightly lowered toward the cigarette as he lights it. His posture communicates effortless confidence and old-money elegance.
 
-**SUBJECT & BODY POSITION:**
+OUTFIT:
+A classic black tailored suit with a crisp white dress shirt, dark waistcoat, and a wide-brimmed black fedora. A refined wristwatch and subtle formal accessories complete the styling.
 
-Seated sideways on the upper edge of the driver-side door, torso turned slightly, one hand raising a lighter, the other resting on his leg, legs extended down.
+ENVIRONMENT:
+A beautifully detailed vintage cream-colored automobile dominates the lower-left foreground. Its rounded hood, large circular headlight, chrome bumper, curved windshield, and polished metal details are clearly visible. In the distant background, a panoramic nighttime cityscape stretches across the horizon with thousands of tiny illuminated windows and warm streetlights.
 
-**OUTFIT:**
+LIGHTING:
+The scene is predominantly dark, with a small warm flame from the lighter illuminating the man's hand and lower face. Subtle amber reflections highlight the car's curved bodywork. The distant city produces a soft golden glow beneath a nearly black sky.
 
-Black tailored suit, white dress shirt, dark waistcoat and tie, wide-brimmed black hat, pocket square, watch and polished black shoes.
+CAMERA & COMPOSITION:
+Vertical three-quarter composition, viewed from slightly below the seated subject. The vintage car fills much of the left foreground, the man occupies the upper-left and center area, and the glowing city extends across the right background. Strong visual depth and balanced negative space.
 
-**ENVIRONMENT:**
+ART DIRECTION & COLOR:
+A refined painterly photorealistic aesthetic with visible brushwork, deep black shadows, warm ivory highlights, muted champagne reflections, and amber city lights. Sophisticated vintage noir atmosphere, reminiscent of a luxury editorial painting.
 
-Cream vintage car in the lower-left foreground on cobblestones, with a panoramic illuminated city and water behind under a near-black sky.
-
-**LIGHTING:**
-
-Predominantly dark scene; warm lighter flame illuminates hand and lower face, amber reflections on the car body, soft golden city glow.
-
-**CAMERA & COMPOSITION:**
-
-Vertical three-quarter composition from slightly below the seated subject; car fills the left foreground, city extends across the right background, strong depth and negative space.
-
-**ART DIRECTION & COLOR:**
-
-Painterly photorealism with visible brushwork, deep black shadows, warm ivory/champagne car tones and amber city lights; vintage noir luxury editorial feel.
-
-**QUALITY:**
-
-Highly detailed cinematic digital painting, realistic automotive proportions, rich textures and atmospheric nighttime depth.
+QUALITY:
+Highly detailed cinematic digital painting, realistic automotive proportions, elegant composition, rich textures, atmospheric nighttime depth.
 
 Aspect ratio 2:3, vertical portrait.
