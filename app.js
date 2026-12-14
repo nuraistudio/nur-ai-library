@@ -2243,7 +2243,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         }
         // Batch -65: "নিজের উদাহরণ যোগ করুন" is the owner's
         // editor — public viewers never see it.
-        document.getElementById("editExampleBtn").hidden = !canEdit();
+        document.getElementById("editExampleBtn").hidden = true;
         if (it.example) {
           ew.hidden = false;
           document.getElementById("sheetExample").textContent = it.example;
