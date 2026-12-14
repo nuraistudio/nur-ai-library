@@ -1743,7 +1743,7 @@ var BN = "০১২৩৪৫৬৭৮৯";
         syncStatusPicker();
         var pw = document.getElementById("sheetPromptWrap");
         var bt = boxText(it);
-        if (bt) {
+        if (bt || it.boxHTML) {
           pw.hidden = false;
           var bl = boxLabel(it);
           var boxLabelEl = document.getElementById("sheetBoxLabel");
