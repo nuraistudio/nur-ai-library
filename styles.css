@@ -3923,5 +3923,5 @@ body.is-public .wrap { padding-bottom: calc(150px + env(safe-area-inset-bottom))
 
 /* Brand logo (AI Hub, 2026-12-16) */
 h1#homeHeading{margin:0;line-height:0;color:var(--text)}
-h1#homeHeading .brand-logo{display:block;height:38px;width:auto}
-@media (max-width:720px){h1#homeHeading .brand-logo{height:32px}}
+h1#homeHeading .brand-logo{display:block;height:46px;width:auto}
+@media (max-width:720px){h1#homeHeading .brand-logo{height:40px}}
